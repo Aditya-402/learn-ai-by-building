@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="canonical" href="https://learnwithadi.com/blog/install-n8n-on-windows/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How do I install n8n on Windows? — Learn AI by Building</title>
+<meta name="description" content="n8n is a free automation tool that runs on your own PC. By the end of this post, it runs at localhost:5678, with your owner account set up and an empty workflow open.">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/site.css?v=8">
+<link rel="stylesheet" href="../../assets/unit.css?v=8">
+<link rel="stylesheet" href="../../assets/blog.css?v=8">
+<link rel="stylesheet" href="../../assets/nav.css?v=1">
+<style>
+  .shot img{width:100%;border-radius:10px;border:1px solid var(--line)}
+  .shot.dialog img{max-width:520px;margin:0 auto}
+</style>
+</head>
+<body data-lwa-course="blog" data-lwa-chapter="install-n8n-on-windows">
+<header class="top nav2"><div class="top-in">
+  <a class="lwa-home" href="../../index.html"><img src="../../assets/wordmark-maroon.svg?v=1" alt="Learn AI by Building — home"></a>
+  <nav class="nav2-links" aria-label="Main"><a href="../../index.html">Home</a><a href="../../series/index.html">Series</a><a href="../../blog/index.html" aria-current="page">Blog</a><a href="../../connect.html">Connect</a></nav>
+  <span class="nav2-auth" data-lwa-auth></span>
+  <details class="nav2-menu"><summary>Menu</summary><div class="m"><a href="../../index.html">Home</a><a href="../../series/index.html">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a><a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp channel</a><span class="nav2-auth-m" data-lwa-auth></span></div></details>
+</div></header>
+<header class="masthead">
+  <div class="masthead-in">
+    <div class="title-block">
+      <span class="blog-label how">How do I…?</span>
+      <h1>How do I install n8n on Windows?</h1>
+      <p class="standfirst">n8n is a free automation tool that runs on your own PC. By the end of this post, it runs at localhost:5678, with your owner account set up and an empty workflow open.</p>
+      <div class="facts">
+        <div><b>Read</b>~6 min</div>
+        <div><b>Steps</b>10 on Windows, each shown on screen</div>
+        <div><b>Watch</b>4:53 video</div>
+        <div><b>Published</b>30 Nov 2026</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-h">Contents</div>
+    <a class="on" href="#video">Watch the video</a>
+    <a href="#why">Why Node.js 24</a>
+    <a href="#remove">Remove a newer Node.js</a>
+    <a href="#install">Install Node.js 24</a>
+    <a href="#start">Start n8n</a>
+    <a href="#firewall">The firewall question</a>
+    <a href="#open">Open n8n in the browser</a>
+    <a href="#stop">Stop it and start it again</a>
+    <a href="#mac">On a Mac</a>
+    <a href="#takeaway">The takeaway</a>
+    <a href="#related">Related</a>
+    <a href="#refs">References</a>
+  </nav>
+
+  <main>
+
+  <section id="video">
+    <!-- TODO(video-id): put the embed back when the video is public (iframe youtube-nocookie.com/embed/ID?rel=0, as the
+         Node.js post), and the "Watch" link in the chapter nav below. -->
+    <p class="video-cap">The video for this post (4:53) comes out on YouTube soon.</p>
+    <p class="yt-sub"><a href="https://www.youtube.com/@learn-ai-by-building?sub_confirmation=1" rel="noopener">Subscribe on YouTube</a></p>
+  </section>
+
+  <section id="why">
+    <div class="prose">
+      <h2>Why Node.js 24</h2>
+      <p>n8n is a tool for automations: you join steps on a canvas, and n8n runs them for you. The free edition runs on your own PC, through Node.js, the runtime that runs JavaScript programs.</p>
+      <p>n8n's install page asks for Node.js 20.19 up to 24, so we install 24, the newest it supports.</p>
+      <p>You need a Windows PC and an internet connection. Most of the time goes on waiting for downloads.</p>
+    </div>
+  </section>
+
+  <section id="remove">
+    <div class="prose">
+      <h2>Remove a newer Node.js</h2>
+      <p>If you followed our Node.js post, you have Node.js 26. Remove it first. With no Node.js on your PC at all, skip to the next section.</p>
+    </div>
+
+    <div class="step"><span class="n">1</span><h3>Open Installed apps</h3>
+      <p>Right-click the Start button and choose <b class="ui">Installed apps</b>. In the search box, type <i>node</i>, and Node.js shows up.</p></div>
+
+    <div class="step"><span class="n">2</span><h3>Uninstall Node.js</h3>
+      <p>Click the three dots next to Node.js, then <b class="ui">Uninstall</b>, and confirm with <b class="ui">Uninstall</b>. A moment later the list is empty.</p></div>
+  </section>
+
+  <section id="install">
+    <div class="prose">
+      <h2>Install Node.js 24</h2>
+      <p>The clicks are the same as in <a href="../install-nodejs-on-windows/">How do I install Node.js on Windows?</a> Only the version you pick is different.</p>
+    </div>
+
+    <div class="step"><span class="n">3</span><h3>Pick version 24 on nodejs.org</h3>
+      <p>Go to <a href="https://nodejs.org/en/download" rel="noopener">the Node.js download page</a>. It offers the newest version first. Open the version list and pick the 24 line, marked <b>LTS</b>, long-term support.</p></div>
+
+    <figure class="shot">
+      <img src="img/version-list.jpg" alt="The Node.js download page with the version list open: v27 alpha, v26.13.1 LTS, v25.9.0 EOL, v24.22.3 LTS, v23.11.1 EOL" width="700" height="300" loading="lazy">
+      <figcaption>The version list. Pick the 24 line with LTS; your exact number may be newer.</figcaption>
+    </figure>
+
+    <div class="step"><span class="n">4</span><h3>Run the installer, with the defaults</h3>
+      <p>Click <b class="ui">Windows Installer (.msi)</b>, and open the file when it has downloaded. Windows may take a couple of minutes to prepare it. In the wizard, click <b class="ui">Next</b>, accept the licence, and keep the suggested folder and all the parts.</p></div>
+
+    <div class="step"><span class="n">5</span><h3>Leave Tools for Native Modules unticked</h3>
+      <p>This box would install C++ build tools and Chocolatey. With Node.js 24, n8n does not need them. Click <b class="ui">Next</b>, then <b class="ui">Install</b>, wait, and click <b class="ui">Finish</b>.</p></div>
+
+    <figure class="shot dialog">
+      <img src="img/native-tools.jpg" alt="The Tools for Native Modules page of the Node.js 24 installer, with the box to install the necessary tools and Chocolatey left unticked" width="520" height="390" loading="lazy">
+      <figcaption>The one box to leave alone.</figcaption>
+    </figure>
+  </section>
+
+  <section id="start">
+    <div class="prose">
+      <h2>Start n8n</h2>
+    </div>
+
+    <div class="step"><span class="n">6</span><h3>Check Node.js in a new PowerShell</h3>
+      <p>Open a new PowerShell window, because an older one may not find Node.js. Then ask node for its version:</p></div>
+    <div class="yousee"><b>Type into PowerShell</b>node --version</div>
+    <div class="yousee"><b>What you should see</b>v24.22.3</div>
+    <div class="prose">
+      <p>Any version that starts with v24 is right. If PowerShell says scripts are disabled when you use npx, run the <a href="../install-nodejs-on-windows/#red-error">one-line fix from the Node.js post</a>.</p>
+    </div>
+
+    <div class="step"><span class="n">7</span><h3>Run n8n with npx</h3>
+      <p>npx comes with Node.js. The first time, it asks to install the n8n package. Type <code>y</code> and press Enter.</p></div>
+    <div class="yousee"><b>Type into PowerShell</b>npx n8n</div>
+    <div class="prose">
+      <p>Then a long wall of warnings scrolls past. They look alarming, but they are normal, and n8n keeps going. The first download takes a few minutes.</p>
+      <p>When n8n is ready, it prints a few notes for people who host it. Below them is the line you are waiting for.</p>
+    </div>
+
+    <figure class="shot">
+      <img src="img/editor-ready.jpg" alt="PowerShell after npx n8n: notes for hosting, then Editor is now accessible via: http://localhost:5678 and Press o to open in Browser" width="1280" height="664" loading="lazy">
+      <figcaption>The editor is open at localhost, port 5678.</figcaption>
+    </figure>
+  </section>
+
+  <section id="firewall">
+    <div class="prose">
+      <h2>The firewall question</h2>
+      <p>The first time n8n starts, Windows asks whether to let public and private networks reach Node.js. You use n8n only on this PC, so click <b class="ui">Cancel</b>. n8n still opens in your browser.</p>
+    </div>
+
+    <figure class="shot dialog">
+      <img src="img/firewall.jpg" alt="Windows Security: Do you want to allow public and private networks to access this app? Node.js JavaScript Runtime, with Allow and Cancel" width="640" height="420" loading="lazy">
+      <figcaption>Cancel is fine: n8n only needs your own PC.</figcaption>
+    </figure>
+  </section>
+
+  <section id="open">
+    <div class="prose">
+      <h2>Open n8n in the browser</h2>
+    </div>
+
+    <div class="step"><span class="n">8</span><h3>Press o in PowerShell</h3>
+      <p>In the PowerShell window where n8n runs, press <code>o</code>. n8n opens in your browser. You can also type <i>localhost:5678</i> into the address bar.</p></div>
+
+    <div class="step"><span class="n">9</span><h3>Set up the owner account</h3>
+      <p>n8n asks for an owner account. It lives in n8n on your own PC. The password needs 8 characters, a number and a capital letter. Then click <b class="ui">Next</b>.</p></div>
+
+    <figure class="shot dialog">
+      <img src="img/owner-account.jpg" alt="The n8n Set up owner account form with an email, first name, last name and a password, and the Next button" width="380" height="640" loading="lazy">
+      <figcaption>The owner account form. In the video we type made-up details.</figcaption>
+    </figure>
+
+    <div class="prose">
+      <p>Next come a few optional questions: click <b class="ui">Get started</b>. Then n8n offers a free licence key by email, and you can skip it. You land on a start page.</p>
+      <p>Click the plus at the top left, then <b class="ui">New workflow</b>. Here is the empty canvas, where every automation begins.</p>
+    </div>
+
+    <figure class="shot">
+      <img src="img/empty-canvas.jpg" alt="A new n8n workflow called My workflow, with an empty canvas and the button Add first step" width="1280" height="633" loading="lazy">
+      <figcaption>An empty workflow in n8n.</figcaption>
+    </figure>
+  </section>
+
+  <section id="stop">
+    <div class="prose">
+      <h2>Stop it and start it again</h2>
+    </div>
+
+    <div class="step"><span class="n">10</span><h3>Ctrl+C to stop, the same command to start</h3>
+      <p>To stop n8n, press <b class="ui">Ctrl+C</b> in its PowerShell window. It says it is stopping, and the browser loses its connection. Ignore the note about a newer npm.</p></div>
+
+    <figure class="shot">
+      <img src="img/stopping.jpg" alt="PowerShell after Ctrl+C: Received SIGINT. Shutting down, Scheduler stopped, Stopping n8n, then npm notices about a newer npm" width="1280" height="664" loading="lazy">
+      <figcaption>n8n stopping. The lines above it say n8n could not reach its list of community nodes in time.</figcaption>
+    </figure>
+
+    <div class="prose">
+      <p>To start it again, run <code>npx n8n</code> once more. This time there is no question and no download, so it starts much faster. Refresh the browser, and your workflow is still there.</p>
+    </div>
+  </section>
+
+  <section id="mac">
+    <div class="prose">
+      <h2>On a Mac</h2>
+      <p>The steps are the same idea on a Mac. One honest note first: we wrote these Mac steps from the official pages. We did not record them or test them on a Mac.</p>
+    </div>
+    <div class="step"><span class="n">1</span><h3>Install Node.js 24</h3>
+      <p>On <a href="https://nodejs.org/en/download" rel="noopener">the Node.js download page</a>, pick the 24 line in the version list, and choose <b class="ui">macOS Installer (.pkg)</b>. Open the file, and click through with the defaults.</p></div>
+    <div class="step"><span class="n">2</span><h3>Check it in Terminal</h3>
+      <p>Open <b class="ui">Terminal</b> and ask node for its version. It should start with v24.</p></div>
+    <div class="yousee"><b>Type into Terminal</b>node --version</div>
+    <div class="step"><span class="n">3</span><h3>Run n8n</h3>
+      <p>Run the same command as on Windows. When it asks to install the n8n package, type <code>y</code>. When n8n is ready, open <i>http://localhost:5678</i> in your browser. To stop it, press <b class="ui">Ctrl+C</b> in Terminal.</p></div>
+    <div class="yousee"><b>Type into Terminal</b>npx n8n</div>
+  </section>
+
+  <section id="takeaway">
+    <div class="prose">
+      <h2>The takeaway</h2>
+      <ol>
+        <li>n8n works with Node.js 24: install that version, with the defaults.</li>
+        <li>Start n8n with <code>npx n8n</code>, and open it at localhost:5678.</li>
+        <li>Stop it with Ctrl+C, and start it again with the same command.</li>
+      </ol>
+      <p>What is the first job you would like n8n to do for you? Tell me under the video on YouTube.</p>
+    </div>
+  </section>
+
+  <section id="related">
+    <div class="prose"><h2>Related</h2></div>
+    <div class="blog-list"><a class="blog-item" href="../install-nodejs-on-windows/"><span class="blog-label how">Blog · How do I…?</span><h3>How do I install Node.js on Windows?</h3></a></div>
+  </section>
+
+  <section class="lwa-refs" id="refs">
+    <div class="prose">
+      <h2>References</h2>
+      <p>Where each step and claim on this page comes from. Checked on 30 Nov 2026.</p>
+    </div>
+    <ol>
+      <li><b>n8n</b> — <i>Install with npm</i>. <span class="why">n8n needs Node.js from 20.19 up to 24; npx n8n downloads n8n and starts it at http://localhost:5678.</span> <a href="https://docs.n8n.io/hosting/installation/npm/" rel="noopener">link</a></li>
+      <li><b>n8n</b> — <i>Community edition features</i>. <span class="why">The free Community edition, self-hosted on your own machine.</span> <a href="https://docs.n8n.io/hosting/community-edition-features/" rel="noopener">link</a></li>
+      <li><b>OpenJS Foundation</b> — <i>Download Node.js</i>. <span class="why">The version list with Node.js 24 LTS, and the Windows Installer (.msi).</span> <a href="https://nodejs.org/en/download" rel="noopener">link</a></li>
+      <li><b>My own install</b> — <i>the recording for the video, Windows 11, 29 Nov 2026</i>. <span class="why">Node.js 24.22.3 and n8n 2.49.8; the firewall question; Ctrl+C and the restart.</span></li>
+    </ol>
+  </section>
+
+  <section class="keep" aria-label="Follow along"><p class="follow">New chapters and episodes come out every week. Follow along on <a href="https://www.youtube.com/@learn-ai-by-building" rel="noopener">YouTube</a> or the <a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp channel</a>. Questions? Ask under the video on YouTube; I read every comment.</p></section>
+  <div class="lwa-chapnav">
+    <a href="../index.html"><span class="k">← Blog</span><span class="t">All posts</span></a>
+    <a href="../install-nodejs-on-windows/"><span class="k">Before this →</span><span class="t">Install Node.js on Windows</span></a>
+  </div>
+
+  </main>
+</div>
+
+<footer class="nav2-foot"><div class="fi">
+  <a href="../../index.html"><img src="../../assets/wordmark.svg?v=2" alt="Learn AI by Building — home"></a>
+  <nav aria-label="Footer"><a href="../../index.html">Home</a><a href="../../series/index.html">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a><a href="https://www.youtube.com/@learn-ai-by-building" rel="noopener">YouTube</a><a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp</a><a href="../../privacy.html">Privacy</a></nav>
+  <span class="by">Learn AI by Building · by Adi (Aditya)</span>
+</div></footer>
+<script src="../../assets/site-config.js"></script>
+<script src="../../assets/progress.js?v=3"></script>
+<script src="../../assets/railspy.js?v=1"></script>
+<script src="../../assets/analytics.js?v=1" defer></script>
+</body>
+</html>
