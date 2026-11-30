@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="canonical" href="https://learnwithadi.com/series/n8n/chapter0.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 0 · What n8n is, and getting set up — Learn AI by Building</title>
+<meta name="description" content="Chapter 0 of Building Automations with n8n: the small jobs that come back every week, what n8n is, one order email as a chain of steps, the empty canvas, what the series covers, and what to have ready before Chapter 1.">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/site.css?v=8">
+<link rel="stylesheet" href="../../assets/unit.css?v=8">
+<link rel="stylesheet" href="../../assets/blog.css?v=8">
+<!-- the series-chapter parts (.cc-shot, .cc-wall, .pr copy blocks, the quick reference on a phone) are shared with the Claude Code chapters -->
+<link rel="stylesheet" href="../claude-code/cc.css?v=4">
+<link rel="stylesheet" href="../../assets/nav.css?v=1">
+</head>
+<body data-lwa-course="n8n" data-lwa-chapter="chapter0" data-lwa-title="Chapter 0 · What n8n is, and getting set up" data-lwa-taught="what n8n is: steps on a canvas joined by lines, run in order; a workflow; the order-email job as a chain; the n8n canvas on your own PC; what the series covers; n8n installed and a Gemini API key before Chapter 1">
+<header class="top nav2"><div class="top-in">
+  <a class="lwa-home" href="../../index.html"><img src="../../assets/wordmark-maroon.svg?v=1" alt="Learn AI by Building — home"></a>
+  <nav class="nav2-links" aria-label="Main"><a href="../../index.html">Home</a><a href="../../series/index.html" aria-current="page">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a></nav>
+  <span class="nav2-auth" data-lwa-auth></span>
+  <details class="nav2-menu"><summary>Menu</summary><div class="m"><a href="../../index.html">Home</a><a href="../../series/index.html">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a><a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp channel</a><span class="nav2-auth-m" data-lwa-auth></span></div></details>
+</div></header>
+<header class="masthead">
+  <div class="masthead-in">
+    <div class="title-block">
+      <div class="eyebrow">Building Automations with n8n · Chapter 0</div>
+      <h1>What n8n is, and getting set up</h1>
+      <p class="standfirst">Some small jobs come back every week, and someone has to remember them. By the end of this chapter, you can say what n8n does with such a job, and you have what you need for Chapter 1.</p>
+      <div class="facts"><div><b>One sitting</b>~6 min read, ~10 min for the homework</div><div><b>You need</b>a Windows PC or a Mac</div><div><b>You build</b>nothing yet: you pick a job of your own</div><div><b>Chapter 0</b>where the series starts</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <a class="rnav-back" href="index.html"><span class="ico">←</span><span class="lbl">All chapters</span></a>
+    <div class="rail-h">Contents</div>
+    <a class="on" href="#jobs">Jobs that come back every week</a>
+    <a href="#what">What n8n does</a>
+    <a href="#order">One job as a chain</a>
+    <a href="#canvas">Where a chain is built</a>
+    <a href="#why">Why it is worth learning</a>
+    <a href="#learn">What the series covers</a>
+    <a href="#map">Map a job of your own</a>
+    <a href="#need">What you need</a>
+    <a href="#next">What comes next</a>
+    <a href="#takeaway">The takeaway</a>
+    <a href="#homework">Your homework</a>
+  </nav>
+
+  <main>
+  <section id="video">
+    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/U_0NuXS18Gw?rel=0" title="Episode 0 · What is n8n? Automations without code"
+      allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>
+    <p class="video-cap">Prefer to watch? This chapter goes with Episode 0 (2:52). <a href="https://www.youtube.com/watch?v=U_0NuXS18Gw" rel="noopener">Open it on YouTube</a>.</p>
+    <p class="yt-sub"><a href="https://www.youtube.com/@learn-ai-by-building?sub_confirmation=1" rel="noopener">Subscribe on YouTube</a></p>
+  </section>
+
+  <section id="jobs" data-rail="Jobs that come back">
+    <div class="prereq">
+      <div class="pq"><b>Goes with Episode 0</b><a href="https://www.youtube.com/watch?v=U_0NuXS18Gw" target="_blank" rel="noopener">"What is n8n? Automations without code"</a>. Watch it just above, or read on at your own pace.</div>
+      <div class="pq"><b>Before you start</b>A Windows PC or a Mac. n8n, installed with our How To: <a href="../../blog/install-n8n-on-windows/">install n8n on Windows</a>; check with <code>npx n8n --version</code>. From Chapter 1, a Gemini API key: <a href="https://youtu.be/pPT4R7Y6vTw" rel="noopener">watch how to get one</a>.</div>
+      <div class="pq"><b>Nothing to build yet</b>This chapter shows what n8n is and what the series covers. The building starts in Chapter 1.</div>
+    </div>
+    <div class="prose">
+      <h2>Jobs that come back every week</h2>
+      <p>Think of a normal week. You copy the details from an email into a sheet. You send the same reminder you sent last week. You open a web page to see whether anything changed.</p>
+      <p>None of these jobs is hard. The trouble is that each one depends on you remembering it, every single time.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter0/weekly-jobs.svg" alt="Three small sketches: an email turning into a sheet, the same reminder, and checking a page." width="820" height="220" loading="lazy">
+      <figcaption>Three jobs from a normal week: email into a sheet, the same reminder, a page to check.</figcaption></figure>
+    <div class="cc-wall">
+      <div class="lbl">The question for this chapter</div>
+      <p>Can a computer do these jobs for us, without us writing any code?</p>
+    </div>
+  </section>
+
+  <section id="what" data-rail="What n8n does">
+    <div class="prose">
+      <h2>n8n joins steps into a chain</h2>
+      <p>That is exactly what <b>n8n</b> is for. It is a tool for automations: work that runs without you doing it by hand.</p>
+      <p>You place steps on a canvas, and you join them with lines. Each line says which step comes next. n8n then runs the steps in that order, the same way every time.</p>
+      <p>A chain of steps like this is called a <b>workflow</b>. You will meet the word on every page of this series.</p>
+    </div>
+  </section>
+
+  <section id="order" data-rail="One job as a chain">
+    <div class="prose">
+      <h2>One small job, as a chain</h2>
+      <p>Say an email with an order lands in your inbox. As a workflow, the job has three steps:</p>
+      <ol>
+        <li>An email with an order arrives.</li>
+        <li>Its details go into a row of a sheet.</li>
+        <li>A short message tells you it is done.</li>
+      </ol>
+      <p>Once the workflow runs, nobody has to remember the job. The first step starts it, and the rest follow. This order email is the job we keep coming back to in the chapters ahead.</p>
+    </div>
+  </section>
+
+  <section id="canvas" data-rail="Where a chain is built">
+    <div class="prose">
+      <h2>Where a chain is built</h2>
+      <p>Every workflow starts on the n8n canvas. Ours runs on our own PC, opened in the browser at <code>localhost:5678</code>, once n8n is installed.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter0/empty-canvas.png" alt="The n8n editor in a browser at localhost:5678: a workflow called My workflow, an empty dotted canvas, and one dashed box in the middle labelled Add first step." width="1200" height="627" loading="lazy">
+      <figcaption>A new workflow: an empty canvas with one box, <b class="ui">Add first step…</b> Every automation starts here. <a href="https://www.youtube.com/watch?v=U_0NuXS18Gw&amp;t=59s" rel="noopener">See it in the video</a>.</figcaption></figure>
+  </section>
+
+  <section id="why" data-rail="Why it is worth learning">
+    <div class="prose">
+      <h2>Why it is worth learning</h2>
+      <p>Small jobs like these are everywhere. There is a form to collect, a sheet to fill, an email to send.</p>
+      <p>Once you have built one chain, you start to spot others all through your week. Each one is a job you can hand over.</p>
+    </div>
+  </section>
+
+  <section id="learn" data-rail="What the series covers">
+    <div class="prose">
+      <h2>What the series covers</h2>
+      <p>The chapters take the pieces of a workflow one at a time. AI is among them from Chapter 1. These are the kinds of things we learn:</p>
+      <ul>
+        <li>AI that reads what people write, and helps decide and reply.</li>
+        <li>A workflow that starts on its own.</li>
+        <li>Data that moves from one step to the next.</li>
+        <li>Apps you already use, like sheets and email.</li>
+        <li>Different cases, and many items at once.</li>
+        <li>Coping when a step fails.</li>
+      </ul>
+      <p>For the chapters out so far, see the <a href="index.html#chapters">series page</a>, which stays up to date.</p>
+    </div>
+  </section>
+
+  <section id="map" data-rail="Map a job of your own">
+    <div class="prose">
+      <h2>Map a job of your own</h2>
+      <p>Every workflow answers two questions. What starts it? And which steps follow, in order? Here are the jobs from this chapter, written that way.</p>
+    </div>
+    <div class="cheat"><table>
+      <tr><th>Job</th><th>What starts it</th><th>The steps, in order</th></tr>
+      <tr><td>Order email</td><td>An email with an order arrives</td><td>Put its details in a sheet; send a short "done" message</td></tr>
+      <tr><td>Weekly reminder</td><td>A set day and time each week</td><td>Write the reminder; send it to the people who need it</td></tr>
+      <tr><td>Checking a page</td><td>A set time each day</td><td>Open the page; compare it with last time; tell you if it changed</td></tr>
+      <tr><td><i>Your job</i></td><td><i>?</i></td><td><i>?</i></td></tr>
+    </table></div>
+    <div class="prose">
+      <p>The last row is yours. Fill it in for the homework at the end of this page.</p>
+    </div>
+  </section>
+
+  <section id="need" data-rail="What you need">
+    <div class="prose">
+      <h2>What you need before Chapter 1</h2>
+      <p>A Windows PC or a Mac, with n8n installed. Our How To <a href="../../blog/install-n8n-on-windows/">How do I install n8n on Windows?</a> walks through it, with a section for a Mac. You can also <a href="https://www.youtube.com/watch?v=D2NyaBhFnxQ" rel="noopener">watch the install How To (4:53)</a>.</p>
+      <p>To check that n8n is ready, open PowerShell (or Terminal on a Mac) and ask for its version.</p>
+    </div>
+    <div class="pr"><div class="pr-h"><span>Type in PowerShell or Terminal</span><button type="button" class="pr-copy" data-for="p1">Copy</button></div><pre id="p1">npx n8n --version</pre>
+      <p class="pr-why">It prints a version number. If it prints an error instead, go back to the install How To.</p></div>
+    <div class="prose">
+      <p>From Chapter 1, you also need a <b>Gemini API key</b>: the key that lets your workflow use Google's Gemini model. Our How To <a href="https://youtu.be/pPT4R7Y6vTw" rel="noopener">How do I get a Gemini API key? (3:31)</a> shows how to make one. Google sets its own limits and prices, so check the <a href="https://ai.google.dev/gemini-api/docs/pricing" rel="noopener">current Gemini API pricing</a>.</p>
+    </div>
+  </section>
+
+  <section id="next" data-rail="What comes next">
+    <div class="prose">
+      <h2>What comes next</h2>
+      <p>In Chapter 1 we build our first workflow. AI helps it read the kind of messages that fill our inboxes.</p>
+    </div>
+  </section>
+
+  <section id="takeaway" data-rail="The takeaway">
+    <div class="prose">
+      <h2>The takeaway</h2>
+      <ol>
+        <li>n8n runs a chain of steps, a workflow, that you join with lines on a canvas. No code needed.</li>
+        <li>Every workflow has something that starts it, and steps that follow in order.</li>
+        <li>Before Chapter 1, have n8n installed and a Gemini API key ready.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="homework" data-rail="Your homework">
+    <div class="next">
+      <div class="lbl">Your homework</div>
+      <h3>Find one job worth handing over</h3>
+      <p style="font-size:var(--fs-cap);color:var(--slate)"><b>The goal:</b> one small job of your own, ready to become a workflow.</p>
+      <p style="font-size:var(--fs-cap);color:var(--slate);margin-top:8px"><b>The steps:</b> write down one small job that you repeat every week. Then fill in the last row of the table above: what starts it, and which steps follow.</p>
+      <p style="font-size:var(--fs-cap);color:var(--slate);margin-top:8px"><b>Guess first:</b> which part of it could a computer do without you?</p>
+      <p style="font-size:var(--fs-cap);color:var(--slate);margin-top:10px"><i>One question for you: which job in your week do you repeat most often?</i></p>
+    </div>
+  </section>
+
+  <section class="lwa-refs" id="refs"><div class="prose"><h2>References</h2><p>Where the facts on this page come from.</p></div><ol>
+    <li><b>n8n</b> · <i>n8n documentation</i> <span class="why">What n8n is: workflows built from steps (nodes) joined on a canvas.</span> <a href="https://docs.n8n.io/" rel="noopener">https://docs.n8n.io/</a></li>
+    <li><b>n8n</b> · <i>Install with npm</i> <span class="why">npx n8n downloads n8n and starts it at http://localhost:5678.</span> <a href="https://docs.n8n.io/hosting/installation/npm/" rel="noopener">https://docs.n8n.io/hosting/installation/npm/</a></li>
+    <li><b>Google</b> · <i>Gemini API pricing</i> <span class="why">What the Gemini API costs, and its current limits.</span> <a href="https://ai.google.dev/gemini-api/docs/pricing" rel="noopener">https://ai.google.dev/gemini-api/docs/pricing</a></li>
+    <li><b>My own recording</b> · <i>November 2026, Windows 11</i> <span class="why">The picture of the empty canvas is from Episode 0.</span></li>
+  </ol></section>
+  <section class="keep" aria-label="Follow along"><p class="follow">New chapters and episodes come out every week. Follow along on <a href="https://www.youtube.com/@learn-ai-by-building" rel="noopener">YouTube</a> or the <a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp channel</a>. Questions? Ask under the video on YouTube; I read every comment.</p></section>
+  <div class="lwa-chapnav"><a href="index.html"><span class="k">← Series</span><span class="t">All chapters</span></a><button type="button" class="lwa-complete" data-lwa-complete><span class="k">Progress</span><span class="t">Mark this chapter complete</span></button><a href="index.html"><span class="k">Series</span><span class="t">All chapters</span></a></div>
+  </main>
+</div>
+<footer class="nav2-foot"><div class="fi">
+  <a href="../../index.html"><img src="../../assets/wordmark.svg?v=2" alt="Learn AI by Building — home"></a>
+  <nav aria-label="Footer"><a href="../../index.html">Home</a><a href="../../series/index.html">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a><a href="https://www.youtube.com/@learn-ai-by-building" rel="noopener">YouTube</a><a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp</a><a href="../../privacy.html">Privacy</a></nav>
+  <span class="by">Learn AI by Building · by Adi (Aditya)</span>
+</div></footer>
+<script>
+// a Copy button for every command and prompt (as on the Claude Code prompt sheet)
+document.querySelectorAll('.pr-copy').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = document.getElementById(b.dataset.for).textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
+      b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+    }, function () { b.textContent = 'Select and copy'; });
+  });
+});
+</script>
+<script src="../../assets/site-config.js"></script>
+<script src="../../assets/analytics.js?v=1" defer></script>
+<script src="../../assets/progress.js?v=3"></script>
+<script src="../../assets/railspy.js?v=1"></script>
+</body>
+</html>
