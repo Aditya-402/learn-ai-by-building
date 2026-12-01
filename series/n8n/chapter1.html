@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="canonical" href="https://learnwithadi.com/series/n8n/chapter1.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 1 · Your first workflow, with AI that reads — Learn AI by Building</title>
+<meta name="description" content="Chapter 1 of Building Automations with n8n: a messy bakery order email, and our first workflow that reads it. A trigger we click, Edit Fields to hold the email, a Basic LLM Chain with Google Gemini plugged in, a run, a second email, and what 15 test runs showed.">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/site.css?v=8">
+<link rel="stylesheet" href="../../assets/unit.css?v=8">
+<link rel="stylesheet" href="../../assets/blog.css?v=8">
+<!-- the series-chapter parts (.cc-shot, .cc-wall, .pr copy blocks, the quick reference on a phone) are shared with the Claude Code chapters -->
+<link rel="stylesheet" href="../claude-code/cc.css?v=4">
+<link rel="stylesheet" href="../../assets/nav.css?v=1">
+</head>
+<body data-lwa-course="n8n" data-lwa-chapter="chapter1" data-lwa-title="Chapter 1 · Your first workflow, with AI that reads" data-lwa-taught="a workflow, a trigger, nodes joined by lines, a run; the manual trigger; Edit Fields holding an email; why a fixed rule cannot read a messy email; the Basic LLM Chain with a prompt and the email dragged in; the Google Gemini Chat Model plugged in below it; a Gemini credential; Executions; checking what AI says">
+<header class="top nav2"><div class="top-in">
+  <a class="lwa-home" href="../../index.html"><img src="../../assets/wordmark-maroon.svg?v=1" alt="Learn AI by Building — home"></a>
+  <nav class="nav2-links" aria-label="Main"><a href="../../index.html">Home</a><a href="../../series/index.html" aria-current="page">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a></nav>
+  <span class="nav2-auth" data-lwa-auth></span>
+  <details class="nav2-menu"><summary>Menu</summary><div class="m"><a href="../../index.html">Home</a><a href="../../series/index.html">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a><a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp channel</a><span class="nav2-auth-m" data-lwa-auth></span></div></details>
+</div></header>
+<header class="masthead">
+  <div class="masthead-in">
+    <div class="title-block">
+      <div class="eyebrow">Building Automations with n8n · Chapter 1</div>
+      <h1>Your first workflow, with AI that reads</h1>
+      <p class="standfirst">An order email arrives, written any old way. By the end of this chapter, you have a workflow in n8n that reads it and says who ordered what, and when.</p>
+      <div class="facts"><div><b>One sitting</b>~8 min read, ~20 min to build along</div><div><b>You need</b>n8n running on your PC, a Gemini API key</div><div><b>You build</b>a trigger, a step that holds the email, an AI step with Gemini</div><div><b>Chapter 1</b>the first link of the chain</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <a class="rnav-back" href="index.html"><span class="ico">←</span><span class="lbl">All chapters</span></a>
+    <div class="rail-h">Contents</div>
+    <a class="on" href="#order">An order, written any old way</a>
+    <a href="#words">Four words for one job</a>
+    <a href="#open">Open n8n, name the workflow</a>
+    <a href="#trigger">The trigger</a>
+    <a href="#email">A step that holds the email</a>
+    <a href="#whyai">Why a rule is not enough</a>
+    <a href="#chain">The AI step</a>
+    <a href="#model">Plug in Gemini</a>
+    <a href="#key">Your key, as a credential</a>
+    <a href="#run">The first run</a>
+    <a href="#arjun">A second, messier order</a>
+    <a href="#check">Right every time?</a>
+    <a href="#quickref">Quick reference</a>
+    <a href="#takeaway">The takeaway</a>
+    <a href="#homework">Your homework</a>
+    <a href="#next">What comes next</a>
+  </nav>
+
+  <main>
+  <section id="video">
+    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/loIxlAc7Wig?rel=0" title="Episode 1 · What is a workflow in n8n?"
+      allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>
+    <p class="video-cap">Prefer to watch? This chapter goes with Episode 1 (6:21). <a href="https://www.youtube.com/watch?v=loIxlAc7Wig" rel="noopener">Open it on YouTube</a>.</p>
+    <p class="yt-sub"><a href="https://www.youtube.com/@learn-ai-by-building?sub_confirmation=1" rel="noopener">Subscribe on YouTube</a></p>
+  </section>
+
+  <section id="order" data-rail="An order, written any old way">
+    <div class="prereq">
+      <div class="pq"><b>Goes with Episode 1</b><a href="https://www.youtube.com/watch?v=loIxlAc7Wig" target="_blank" rel="noopener">"What is a workflow in n8n?"</a>. Watch it just above; this page has every step, to read at your own pace.</div>
+      <div class="pq"><b>Before you start</b>n8n, running on your PC: <a href="../../blog/install-n8n-on-windows/">install n8n on Windows</a>, or <a href="https://youtu.be/D2NyaBhFnxQ" rel="noopener">watch the install How To</a>; check with <code>npx n8n --version</code>. A Gemini API key: <a href="https://youtu.be/pPT4R7Y6vTw" rel="noopener">watch how to get one</a>.</div>
+      <div class="pq"><b>The workflow, ready to import</b><a href="workflows/ep01-end.json" download>Download this chapter's workflow (JSON)</a>. In n8n, open a new workflow and paste or import the file; then connect your own Gemini credential, because the file carries no key.</div>
+    </div>
+    <div class="prose">
+      <h2>An order, written any old way</h2>
+      <p>Say you run a small home bakery, and orders come in by email. Here is one, exactly as it arrived:</p>
+    </div>
+    <div class="pr"><div class="pr-h"><span>Meera's email</span><button type="button" class="pr-copy" data-for="e1">Copy</button></div><pre id="e1">hi!! can i get 2 choc cakes for sat, its my daughters bday 🎂 pickup around 5 if ok. oh and 12 cupcakes, vanilla pls. thanks, Meera</pre></div>
+    <div class="prose">
+      <p>Today, a person at the bakery copies each order out by hand. No two customers write an order the same way.</p>
+      <p>By the end of this chapter, our workflow reads it for us. This is its answer, from our recording:</p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter1/open.jpg" alt="The Basic LLM Chain panel in n8n, dark theme: on the left, the email field with Meera&#x27;s message; on the right, the output: Meera ordered 2 chocolate cakes and 12 vanilla cupcakes for pickup this Saturday at 5:00 PM." width="1200" height="675" loading="lazy">
+      <figcaption>Meera's email goes in on the left; one clear line comes out on the right. <a href="https://www.youtube.com/watch?v=loIxlAc7Wig&amp;t=7s" rel="noopener">See it in the video</a>.</figcaption></figure>
+    <div class="cc-wall">
+      <div class="lbl">The question for this chapter</div>
+      <p>How do we get from an empty canvas to that answer, and what is a workflow, really?</p>
+    </div>
+  </section>
+
+  <section id="words" data-rail="Four words for one job">
+    <div class="prose">
+      <h2>Four words for one job</h2>
+      <p>Think about the bakery's job by hand. An order comes in, and that starts it. Then you read the order, write it down, bake, and tell the customer. Each one is a step, and they come one after another.</p>
+      <p>n8n has a word for each part of that job:</p>
+    </div>
+    <div class="cheat"><table>
+      <tr><th>In the bakery</th><th>In n8n</th></tr>
+      <tr><td>The whole job, from order to "it's ready"</td><td>a <b>workflow</b></td></tr>
+      <tr><td>The order coming in, which starts it all</td><td>the <b>trigger</b></td></tr>
+      <tr><td>Each thing you do: read, write down, bake, tell</td><td><b>nodes</b>, joined by lines</td></tr>
+      <tr><td>One go from the start to the end</td><td>a <b>run</b></td></tr>
+    </table></div>
+    <figure class="cc-shot"><img src="img/chapter1/bakery-steps.svg" alt="A hand-drawn chain: order comes in, write it down, bake, and tell the customer, joined by arrows." width="900" height="230" loading="lazy">
+      <figcaption>The bakery's job as a chain of steps. Today we build the first link: the order coming in, and reading it.</figcaption></figure>
+    <div class="prose">
+      <p>In Chapter 0 we drew this job as a chain: email in, details into a sheet, a short "done" message. This chapter builds its first link.</p>
+    </div>
+  </section>
+
+  <section id="open" data-rail="Open n8n, name the workflow">
+    <div class="prose">
+      <h2>Open n8n and name the workflow</h2>
+      <p>Start n8n and open it in the browser at <code>localhost:5678</code>. The overview page says <i>Create your first automation</i>. Click <b class="ui">Create workflow</b>, then rename it from <i>My workflow</i> to <b>Order emails</b>.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter1/build.jpg" alt="The n8n editor in its dark theme: a workflow named Order emails, an empty dotted canvas with one box, Add first step." width="1200" height="675" loading="lazy">
+      <figcaption>An empty canvas, named Order emails. <a href="https://www.youtube.com/watch?v=loIxlAc7Wig&amp;t=115s" rel="noopener">See it in the video</a>.</figcaption></figure>
+  </section>
+
+  <section id="trigger" data-rail="The trigger">
+    <div class="prose">
+      <h2>The trigger: we start it with a click</h2>
+      <p>Click <b class="ui">Add first step</b>. n8n asks <i>What triggers this workflow?</i> The line under it explains the word: a trigger is a step that starts your workflow.</p>
+      <p>For now we start it ourselves, so pick <b class="ui">Trigger manually</b>. On the canvas it is labelled <i>When clicking 'Execute workflow'</i>. Later in the series, a workflow starts on its own.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter1/trigger.jpg" alt="The panel What triggers this workflow?, with the line A trigger is a step that starts your workflow, and the first choice Trigger manually." width="1200" height="675" loading="lazy">
+      <figcaption>n8n's own words: a trigger is a step that starts your workflow. <a href="https://www.youtube.com/watch?v=loIxlAc7Wig&amp;t=128s" rel="noopener">See it in the video</a>.</figcaption></figure>
+  </section>
+
+  <section id="email" data-rail="A step that holds the email">
+    <div class="prose">
+      <h2>A step that holds the email</h2>
+      <ol>
+        <li>Click the <b class="ui">+</b> after the trigger, search for <code>edit fields</code>, and open <b class="ui">Edit Fields (Set)</b>.</li>
+        <li>Click <b class="ui">Add Field</b>. Name it <code>email</code>, keep the type <i>String</i>, and paste Meera's email from above as its value.</li>
+        <li>Click <b class="ui">Execute step</b>. The email shows on the right, under OUTPUT, as <i>1 item</i>.</li>
+      </ol>
+      <p>Here we paste the email in by hand. Later in the series, real emails arrive by themselves.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter1/fields.jpg" alt="The Edit Fields panel: one field named email with Meera&#x27;s message as its value, and on the right the OUTPUT table showing 1 item with the email." width="1200" height="675" loading="lazy">
+      <figcaption>The email field, and its output: 1 item. <a href="https://www.youtube.com/watch?v=loIxlAc7Wig&amp;t=150s" rel="noopener">See it in the video</a>.</figcaption></figure>
+  </section>
+
+  <section id="whyai" data-rail="Why a rule is not enough">
+    <div class="prose">
+      <h2>Why a fixed rule is not enough</h2>
+      <p>Look at the email again. It says <i>choc cakes</i>, <i>sat</i> and <i>pickup around 5</i>. A fixed rule would need the exact words in a fixed place, and nobody writes them the same way twice.</p>
+      <p>So we need something that reads the email the way we do. That is what a <b>large language model</b> does: an LLM, like Google's Gemini.</p>
+    </div>
+  </section>
+
+  <section id="chain" data-rail="The AI step">
+    <div class="prose">
+      <h2>The AI step: Basic LLM Chain</h2>
+      <ol>
+        <li>Click the <b class="ui">+</b> after Edit Fields, search for <code>llm chain</code>, and pick <b class="ui">Basic LLM Chain</b>.</li>
+        <li>Set <b>Source for Prompt</b> to <b class="ui">Define below</b>, so the chain takes its prompt from the box below instead of a chat.</li>
+        <li>Type the prompt below into <b>Prompt (User Message)</b>.</li>
+        <li>From the INPUT panel on the left, drag the <code>email</code> field into the prompt, under your words. It becomes <code>{{ $json.email }}</code>.</li>
+      </ol>
+    </div>
+    <div class="pr"><div class="pr-h"><span>Prompt (User Message)</span><button type="button" class="pr-copy" data-for="p1">Copy</button></div><pre id="p1">Read this order email. In one line, say who ordered, what and how many, and when they need it.</pre>
+      <p class="pr-why">Three things to find: who, what and how many, and when. "In one line" keeps the answer short.</p></div>
+    <div class="prose">
+      <p>Under the box, n8n shows a preview of the prompt with the email filled in. That is exactly what AI will read: our words, then Meera's email.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter1/chain.jpg" alt="The Basic LLM Chain panel: Source for Prompt set to Define below, the prompt typed, the email field dragged in as an expression, and the preview under it." width="1200" height="675" loading="lazy">
+      <figcaption>The prompt, with the email dragged in under it. <a href="https://www.youtube.com/watch?v=loIxlAc7Wig&amp;t=196s" rel="noopener">See it in the video</a>.</figcaption></figure>
+  </section>
+
+  <section id="model" data-rail="Plug in Gemini">
+    <div class="prose">
+      <h2>Plug in the brain: Gemini</h2>
+      <p>The chain is only the step. The brain, the model, plugs in underneath it. So later, we can swap Gemini for another model without touching the step.</p>
+      <ol>
+        <li>Under the chain, click the <b class="ui">Model</b> plug.</li>
+        <li>Search for <code>gemini</code> and pick <b class="ui">Google Gemini Chat Model</b>.</li>
+        <li>It needs a credential: click <b class="ui">Connect to Google Gemini(PaLM) Api</b> to create one.</li>
+      </ol>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter1/model.jpg" alt="The Language Models list in n8n, searched for gemini, with Google Gemini Chat Model in the list." width="1200" height="675" loading="lazy">
+      <figcaption>The model that plugs in under the chain. <a href="https://www.youtube.com/watch?v=loIxlAc7Wig&amp;t=235s" rel="noopener">See it in the video</a>.</figcaption></figure>
+  </section>
+
+  <section id="key" data-rail="Your key, as a credential">
+    <div class="prose">
+      <h2>Your key, kept as a credential</h2>
+      <p>Paste your Gemini API key into <b>API Key</b> and leave the host as it is. The field shows only dots. Never show your key to anyone, and never put it in a screenshot. Then click <b class="ui">Save</b>.</p>
+      <p>Once the key is saved, the list of models opens. We picked <b>Gemini 3.1 Flash Lite</b>, a fast model. Pick one that your key offers; the list depends on your account.</p>
+      <p>Google sets its own limits and prices for the Gemini API, so check the <a href="https://ai.google.dev/gemini-api/docs/pricing" rel="noopener">current Gemini API pricing</a> before you run a workflow many times.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter1/key.jpg" alt="The Google Gemini Chat Model panel after the credential is saved: the model list open, with Gemini 3.1 Flash Lite picked." width="1200" height="675" loading="lazy">
+      <figcaption>The credential saved; the model picked. <a href="https://www.youtube.com/watch?v=loIxlAc7Wig&amp;t=248s" rel="noopener">See it in the video</a>.</figcaption></figure>
+  </section>
+
+  <section id="run" data-rail="The first run">
+    <div class="prose">
+      <h2>The first run</h2>
+      <p>Back on the canvas, click <b class="ui">Execute</b> at the bottom (its tip says <i>Execute workflow</i>). The lines turn green, one by one. That was a run: one go from the trigger to the end.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter1/run.jpg" alt="The canvas after the run: the trigger, Edit Fields and Basic LLM Chain with green ticks and green lines, the Google Gemini Chat Model below the chain." width="1200" height="675" loading="lazy">
+      <figcaption>A run: every line green. <a href="https://www.youtube.com/watch?v=loIxlAc7Wig&amp;t=264s" rel="noopener">See it in the video</a>.</figcaption></figure>
+    <div class="prose">
+      <p>Open the AI step. On the right is its answer:</p>
+      <blockquote>Meera ordered 2 chocolate cakes and 12 vanilla cupcakes for pickup this Saturday at 5:00 PM.</blockquote>
+      <p><i>Choc</i> became chocolate, and <i>sat</i> became Saturday. The birthday is left out, because the prompt never asked for it.</p>
+    </div>
+  </section>
+
+  <section id="arjun" data-rail="A second, messier order">
+    <div class="prose">
+      <h2>A second, messier order</h2>
+      <p>Is that luck? Open Edit Fields again, and replace the email with Arjun's, which is shaped quite differently:</p>
+    </div>
+    <div class="pr"><div class="pr-h"><span>Arjun's email</span><button type="button" class="pr-copy" data-for="e2">Copy</button></div><pre id="e2">Hello, this is Arjun. Need 1 kg plum cake + 6 brownies, deliver Friday morning to Indiranagar? Pay on delivery.</pre></div>
+    <div class="prose">
+      <p>Run the workflow again. This time AI answered:</p>
+      <blockquote>Arjun ordered 1 kg plum cake and 6 brownies for delivery to Indiranagar on Friday morning.</blockquote>
+      <p>Then open <b class="ui">Executions</b> at the top of the canvas. n8n keeps every run there. You can look back at what came in and what AI said.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter1/arjun.jpg" alt="The Executions tab of the Order emails workflow, listing the runs with their times and status." width="1200" height="675" loading="lazy">
+      <figcaption>Executions: every run is kept. <a href="https://www.youtube.com/watch?v=loIxlAc7Wig&amp;t=286s" rel="noopener">See it in the video</a>.</figcaption></figure>
+  </section>
+
+  <section id="check" data-rail="Right every time?">
+    <div class="prose">
+      <h2>Right every time? Our 15 runs</h2>
+      <p>Before recording, we ran these two emails 15 times with the same prompt and model. The facts came out right every time, but the wording changed a little each run. Sometimes AI writes the number, sometimes the word: "2" in one run, "two" in the next.</p>
+    </div>
+    <div class="cheat"><table>
+      <tr><th>Email</th><th>Runs</th><th>Facts right</th><th>What changed between runs</th></tr>
+      <tr><td>Meera</td><td>10</td><td>10 of 10</td><td>"2" or "two"; "at 5:00 PM" or "around 5 p.m."</td></tr>
+      <tr><td>Arjun</td><td>5</td><td>5 of 5</td><td>3 answers named Indiranagar, 2 left it out: the prompt never asked for a place</td></tr>
+    </table></div>
+    <div class="prose">
+      <p>So we still check what AI says. Fifteen right answers are a good sign, not a promise.</p>
+    </div>
+  </section>
+
+  <section id="quickref" data-rail="Quick reference">
+    <div class="prose"><h2>Quick reference</h2><p>The workflow from this chapter, node by node.</p></div>
+    <div class="cheat"><table>
+      <tr><th>Node</th><th>What it does</th><th>What we set</th></tr>
+      <tr><td>When clicking 'Execute workflow'</td><td>The trigger: starts a run when you click</td><td>Nothing: pick <i>Trigger manually</i></td></tr>
+      <tr><td>Edit Fields (Set)</td><td>Holds the order email</td><td>One field, <code>email</code>, the email pasted in</td></tr>
+      <tr><td>Basic LLM Chain</td><td>The AI step: sends a prompt, returns the answer</td><td><i>Define below</i>; the prompt; <code>{{ $json.email }}</code> under it</td></tr>
+      <tr><td>Google Gemini Chat Model</td><td>The model plugged in under the chain</td><td>Your Gemini credential; a model your key offers</td></tr>
+    </table></div>
+  </section>
+
+  <section id="takeaway" data-rail="The takeaway">
+    <div class="prose">
+      <h2>The takeaway</h2>
+      <ol>
+        <li>A workflow is a job as a chain: a trigger starts it, nodes are its steps, and lines join them. One go through it is a run.</li>
+        <li>An email written any old way needs something that reads like we do. In n8n that is an AI step, the Basic LLM Chain, with a model such as Gemini plugged in below.</li>
+        <li>The answer can change its wording from run to run, so we still check what AI says.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="homework" data-rail="Your homework">
+    <div class="next">
+      <div class="lbl">Your homework</div>
+      <h3>Write the messiest order you can</h3>
+      <p style="font-size:var(--fs-cap);color:var(--slate)"><b>The goal:</b> see where AI reads an order right, and where it slips.</p>
+      <p style="font-size:var(--fs-cap);color:var(--slate);margin-top:8px"><b>The steps:</b> open your Order emails workflow. In Edit Fields, replace the email with an order of your own. Use short forms, leave out a day, put two items in one line: the messier the better. Click Execute, then open the Basic LLM Chain and read its answer.</p>
+      <p style="font-size:var(--fs-cap);color:var(--slate);margin-top:8px"><b>Guess first:</b> what will AI get wrong?</p>
+      <p style="font-size:var(--fs-cap);color:var(--slate);margin-top:10px"><i>One question for you: which kind of email do you get most often that a computer could read for you?</i></p>
+    </div>
+  </section>
+
+  <section id="next" data-rail="What comes next">
+    <div class="prose">
+      <h2>What comes next</h2>
+      <p>Our answer is one sentence. A sheet wants it in columns (name, items, quantity, date), so in Chapter 2 AI returns the order as separate fields.</p>
+    </div>
+  </section>
+
+  <section class="lwa-refs" id="refs"><div class="prose"><h2>References</h2><p>Where the facts on this page come from.</p></div><ol>
+    <li><b>n8n</b> · <i>Basic LLM Chain node</i> <span class="why">The AI step: a prompt sent to a model plugged in below it.</span> <a href="https://docs.n8n.io/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.chainllm/" rel="noopener">https://docs.n8n.io/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.chainllm/</a></li>
+    <li><b>n8n</b> · <i>Google Gemini Chat Model node</i> <span class="why">The model node and its Google Gemini(PaLM) Api credential.</span> <a href="https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.lmchatgooglegemini/" rel="noopener">https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.lmchatgooglegemini/</a></li>
+    <li><b>Google</b> · <i>Gemini API pricing</i> <span class="why">What the Gemini API costs, and its current limits.</span> <a href="https://ai.google.dev/gemini-api/docs/pricing" rel="noopener">https://ai.google.dev/gemini-api/docs/pricing</a></li>
+    <li><b>My own recording and test</b> · <i>30 Nov and 1 Dec 2026, n8n 2.49.9, Windows 11</i> <span class="why">The pictures, the two answers, and the 15 test runs (10 for Meera, 5 for Arjun).</span></li>
+  </ol></section>
+<section class="keep" aria-label="Follow along"><p class="follow">New chapters and episodes come out every week. Follow along on <a href="https://www.youtube.com/@learn-ai-by-building" rel="noopener">YouTube</a> or the <a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp channel</a>. Questions? Ask under the video on YouTube; I read every comment.</p></section>
+  <div class="lwa-chapnav"><a href="chapter0.html"><span class="k">← Chapter 0</span><span class="t">What n8n is, and getting set up</span></a><button type="button" class="lwa-complete" data-lwa-complete><span class="k">Progress</span><span class="t">Mark this chapter complete</span></button><a href="index.html"><span class="k">Series</span><span class="t">All chapters</span></a></div>
+  </main>
+</div>
+<footer class="nav2-foot"><div class="fi">
+  <a href="../../index.html"><img src="../../assets/wordmark.svg?v=2" alt="Learn AI by Building — home"></a>
+  <nav aria-label="Footer"><a href="../../index.html">Home</a><a href="../../series/index.html">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a><a href="https://www.youtube.com/@learn-ai-by-building" rel="noopener">YouTube</a><a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp</a><a href="../../privacy.html">Privacy</a></nav>
+  <span class="by">Learn AI by Building · by Adi (Aditya)</span>
+</div></footer>
+<script>
+// a Copy button for every command and prompt (as on the Claude Code prompt sheet)
+document.querySelectorAll('.pr-copy').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = document.getElementById(b.dataset.for).textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
+      b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+    }, function () { b.textContent = 'Select and copy'; });
+  });
+});
+</script>
+<script src="../../assets/site-config.js"></script>
+<script src="../../assets/analytics.js?v=1" defer></script>
+<script src="../../assets/progress.js?v=3"></script>
+<script src="../../assets/railspy.js?v=1"></script>
+</body>
+</html>
