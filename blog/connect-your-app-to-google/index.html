@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="canonical" href="https://learnwithadi.com/blog/connect-your-app-to-google/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How do I connect my own app to Google? — Learn AI by Building</title>
+<meta name="description" content="An app you run yourself can use your Gmail or Google Sheets only after you register it with Google. By the end of this post, you have a Client ID and a Client secret, kept safe.">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/site.css?v=8">
+<link rel="stylesheet" href="../../assets/unit.css?v=8">
+<link rel="stylesheet" href="../../assets/blog.css?v=8">
+<link rel="stylesheet" href="../../assets/nav.css?v=1">
+<style>
+  .shot img{width:100%;border-radius:10px;border:1px solid var(--line)}
+  .shot.dialog img{max-width:520px;margin:0 auto}
+  .parts{width:100%;border-collapse:collapse;font-size:16px;margin:8px 0 4px}
+  .parts th,.parts td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  .parts th{background:var(--panel-2,#f0f1f7)}
+</style>
+</head>
+<body data-lwa-course="blog" data-lwa-chapter="connect-your-app-to-google">
+<header class="top nav2"><div class="top-in">
+  <a class="lwa-home" href="../../index.html"><img src="../../assets/wordmark-maroon.svg?v=1" alt="Learn AI by Building — home"></a>
+  <nav class="nav2-links" aria-label="Main"><a href="../../index.html">Home</a><a href="../../series/index.html">Series</a><a href="../../blog/index.html" aria-current="page">Blog</a><a href="../../connect.html">Connect</a></nav>
+  <span class="nav2-auth" data-lwa-auth></span>
+  <details class="nav2-menu"><summary>Menu</summary><div class="m"><a href="../../index.html">Home</a><a href="../../series/index.html">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a><a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp channel</a><span class="nav2-auth-m" data-lwa-auth></span></div></details>
+</div></header>
+<header class="masthead">
+  <div class="masthead-in">
+    <div class="title-block">
+      <span class="blog-label how">How do I…?</span>
+      <h1>How do I connect my own app to Google?</h1>
+      <p class="standfirst">An app you run yourself can use your Gmail or Google Sheets only after you register it with Google. By the end of this post, you have a Client ID and a Client secret, kept safe.</p>
+      <div class="facts">
+        <div><b>Read</b>~5 min</div>
+        <div><b>Steps</b>8, each shown in the video</div>
+        <div><b>Watch</b>2:54 video</div>
+        <div><b>Needs</b>a Google account, no card</div>
+        <div><b>Published</b>2 Dec 2026</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-h">Contents</div>
+    <a class="on" href="#video">Watch the video</a>
+    <a href="#why">Why Google asks</a>
+    <a href="#project">1. A project</a>
+    <a href="#api">2. Turn on an API</a>
+    <a href="#consent">3. The consent screen</a>
+    <a href="#testing">Testing, not published</a>
+    <a href="#client">4. The OAuth client</a>
+    <a href="#safe">Keep the secret safe</a>
+    <a href="#takeaway">The takeaway</a>
+    <a href="#refs">References</a>
+  </nav>
+
+  <main>
+
+  <section id="video">
+    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/oo0h-rPNezk?rel=0" title="How do I connect my own app to Google?"
+      allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>
+    <p class="video-cap">Prefer to watch? This post goes with the video (2:54). <a href="https://www.youtube.com/watch?v=oo0h-rPNezk" rel="noopener">Open it on YouTube</a>.</p>
+    <p class="yt-sub"><a href="https://www.youtube.com/@learn-ai-by-building?sub_confirmation=1" rel="noopener">Subscribe on YouTube</a></p>
+  </section>
+
+  <section id="why">
+    <div class="prose">
+      <h2>Why Google asks</h2>
+      <p>Google lets only the apps it knows reach your account. Registering your app once gives it two values to show Google: a Client ID and a Client secret. The registration has four parts:</p>
+    </div>
+    <table class="parts">
+      <tr><th>Part</th><th>What it is</th></tr>
+      <tr><td>Project</td><td>The folder that keeps the other three together</td></tr>
+      <tr><td>API</td><td>Which Google apps your app may use (Sheets, Gmail, Drive…)</td></tr>
+      <tr><td>Consent screen</td><td>Who is asking, as people see it when your app asks for access</td></tr>
+      <tr><td>OAuth client</td><td>The Client ID and Client secret your app shows Google</td></tr>
+    </table>
+    <div class="prose">
+      <p><b>It is free.</b> You need only a Google account and a browser; no step asks for a card or billing. Open the <a href="https://console.cloud.google.com/" rel="noopener">Google Cloud console</a>, signed in with the account your app will use. In the video we use a demo account.</p>
+    </div>
+  </section>
+
+  <section id="project">
+    <div class="prose"><h2>1. A project</h2></div>
+    <div class="prose"><p>The first time you open the console, Google asks for your country and your agreement to its terms. That happens once per account.</p></div>
+
+    <div class="step"><span class="n">1</span><h3>Skip the free trial</h3>
+      <p>Google offers a free trial behind the gift icon at the top (<i>Free trial status</i>). You do not need it for any of this.</p></div>
+    <figure class="shot">
+      <img src="img/trial-icon.jpg" alt="The Google Cloud top bar with the gift icon and its label Free trial status" width="700" height="120" loading="lazy">
+      <figcaption>The trial lives here. Leave it alone.</figcaption>
+    </figure>
+
+    <div class="step"><span class="n">2</span><h3>Create the project</h3>
+      <p>Click <b class="ui">Create project</b>. Give it a name (ours is <i>Build Along</i>); Google makes a project ID from it, which cannot be changed later. Click <b class="ui">Create</b>.</p></div>
+  </section>
+
+  <section id="api">
+    <div class="prose"><h2>2. Turn on an API</h2></div>
+    <div class="step"><span class="n">3</span><h3>Enable the Google app you need</h3>
+      <p>From the menu, open <b class="ui">APIs and services</b>, then <b class="ui">Library</b>. Search for the Google Sheets API, open it, and click <b class="ui">Enable</b>. For Gmail, Drive or Calendar, it is the same: search, open, Enable.</p></div>
+    <figure class="shot">
+      <img src="img/sheets-enabled.jpg" alt="The Google Sheets API details page with Status Enabled and the note To call this API from your own applications, you may need to create credentials" width="1320" height="400" loading="lazy">
+      <figcaption>Status: Enabled.</figcaption>
+    </figure>
+  </section>
+
+  <section id="consent">
+    <div class="prose"><h2>3. The consent screen</h2></div>
+    <div class="step"><span class="n">4</span><h3>Get started</h3>
+      <p>Open <b class="ui">OAuth consent screen</b> (it opens the Google Auth Platform) and click <b class="ui">Get started</b>.</p></div>
+    <div class="step"><span class="n">5</span><h3>Fill in the four short steps</h3>
+      <p>Give the app a name and pick your email for support. For the audience, choose <b class="ui">External</b>: <b class="ui">Internal</b> is only for accounts inside a company's Google Workspace. Add your email as the contact, tick the agreement to Google's user data policy, and click <b class="ui">Create</b>.</p></div>
+  </section>
+
+  <section id="testing">
+    <div class="prose">
+      <h2>Testing, not published</h2>
+      <p>On <b class="ui">Audience</b>, your app is in <b>Testing</b>, and <b class="ui">Publish app</b> is greyed out. Point at it, and Google says why:</p>
+    </div>
+    <figure class="shot">
+      <img src="img/publish-tooltip.jpg" alt="The greyed Publish app button with Google's tooltip: Valid app name, support email, homepage URL and privacy policy URL are required for switching the app to external production mode" width="820" height="240" loading="lazy">
+      <figcaption>Publishing needs a home page and a privacy policy link.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>An app on your own PC has no website for those links, and for your own use you do not need one: Testing is fine.</p>
+    </div>
+    <div class="step"><span class="n">6</span><h3>Add yourself as a test user</h3>
+      <p>In Testing, only the test users you add can sign in. Click <b class="ui">Add users</b>, type your own account, and save.</p></div>
+    <figure class="shot dialog">
+      <img src="img/test-user.jpg" alt="The Audience page: Publishing status Testing, User type External, the OAuth user cap with 1 user, and the Add users button" width="410" height="450" loading="lazy">
+      <figcaption>Testing, External, and one test user: you.</figcaption>
+    </figure>
+    <div class="prose">
+      <p><b>One honest catch:</b> in Testing, Google asks you to sign in again every 7 days.</p>
+    </div>
+  </section>
+
+  <section id="client">
+    <div class="prose"><h2>4. The OAuth client</h2></div>
+    <div class="step"><span class="n">7</span><h3>Create a Web application client</h3>
+      <p>Under <b class="ui">Clients</b>, click <b class="ui">Create client</b> and choose <b class="ui">Web application</b>. The name is only for you. Leave <b class="ui">Authorised redirect URIs</b> empty for now: the app you connect tells you what goes there. Leave the AI agent box unticked, and click <b class="ui">Create</b>.</p></div>
+    <div class="step"><span class="n">8</span><h3>Download the pair, now</h3>
+      <p>Google shows your Client ID and Client secret, and the secret only this once. Click <b class="ui">Download JSON</b> and keep the file safe.</p></div>
+    <figure class="shot dialog">
+      <img src="img/client-created.jpg" alt="The OAuth client created box with the Client ID and Client secret blurred, the warning that the secret cannot be viewed again once the dialog is closed, and Download JSON" width="520" height="700" loading="lazy">
+      <figcaption>The values are blurred here; yours will show in full, once.</figcaption>
+    </figure>
+  </section>
+
+  <section id="safe">
+    <div class="prose">
+      <h2>Keep the secret safe</h2>
+      <ul>
+        <li>Store the secret as you would a password: keep it out of screenshots, chats and public files.</li>
+        <li>Keep the JSON file outside any folder you share or upload.</li>
+        <li>If it ever leaks, make a new secret for the same client and delete the old one.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="takeaway">
+    <div class="prose">
+      <h2>The takeaway</h2>
+      <ol>
+        <li>Google needs four things: a project, the APIs, a consent screen and an OAuth client.</li>
+        <li>For an app on your own PC, stay in Testing and add yourself as a test user; sign in again every 7 days.</li>
+        <li>The secret is shown once: download it, and keep it like a password.</li>
+      </ol>
+      <p>Which Google app would you like your own tools to use first? Tell me under the video on YouTube.</p>
+    </div>
+  </section>
+
+  <section class="lwa-refs" id="refs">
+    <div class="prose">
+      <h2>References</h2>
+      <p>Where each step and claim on this page comes from. Checked on 2 Dec 2026.</p>
+    </div>
+    <ol>
+      <li><b>Google</b> — <i>Get started with the Google Auth Platform</i>. <span class="why">The consent screen steps: app information, audience, contact information, finish.</span> <a href="https://support.google.com/cloud/answer/15544987" rel="noopener">link</a></li>
+      <li><b>Google</b> — <i>Manage OAuth App Branding</i>. <span class="why">The home page, privacy policy and authorised domains of a published app.</span> <a href="https://support.google.com/cloud/answer/15549049" rel="noopener">link</a></li>
+      <li><b>Google</b> — <i>Using OAuth 2.0 to Access Google APIs: refresh token expiration</i>. <span class="why">An External app in Testing gets refresh tokens that expire after 7 days.</span> <a href="https://developers.google.com/identity/protocols/oauth2#expiration" rel="noopener">link</a></li>
+      <li><b>My own setup</b> — <i>the recording for the video, 2 Dec 2026</i>. <span class="why">Every screen on this page (Google Cloud in its dark theme), the tooltip on Publish app, and the one-time secret.</span></li>
+    </ol>
+  </section>
+
+  <section class="keep" aria-label="Follow along"><p class="follow">New chapters and episodes come out every week. Follow along on <a href="https://www.youtube.com/@learn-ai-by-building" rel="noopener">YouTube</a> or the <a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp channel</a>. Questions? Ask under the video on YouTube; I read every comment.</p></section>
+  <div class="lwa-chapnav">
+    <a href="../index.html"><span class="k">← Blog</span><span class="t">All posts</span></a>
+    <a href="https://www.youtube.com/watch?v=oo0h-rPNezk" rel="noopener"><span class="k">Watch →</span><span class="t">The video on YouTube</span></a>
+  </div>
+
+  </main>
+</div>
+
+<footer class="nav2-foot"><div class="fi">
+  <a href="../../index.html"><img src="../../assets/wordmark.svg?v=2" alt="Learn AI by Building — home"></a>
+  <nav aria-label="Footer"><a href="../../index.html">Home</a><a href="../../series/index.html">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a><a href="https://www.youtube.com/@learn-ai-by-building" rel="noopener">YouTube</a><a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp</a><a href="../../privacy.html">Privacy</a></nav>
+  <span class="by">Learn AI by Building · by Adi (Aditya)</span>
+</div></footer>
+<script src="../../assets/site-config.js"></script>
+<script src="../../assets/progress.js?v=3"></script>
+<script src="../../assets/railspy.js?v=1"></script>
+<script src="../../assets/analytics.js?v=1" defer></script>
+</body>
+</html>
