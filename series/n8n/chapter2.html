@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="canonical" href="https://learnwithadi.com/series/n8n/chapter2.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 2 · From a sentence to fields — Learn AI by Building</title>
+<meta name="description" content="Chapter 2 of Building Automations with n8n: what travels between nodes (items and fields), and how AI fills in an order slip instead of a sentence, with the Structured Output Parser. Then an expression uses those fields in the next step.">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/site.css?v=8">
+<link rel="stylesheet" href="../../assets/unit.css?v=8">
+<link rel="stylesheet" href="../../assets/blog.css?v=8">
+<!-- the series-chapter parts (.cc-shot, .cc-wall, .pr copy blocks, the quick reference on a phone) are shared with the Claude Code chapters -->
+<link rel="stylesheet" href="../claude-code/cc.css?v=4">
+<link rel="stylesheet" href="../../assets/nav.css?v=1">
+</head>
+<body data-lwa-course="n8n" data-lwa-chapter="chapter2" data-lwa-title="Chapter 2 · From a sentence to fields" data-lwa-taught="items and fields; one item seen three ways (Schema, JSON, Table); an AI step that answers with one text field; Require Specific Output Format; the Structured Output Parser with a JSON example; required fields; an expression in double curly brackets using a field; a second order through the same fields">
+<header class="top nav2"><div class="top-in">
+  <a class="lwa-home" href="../../index.html"><img src="../../assets/wordmark-maroon.svg?v=1" alt="Learn AI by Building — home"></a>
+  <nav class="nav2-links" aria-label="Main"><a href="../../index.html">Home</a><a href="../../series/index.html" aria-current="page">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a></nav>
+  <span class="nav2-auth" data-lwa-auth></span>
+  <details class="nav2-menu"><summary>Menu</summary><div class="m"><a href="../../index.html">Home</a><a href="../../series/index.html">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a><a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp channel</a><span class="nav2-auth-m" data-lwa-auth></span></div></details>
+</div></header>
+<header class="masthead">
+  <div class="masthead-in">
+    <div class="title-block">
+      <div class="eyebrow">Building Automations with n8n · Chapter 2</div>
+      <h1>From a sentence to fields</h1>
+      <p class="standfirst">Last chapter, AI answered an order email in one line, and a sheet cannot use a line. By the end of this chapter, AI fills in an order slip, one box per detail, and the next step uses those boxes.</p>
+      <div class="facts"><div><b>One sitting</b>~8 min read, ~15 min to build along</div><div><b>You need</b>n8n, a Gemini API key, the workflow from Chapter 1</div><div><b>You build</b>an output parser on the AI step, a step that writes a message</div><div><b>Chapter 2</b>what travels between steps</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <a class="rnav-back" href="index.html"><span class="ico">←</span><span class="lbl">All chapters</span></a>
+    <div class="rail-h">Contents</div>
+    <a class="on" href="#boxes">A sentence, or boxes?</a>
+    <a href="#views">One item, three views</a>
+    <a href="#items">Items and fields</a>
+    <a href="#wall">The AI step's one field</a>
+    <a href="#format">Ask for a format</a>
+    <a href="#parser">The Structured Output Parser</a>
+    <a href="#message">Use a field in the next step</a>
+    <a href="#arjun">A second order</a>
+    <a href="#watch">Two things to watch</a>
+    <a href="#quickref">Quick reference</a>
+    <a href="#takeaway">The takeaway</a>
+    <a href="#homework">Your homework</a>
+    <a href="#next">What comes next</a>
+  </nav>
+
+  <main>
+  <section id="video">
+    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/FPkzFHPsDC0?rel=0" title="Episode 2 · How does data move between nodes in n8n?"
+      allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>
+    <p class="video-cap">Prefer to watch? This chapter goes with Episode 2 (5:10). <a href="https://www.youtube.com/watch?v=FPkzFHPsDC0" rel="noopener">Open it on YouTube</a>.</p>
+    <p class="yt-sub"><a href="https://www.youtube.com/@learn-ai-by-building?sub_confirmation=1" rel="noopener">Subscribe on YouTube</a></p>
+  </section>
+
+  <section id="boxes" data-rail="A sentence, or boxes?">
+    <div class="prereq">
+      <div class="pq"><b>Goes with Episode 2</b><a href="https://www.youtube.com/watch?v=FPkzFHPsDC0" target="_blank" rel="noopener">"How does data move between nodes in n8n?"</a>. Watch it just above; this page has every step, to read at your own pace.</div>
+      <div class="pq"><b>Before you start</b>n8n, running on your PC: <a href="https://youtu.be/D2NyaBhFnxQ" rel="noopener">watch the install How To</a>. A Gemini API key, saved in n8n as a credential: <a href="https://youtu.be/pPT4R7Y6vTw" rel="noopener">watch how to get one</a>. And the workflow from <a href="chapter1.html">Chapter 1</a>: <a href="workflows/ep01-end.json" download>download it (JSON)</a> if you did not build it.</div>
+      <div class="pq"><b>This chapter's workflow</b><a href="workflows/ep02-end.json" download>Download the finished workflow (JSON)</a>. Import it into n8n, then pick your own Gemini credential in the model node, because the file carries no key.</div>
+    </div>
+    <div class="prose">
+      <h2>A sentence, or boxes?</h2>
+      <p>In Chapter 1, our workflow read Meera's messy order email, and AI answered with one tidy line. That line is easy for us to read. For a sheet, it is useless: a sheet wants each detail in a column of its own.</p>
+      <p>Here is where this chapter ends. Same email, but the name, each cake and how many, the day, the time and pickup each come back in a box of their own:</p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter2/open.jpg" alt="The output panel of the Basic LLM Chain in n8n, dark theme: one item with an output holding name Meera, two items (chocolate cake, 2; vanilla cupcakes, 12), date Saturday, time 5:00 PM, pickup, and place bakery." width="1200" height="675" loading="lazy">
+      <figcaption>Meera's order, back from AI as fields. <a href="https://www.youtube.com/watch?v=FPkzFHPsDC0&amp;t=7s" rel="noopener">See it in the video</a>.</figcaption></figure>
+    <div class="cc-wall">
+      <div class="lbl">The question for this chapter</div>
+      <p>What really travels from one step to the next, and how do we get AI to hand back boxes instead of a sentence?</p>
+    </div>
+  </section>
+
+  <section id="views" data-rail="One item, three views">
+    <div class="prose">
+      <h2>One item, three views</h2>
+      <p>Open your Order emails workflow from Chapter 1 and click <b class="ui">Execute workflow</b>. Then open the first <b>Edit Fields</b> step, the one that holds the email.</p>
+      <p>Its output, on the right, has three views: <b class="ui">Schema</b>, <b class="ui">JSON</b> and <b class="ui">Table</b>. Click through them. Each shows the same data, written a different way. Above them, n8n counts what came out: <i>1 item</i>.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter2/views.jpg" alt="The Edit Fields panel after a run: on the right, the output with the views Schema, Table and JSON, the Table view showing one row with the email, and the count 1 item above it." width="1200" height="675" loading="lazy">
+      <figcaption>The same output, three ways to look at it; above it, 1 item. <a href="https://www.youtube.com/watch?v=FPkzFHPsDC0&amp;t=75s" rel="noopener">See it in the video</a>.</figcaption></figure>
+  </section>
+
+  <section id="items" data-rail="Items and fields">
+    <div class="prose">
+      <h2>Items and fields</h2>
+      <p>Picture the bakery counter. A customer orders in person, and you write it on a printed slip with boxes: name, items, date. One slip holds one order.</p>
+      <p>n8n works the same way:</p>
+    </div>
+    <div class="cheat"><table>
+      <tr><th>At the counter</th><th>In n8n</th></tr>
+      <tr><td>One order slip</td><td>one <b>item</b></td></tr>
+      <tr><td>A box on the slip, like "name: Meera"</td><td>a <b>field</b>: a name with a value</td></tr>
+      <tr><td>Slips passed from one person to the next</td><td>items passed from one node to the next</td></tr>
+    </table></div>
+    <figure class="cc-shot"><img src="img/chapter2/order-slip.svg" alt="A hand-drawn paper order slip headed ORDER SLIP, with three labelled boxes: name, Meera; items, 2 choc cakes, 12 cupcakes; date, Saturday." width="900" height="230" loading="lazy">
+      <figcaption>One slip is one item; each box on it is a field.</figcaption></figure>
+    <div class="prose">
+      <p>So the answer to the chapter's question: <b>items</b> travel between the steps, and each item carries its <b>fields</b>.</p>
+    </div>
+  </section>
+
+  <section id="wall" data-rail="The AI step's one field">
+    <div class="prose">
+      <h2>The AI step has only one field</h2>
+      <p>Now open the <b>Basic LLM Chain</b>. Its output is also 1 item, but with a single field, <code>text</code>. The whole order sits inside that one value, as a sentence. Nothing after this step can pick out the date on its own.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter2/sentence.jpg" alt="The Basic LLM Chain panel: on the right, 1 item with one field named text, holding the sentence Meera ordered 2 chocolate cakes and 12 vanilla cupcakes for pickup this Saturday at 5:00 PM." width="1200" height="675" loading="lazy">
+      <figcaption>One item, one field, the whole order in a sentence. <a href="https://www.youtube.com/watch?v=FPkzFHPsDC0&amp;t=117s" rel="noopener">See it in the video</a>.</figcaption></figure>
+  </section>
+
+  <section id="format" data-rail="Ask for a format">
+    <div class="prose">
+      <h2>Ask the AI step for a format</h2>
+      <ol>
+        <li>In the Basic LLM Chain, replace the prompt with the one below.</li>
+        <li>Drag the <code>email</code> field from the INPUT panel back in, under the new words, so it becomes <code>{{ $json.email }}</code> again.</li>
+        <li>Switch on <b class="ui">Require Specific Output Format</b>.</li>
+        <li>Close the panel. On the canvas, the chain now has a second plug next to Model: <b>Output Parser</b>.</li>
+      </ol>
+    </div>
+    <div class="pr"><div class="pr-h"><span>Prompt (User Message)</span><button type="button" class="pr-copy" data-for="p1">Copy</button></div><pre id="p1">Read this order email and fill in the order.</pre>
+      <p class="pr-why">We no longer ask for one line. "Fill in the order" points AI at the slip we are about to describe.</p></div>
+    <figure class="cc-shot"><img src="img/chapter2/fields.jpg" alt="The Basic LLM Chain panel: the new prompt Read this order email and fill in the order, the email dragged in under it, and the switch Require Specific Output Format turned on." width="1200" height="675" loading="lazy">
+      <figcaption>The new prompt, and the switch that asks for a format. <a href="https://www.youtube.com/watch?v=FPkzFHPsDC0&amp;t=130s" rel="noopener">See it in the video</a>.</figcaption></figure>
+  </section>
+
+  <section id="parser" data-rail="The Structured Output Parser">
+    <div class="prose">
+      <h2>Draw the slip: the Structured Output Parser</h2>
+      <ol>
+        <li>Click the <b class="ui">+</b> on the Output Parser plug and pick <b class="ui">Structured Output Parser</b>.</li>
+        <li>Leave <b>Schema Type</b> on <i>Generate From JSON Example</i>, and paste the example below into the box.</li>
+        <li>Close the panel and click <b class="ui">Execute workflow</b>.</li>
+      </ol>
+    </div>
+    <div class="pr"><div class="pr-h"><span>JSON Example</span><button type="button" class="pr-copy" data-for="p2">Copy</button></div><pre id="p2">{
+"name": "Meera",
+"items": [{"item": "chocolate cake", "quantity": 2}],
+"date": "Saturday",
+"time": "5 PM",
+"pickup_or_delivery": "pickup",
+"place": "the bakery"
+}</pre>
+      <p class="pr-why">This example is our order slip. n8n reads its shape, not its values: these field names, and a list of items, each with a quantity.</p></div>
+    <div class="prose">
+      <p>Under the box, n8n adds a note worth reading: <i>All properties will be required.</i> Every box on our slip must be filled in. Keep that in mind for later.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter2/parser.jpg" alt="The Structured Output Parser panel: Schema Type Generate From JSON Example, our example pasted in the box, and under it the note All properties will be required." width="1200" height="675" loading="lazy">
+      <figcaption>Our example, and the note under it. <a href="https://www.youtube.com/watch?v=FPkzFHPsDC0&amp;t=150s" rel="noopener">See it in the video</a>.</figcaption></figure>
+    <div class="prose">
+      <p>Open the chain after the run. Its output is no longer a sentence. Under <code>output</code> sit the fields: <i>name</i> Meera, then two <i>items</i>, chocolate cake with quantity 2 and vanilla cupcakes with 12. After them come <i>date</i> Saturday, <i>time</i> 5:00 PM, and pickup.</p>
+      <p>The example was the slip with its boxes drawn. AI read the messy email and filled the slip in.</p>
+    </div>
+  </section>
+
+  <section id="message" data-rail="Use a field in the next step">
+    <div class="prose">
+      <h2>Use a field in the next step</h2>
+      <ol>
+        <li>Click the <b class="ui">+</b> after the chain and add another <b>Edit Fields (Set)</b>. n8n names it Edit Fields1.</li>
+        <li>Add a field and name it <code>message</code>.</li>
+        <li>In its value, type <code>New order from </code>, then drag <b>name</b> in from the INPUT panel.</li>
+        <li>Type <code> for </code>, then drag <b>date</b> in.</li>
+      </ol>
+      <p>Each drag writes a placeholder in double curly brackets. The value ends up as:</p>
+    </div>
+    <div class="pr"><div class="pr-h"><span>message</span><button type="button" class="pr-copy" data-for="p3">Copy</button></div><pre id="p3">New order from {{ $json.output.name }} for {{ $json.output.date }}</pre>
+      <p class="pr-why">The parts in curly brackets are expressions. On every run, n8n swaps each one for that field's value in the item coming in.</p></div>
+    <div class="prose">
+      <p>Under the value, the preview already shows the result: <i>New order from Meera for Saturday</i>.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter2/message.jpg" alt="The Edit Fields1 panel: a field named message, its value New order from, the name expression, for, the date expression, and below it the result New order from Meera for Saturday." width="1200" height="675" loading="lazy">
+      <figcaption>The message, built from two fields. <a href="https://www.youtube.com/watch?v=FPkzFHPsDC0&amp;t=185s" rel="noopener">See it in the video</a>.</figcaption></figure>
+  </section>
+
+  <section id="arjun" data-rail="A second order">
+    <div class="prose">
+      <h2>A second order, nothing typed again</h2>
+      <p>Does it hold for an email shaped quite differently? Paste Arjun's into the first Edit Fields, in place of Meera's, and run the workflow again.</p>
+    </div>
+    <div class="pr"><div class="pr-h"><span>Arjun's email</span><button type="button" class="pr-copy" data-for="e2">Copy</button></div><pre id="e2">Hello, this is Arjun. Need 1 kg plum cake + 6 brownies, deliver Friday morning to Indiranagar? Pay on delivery.</pre></div>
+    <div class="cheat"><table>
+      <tr><th>Field</th><th>What AI filled in for Arjun</th></tr>
+      <tr><td>name</td><td>Arjun</td></tr>
+      <tr><td>items</td><td>plum cake, quantity 1; brownies, quantity 6</td></tr>
+      <tr><td>date</td><td>Friday</td></tr>
+      <tr><td>time</td><td>morning</td></tr>
+      <tr><td>pickup_or_delivery</td><td>delivery</td></tr>
+      <tr><td>place</td><td>Indiranagar</td></tr>
+    </table></div>
+    <div class="prose">
+      <p>And Edit Fields1 now says <i>New order from Arjun for Friday</i>. We changed nothing in it: the expressions picked up the new values.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter2/arjun.jpg" alt="The Basic LLM Chain output for Arjun&#x27;s email: name Arjun, plum cake quantity 1, brownies quantity 6, date Friday, time morning, delivery, place Indiranagar." width="1200" height="675" loading="lazy">
+      <figcaption>Arjun's order in the same boxes. <a href="https://www.youtube.com/watch?v=FPkzFHPsDC0&amp;t=219s" rel="noopener">See it in the video</a>.</figcaption></figure>
+  </section>
+
+  <section id="watch" data-rail="Two things to watch">
+    <div class="prose">
+      <h2>Two things to watch</h2>
+      <p><b>A box that is missing.</b> Arjun asked for <i>1 kg</i> of plum cake. Our slip has a quantity but no box for a unit, so the kilo was dropped and the plum cake became quantity 1.</p>
+      <p><b>Then, a box that must be filled.</b> Meera's email never says where. Yet her place box says <i>bakery</i>. Every box is required, so AI made a place up.</p>
+      <p>It did not copy it from our example. The parser turns the example into a list of field names and types, and the values never reach the model.</p>
+      <p>We ran both emails 5 times each before recording. Arjun's came back the same all 5 times. Meera's place was "bakery" in 4 runs and "store" in 1, and her time was "5:00 PM" in 4 and "17:00" in 1.</p>
+      <p>So the slip we design decides what we get back. Add the boxes the order needs, and choose what AI should do when the email leaves one empty.</p>
+    </div>
+  </section>
+
+  <section id="quickref" data-rail="Quick reference">
+    <div class="prose"><h2>Quick reference</h2><p>The workflow at the end of this chapter, node by node.</p></div>
+    <div class="cheat"><table>
+      <tr><th>Node</th><th>What it does</th><th>What we set</th></tr>
+      <tr><td>When clicking 'Execute workflow'</td><td>The trigger: starts a run when you click</td><td>Nothing new</td></tr>
+      <tr><td>Edit Fields</td><td>Holds the order email</td><td>The field <code>email</code>, with the email pasted in</td></tr>
+      <tr><td>Basic LLM Chain</td><td>The AI step</td><td>The new prompt; <i>Require Specific Output Format</i> on</td></tr>
+      <tr><td>Google Gemini Chat Model</td><td>The model under the chain</td><td>Your Gemini credential, as in Chapter 1</td></tr>
+      <tr><td>Structured Output Parser</td><td>Makes AI answer in our fields</td><td><i>Generate From JSON Example</i>; our example</td></tr>
+      <tr><td>Edit Fields1</td><td>Writes a message from the fields</td><td><code>message</code> = text plus two expressions</td></tr>
+    </table></div>
+  </section>
+
+  <section id="takeaway" data-rail="The takeaway">
+    <div class="prose">
+      <h2>The takeaway</h2>
+      <ol>
+        <li>What moves from one node to the next is items. Each item carries fields, and a field is a name with a value.</li>
+        <li>An AI step answers with one text field unless you ask for a format. The Structured Output Parser, given an example, makes it fill in your fields. The example decides the boxes: no box means a detail is lost, and a required box gets filled even when the email is silent.</li>
+        <li>An expression in double curly brackets uses a field from the item coming in, filled in again on every run.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="homework" data-rail="Your homework">
+    <div class="next">
+      <div class="lbl">Your homework</div>
+      <h3>Add one more box to the slip</h3>
+      <p style="font-size:var(--fs-cap);color:var(--slate)"><b>The goal:</b> see what AI does with a box the email cannot fill.</p>
+      <p style="font-size:var(--fs-cap);color:var(--slate);margin-top:8px"><b>The steps:</b> open the Structured Output Parser and add one field to the example. Try <code>"phone": "the customer's phone"</code>, or <code>"notes": "birthday"</code>. Run Meera's email, then Arjun's, and open the chain's output each time.</p>
+      <p style="font-size:var(--fs-cap);color:var(--slate);margin-top:8px"><b>Guess first:</b> what does AI write in that box when the email has nothing for it?</p>
+      <p style="font-size:var(--fs-cap);color:var(--slate);margin-top:10px"><i>One question for you: if you could pull three fields out of every email you get, which three would you pick?</i></p>
+    </div>
+  </section>
+
+  <section id="next" data-rail="What comes next">
+    <div class="prose">
+      <h2>What comes next</h2>
+      <p>Two things are still done by hand: we click Execute, and we paste each email in. In Chapter 3, an order form starts the workflow by itself.</p>
+    </div>
+  </section>
+
+  <section class="lwa-refs" id="refs"><div class="prose"><h2>References</h2><p>Where the facts on this page come from.</p></div><ol>
+    <li><b>n8n</b> · <i>Data structure</i> <span class="why">Items, and the JSON each item carries, passed from node to node.</span> <a href="https://docs.n8n.io/data/data-structure/" rel="noopener">https://docs.n8n.io/data/data-structure/</a></li>
+    <li><b>n8n</b> · <i>Structured Output Parser node</i> <span class="why">Making a chain answer in a defined JSON format, from an example or a JSON Schema.</span> <a href="https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.outputparserstructured/" rel="noopener">https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.outputparserstructured/</a></li>
+    <li><b>n8n</b> · <i>Expressions</i> <span class="why">The double curly brackets, and how a field of the incoming item is used.</span> <a href="https://docs.n8n.io/code/expressions/" rel="noopener">https://docs.n8n.io/code/expressions/</a></li>
+    <li><b>My own recording and test</b> · <i>1 Dec 2026, n8n 2.49.9, Windows 11, Gemini 3.1 Flash Lite</i> <span class="why">The pictures, both outputs, and the 10 test runs (5 for Meera, 5 for Arjun).</span></li>
+  </ol></section>
+<section class="keep" aria-label="Follow along"><p class="follow">New chapters and episodes come out every week. Follow along on <a href="https://www.youtube.com/@learn-ai-by-building" rel="noopener">YouTube</a> or the <a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp channel</a>. Questions? Ask under the video on YouTube; I read every comment.</p></section>
+  <div class="lwa-chapnav"><a href="chapter1.html"><span class="k">← Chapter 1</span><span class="t">Your first workflow, with AI that reads</span></a><button type="button" class="lwa-complete" data-lwa-complete><span class="k">Progress</span><span class="t">Mark this chapter complete</span></button><a href="index.html"><span class="k">Series</span><span class="t">All chapters</span></a></div>
+  </main>
+</div>
+<footer class="nav2-foot"><div class="fi">
+  <a href="../../index.html"><img src="../../assets/wordmark.svg?v=2" alt="Learn AI by Building — home"></a>
+  <nav aria-label="Footer"><a href="../../index.html">Home</a><a href="../../series/index.html">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a><a href="https://www.youtube.com/@learn-ai-by-building" rel="noopener">YouTube</a><a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp</a><a href="../../privacy.html">Privacy</a></nav>
+  <span class="by">Learn AI by Building · by Adi (Aditya)</span>
+</div></footer>
+<script>
+// a Copy button for every command and prompt (as on the Claude Code prompt sheet)
+document.querySelectorAll('.pr-copy').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = document.getElementById(b.dataset.for).textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
+      b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+    }, function () { b.textContent = 'Select and copy'; });
+  });
+});
+</script>
+<script src="../../assets/site-config.js"></script>
+<script src="../../assets/analytics.js?v=1" defer></script>
+<script src="../../assets/progress.js?v=3"></script>
+<script src="../../assets/railspy.js?v=1"></script>
+</body>
+</html>
