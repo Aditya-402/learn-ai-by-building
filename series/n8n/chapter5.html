@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="canonical" href="https://learnwithadi.com/series/n8n/chapter5.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 5 · Three emails, three paths — Learn AI by Building</title>
+<meta name="description" content="Chapter 5 of Building Automations with n8n: AI gives every email a kind, a Switch sends each kind its own way, orders land in the sheet, questions and complaints arrive as alerts, and a search filter stops the workflow reading its own mail.">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/site.css?v=8">
+<link rel="stylesheet" href="../../assets/unit.css?v=8">
+<link rel="stylesheet" href="../../assets/blog.css?v=8">
+<!-- the series-chapter parts (.cc-shot, .cc-wall, .pr copy blocks, the quick reference on a phone) are shared with the Claude Code chapters -->
+<link rel="stylesheet" href="../claude-code/cc.css?v=4">
+<link rel="stylesheet" href="../../assets/nav.css?v=1">
+</head>
+<body data-lwa-course="n8n" data-lwa-chapter="chapter5" data-lwa-title="Chapter 5 · Three emails, three paths" data-lwa-taught="routing: picking a path for each item; AI names a kind (order, question, complaint, other) instead of true or false; changing the Structured Output Parser example and the prompt; the If step and its true and false outputs; the Switch step in Rules mode, one rule and one named output per kind; Replace a step; refreshing outdated sheet columns; Gmail Send a message to your own inbox; an alert subject tag; Append n8n Attribution off; renaming steps; a workflow that reads its own alerts; the Gmail Trigger search filter -subject:; publish; one run, three emails, three paths; the costs: one AI call per email, a wrong kind, the loop, PC on">
+<header class="top nav2"><div class="top-in">
+  <a class="lwa-home" href="../../index.html"><img src="../../assets/wordmark-maroon.svg?v=1" alt="Learn AI by Building — home"></a>
+  <nav class="nav2-links" aria-label="Main"><a href="../../index.html">Home</a><a href="../../series/index.html" aria-current="page">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a></nav>
+  <span class="nav2-auth" data-lwa-auth></span>
+  <details class="nav2-menu"><summary>Menu</summary><div class="m"><a href="../../index.html">Home</a><a href="../../series/index.html">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a><a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp channel</a><span class="nav2-auth-m" data-lwa-auth></span></div></details>
+</div></header>
+<header class="masthead">
+  <div class="masthead-in">
+    <div class="title-block">
+      <div class="eyebrow">Building Automations with n8n · Chapter 5</div>
+      <h1>Three emails, three paths</h1>
+      <p class="standfirst">In Chapter 4, every email became a row in the order sheet, even a customer's question. Here AI names the kind of each email, and one step sends each kind its own way: orders to the sheet, the rest to your inbox.</p>
+      <div class="facts"><div><b>One sitting</b>~10 min read, ~30 min to build along</div><div><b>You need</b>n8n, a Gemini API key, a Google Cloud app, the workflow from Chapter 4</div><div><b>You build</b>a kind for every email, a Switch with three paths, alerts to your inbox</div><div><b>Chapter 5</b>handling different cases</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <a class="rnav-back" href="index.html"><span class="ico">←</span><span class="lbl">All chapters</span></a>
+    <div class="rail-h">Contents</div>
+    <a class="on" href="#start">Three emails, three paths</a>
+    <a href="#path">Picking a path</a>
+    <a href="#sheet">Orders only</a>
+    <a href="#kind">A kind, not a yes</a>
+    <a href="#if">If has two paths</a>
+    <a href="#switch">Switch: a path per kind</a>
+    <a href="#kindcol">The Kind column</a>
+    <a href="#alerts">Alerts to you</a>
+    <a href="#trap">The trap</a>
+    <a href="#publish">Publish and test</a>
+    <a href="#costs">The honest costs</a>
+    <a href="#quickref">Quick reference</a>
+    <a href="#takeaway">The takeaway</a>
+    <a href="#homework">Your homework</a>
+    <a href="#next">What comes next</a>
+  </nav>
+
+  <main>
+  <section id="video">
+    <p class="video-cap">This chapter goes with Episode 5, "How do I handle different cases in n8n?". The video is coming soon.</p>
+    <p class="yt-sub"><a href="https://www.youtube.com/@learn-ai-by-building?sub_confirmation=1" rel="noopener">Subscribe on YouTube</a></p>
+  </section>
+
+  <section id="start" data-rail="Three emails, three paths">
+    <div class="prereq">
+      <div class="pq"><b>Goes with Episode 5</b>"How do I handle different cases in n8n?". This page has every step of it, to read at your own pace.</div>
+      <div class="pq"><b>Before you start</b>n8n, running on your PC: <a href="https://youtu.be/D2NyaBhFnxQ" rel="noopener">watch the install How To</a>. A Gemini API key, saved in n8n as a credential: <a href="https://youtu.be/pPT4R7Y6vTw" rel="noopener">watch how to get one</a>. A Google Cloud app, with your Gmail and Google Sheets credentials from Chapter 4: <a href="https://youtu.be/oo0h-rPNezk" rel="noopener">watch how to connect your own app to Google</a>, or <a href="../../blog/connect-your-app-to-google/">read it step by step</a>. And the workflow from <a href="chapter4.html">Chapter 4</a>: <a href="workflows/ep04-end.json" download>download it (JSON)</a> if you did not build it.</div>
+      <div class="pq"><b>This chapter's workflow</b><a href="workflows/ep05-end.json" download>Download the finished workflow (JSON)</a>. Import it into n8n, then pick your own credentials in five nodes (the Gmail Trigger, Gemini, Google Sheets and the two Gmail alert steps) and your own sheet in the Google Sheets node. In both alert steps, the <b>To</b> box reads <i>PUT YOUR OWN EMAIL ADDRESS HERE</i>: type the address of the inbox your workflow watches. The file carries no key, no sheet and no address of ours, and it comes in unpublished.</div>
+    </div>
+    <div class="prose">
+      <h2>Where this chapter ends</h2>
+      <p>The finished workflow, at work. Three customers wrote to the bakery: Kavya with an order, Sana with a question, Ravi with a complaint. About a minute later, with no one at the keyboard:</p>
+      <ul>
+        <li>two new emails sat at the top of the same inbox, one per alert;</li>
+        <li>Ravi's alert started with <i>URGENT</i>;</li>
+        <li>Kavya's order was a new row in the sheet.</li>
+      </ul>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter5/inbox.jpg" alt="The Gmail inbox, dark, five emails from me: [Order desk] URGENT: complaint from Ravi and [Order desk] Question from Sana at 09:11, above Plum cake (Ravi) at 09:11, and Delivery? (Sana) and Cupcakes for Sunday (Kavya) at 09:10." width="1200" height="675" loading="lazy">
+      <figcaption>Two alerts on top of the three emails that caused them.</figcaption></figure>
+    <div class="cc-wall">
+      <div class="lbl">The question for this chapter</div>
+      <p>How do I send each email the right way: orders to the sheet, and everything else to me?</p>
+    </div>
+  </section>
+
+  <section id="path" data-rail="Picking a path">
+    <div class="prose">
+      <h2>Picking a path</h2>
+      <p>Our workflow from Chapter 4 has one path. Every email goes down it and ends as a row, so Neha's question about eggless cakes sat in the order sheet with <i>Is order</i> FALSE.</p>
+      <p>A bakery counter does better. Each kind of message has its own place to go:</p>
+    </div>
+    <div class="cheat"><table>
+      <tr><th>The email is</th><th>At the counter</th><th>In our workflow</th></tr>
+      <tr><td>an order</td><td>goes to the kitchen</td><td>a new row in the order sheet</td></tr>
+      <tr><td>a question</td><td>goes to the owner</td><td>an alert email to the bakery's inbox</td></tr>
+      <tr><td>a complaint</td><td>goes to the owner first</td><td>an alert marked URGENT</td></tr>
+    </table></div>
+    <div class="prose">
+      <p>Choosing the path for each item is called <b>routing</b>. Two things make it work: AI names the kind of each email, and one step reads that kind and picks the path.</p>
+    </div>
+  </section>
+
+  <section id="sheet" data-rail="Orders only">
+    <div class="prose">
+      <h2>Make the sheet for orders only</h2>
+      <ol>
+        <li>Open your <i>Bakery orders</i> sheet. Right-click Neha's row and choose <b class="ui">Delete row</b>: a question has no place here.</li>
+        <li>Click the header <i>Is order</i> and type <i>Kind</i> over it.</li>
+      </ol>
+      <p>The rows already in the sheet keep TRUE under <i>Kind</i>. They came from the old workflow; new rows will say <i>order</i>.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter5/sheet.jpg" alt="Google Sheets, light: Bakery orders with the header row Name, Items, Date, Time, Pickup or delivery, Kind, Reason; Meera&#x27;s and Arjun&#x27;s rows below, each with TRUE under Kind; Neha&#x27;s row is gone." width="1200" height="675" loading="lazy">
+      <figcaption>Neha's row deleted, and Is order renamed Kind.</figcaption></figure>
+  </section>
+
+  <section id="kind" data-rail="A kind, not a yes">
+    <div class="prose">
+      <h2>Ask AI for a kind, not a yes</h2>
+      <p>Until now, AI answered one question: is this an order, true or false. Two kinds of answer cannot pick between three paths, so AI now names the kind. Two changes, both inside the AI step:</p>
+      <ol>
+        <li>Open the <b>Structured Output Parser</b>. In the JSON example, change the first line from <code>"is_order": true</code> to <code>"kind": "order"</code>.</li>
+        <li>Open the <b>Basic LLM Chain</b> and change the first line of the prompt to the one below.</li>
+      </ol>
+    </div>
+    <div class="pr"><div class="pr-h"><span>Prompt (User Message), the whole box</span><button type="button" class="pr-copy" data-for="p1">Copy</button></div><pre id="p1">Read this message. What kind is it: order, question, complaint, or other? If it is an order, fill in the order.
+{{ $json.email }}</pre>
+      <p class="pr-why">The second line is the same expression as before: drag it in from the INPUT panel if you start from an empty box.</p></div>
+    <div class="pr"><div class="pr-h"><span>Structured Output Parser, JSON example</span><button type="button" class="pr-copy" data-for="p2">Copy</button></div><pre id="p2">{
+"kind": "order",
+"reason": "asks for cakes with a date",
+"name": "Meera",
+"items": [{"item": "chocolate cake", "quantity": 2}],
+"date": "Saturday",
+"time": "5 PM",
+"pickup_or_delivery": "pickup",
+"place": "the bakery"
+}</pre>
+      <p class="pr-why">Only the first line changed. The example shows AI the fields and their types; the parser asks for exactly these fields.</p></div>
+    <figure class="cc-shot"><img src="img/chapter5/ai.jpg" alt="The Structured Output Parser&#x27;s JSON example in n8n: line 2 now reads &quot;kind&quot;: &quot;order&quot;, followed by reason, name, items, date, time, pickup_or_delivery and place." width="1200" height="675" loading="lazy">
+      <figcaption>The example now asks for a kind.</figcaption></figure>
+    <div class="prose">
+      <p>Run the AI step on Neha's email with <b class="ui">Execute step</b>. The answer has the new field: <code>"kind": "question"</code>, with the reason <i>The sender is inquiring about the availability of eggless cakes.</i></p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter5/airun.jpg" alt="The Basic LLM Chain after Execute step: the new prompt on the left, and on the right the output JSON with kind question, a reason about eggless cakes, name Neha, empty items and N/A for date, time, pickup_or_delivery and place." width="1200" height="675" loading="lazy">
+      <figcaption>Neha's email: kind, question.</figcaption></figure>
+  </section>
+
+  <section id="if" data-rail="If has two paths">
+    <div class="prose">
+      <h2>Try an If first</h2>
+      <p>n8n's simplest way to split in two is the <b>If</b> step. It asks one yes-or-no question.</p>
+      <ol>
+        <li>Click the <b>+</b> on the link between <b>Edit Fields1</b> and <b>Append row in sheet</b>, and pick <b class="ui">If</b>.</li>
+        <li>From the INPUT panel, open the Basic LLM Chain output and drag <b>kind</b> into the first value box.</li>
+        <li>Leave the test on <i>is equal to</i> and type <code>order</code> in the second box.</li>
+        <li>Click <b class="ui">Execute step</b>.</li>
+      </ol>
+      <p>Neha's email comes out of <b>False</b>, as it should. The trouble is what False means: "not an order". A question and a complaint would both leave by that one path, so an If alone cannot tell them apart.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter5/iff.jpg" alt="The If step in n8n: the condition holds the kind expression, is equal to, and order; on the right, the output tab False Branch (1 item) is open and shows Neha&#x27;s message." width="1200" height="675" loading="lazy">
+      <figcaption>Is the kind order? Neha leaves by False.</figcaption></figure>
+  </section>
+
+  <section id="switch" data-rail="Switch: a path per kind">
+    <div class="prose">
+      <h2>Swap it for a Switch</h2>
+      <p>A <b>Switch</b> is like an If with as many paths as you need. It keeps a list of rules, and each rule opens one output.</p>
+      <ol>
+        <li>Right-click the If, choose <b class="ui">Replace</b>, and pick <b class="ui">Switch</b>. Its first output stays wired to the sheet step.</li>
+        <li>Leave <b>Mode</b> on <i>Rules</i>. For each kind, add a routing rule as in the table below.</li>
+        <li>In each rule, switch on <b class="ui">Rename Output</b> and give the output the same name as the kind.</li>
+        <li>Click <b class="ui">Execute step</b>. Neha's email now leaves by <i>question</i> (1 item).</li>
+      </ol>
+    </div>
+    <div class="cheat"><table>
+      <tr><th>Rule</th><th>First value</th><th>Test</th><th>Second value</th><th>Output name</th></tr>
+      <tr><td>1</td><td>kind</td><td>is equal to</td><td>order</td><td>order</td></tr>
+      <tr><td>2</td><td>kind</td><td>is equal to</td><td>question</td><td>question</td></tr>
+      <tr><td>3</td><td>kind</td><td>is equal to</td><td>complaint</td><td>complaint</td></tr>
+    </table></div>
+    <div class="pr"><div class="pr-h"><span>First value of every rule (drag kind in from the Basic LLM Chain output)</span><button type="button" class="pr-copy" data-for="k1">Copy</button></div><pre id="k1">{{ $('Basic LLM Chain').item.json.output.kind }}</pre></div>
+    <div class="prose">
+      <p>An email AI calls <i>other</i>, such as a plain "hi", matches no rule. It leaves by no path, so it ends there: no row and no alert.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter5/switch.jpg" alt="The Switch panel: routing rules 2 and 3 compare the kind with question and complaint, each with Rename Output on and the output names question and complaint; on the right the output tabs Order, Question (1 item) and Complaint." width="1200" height="675" loading="lazy">
+      <figcaption>Three rules, three named outputs; Neha leaves by question.</figcaption></figure>
+  </section>
+
+  <section id="kindcol" data-rail="The Kind column">
+    <div class="prose">
+      <h2>Fix the sheet step</h2>
+      <p>Open <b>Append row in sheet</b>. n8n remembered the old header, so it warns: <i>Columns are outdated. Refresh to see the changes.</i></p>
+      <ol>
+        <li>Click the refresh icon next to <b>Values to Send</b>. A new, empty <b>Kind</b> box appears.</li>
+        <li>Drag <b>kind</b> from the Basic LLM Chain output into it.</li>
+      </ol>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter5/kindcol.jpg" alt="The Append row in sheet panel: Document Bakery orders, Sheet Sheet1, Map Each Column Manually, and a tooltip next to Values to Send: Columns are outdated. Refresh to see the changes." width="1200" height="675" loading="lazy">
+      <figcaption>The warning after the column rename.</figcaption></figure>
+  </section>
+
+  <section id="alerts" data-rail="Alerts to you">
+    <div class="prose">
+      <h2>Send questions and complaints to yourself</h2>
+      <p>Click the <b>+</b> on the Switch's <i>question</i> output, search for <i>Gmail</i> and pick <b class="ui">Send a message</b>. Your Gmail credential from Chapter 4 is picked for you, and it may already send mail, so there is no new sign-in. Fill it in like this:</p>
+    </div>
+    <div class="cheat"><table>
+      <tr><th>Box</th><th>What we put</th><th>Why</th></tr>
+      <tr><td>To</td><td>the bakery's own address</td><td>the inbox the workflow watches, so alerts land where you already look</td></tr>
+      <tr><td>Subject</td><td><code>[Order desk] Question from </code> and the <b>name</b>, dragged in</td><td>the tag in brackets marks every alert as ours</td></tr>
+      <tr><td>Email Type</td><td>Text</td><td>a plain email</td></tr>
+      <tr><td>Message</td><td>the customer's email, then a line with AI's reason</td><td>you read the question and why AI filed it there</td></tr>
+      <tr><td>Options: Append n8n Attribution</td><td>off</td><td>otherwise n8n adds its own line to every email it sends</td></tr>
+    </table></div>
+    <div class="pr"><div class="pr-h"><span>Subject</span><button type="button" class="pr-copy" data-for="s1">Copy</button></div><pre id="s1">[Order desk] Question from {{ $('Basic LLM Chain').item.json.output.name }}</pre></div>
+    <div class="pr"><div class="pr-h"><span>Message</span><button type="button" class="pr-copy" data-for="m1">Copy</button></div><pre id="m1">{{ $('Edit Fields').item.json.email }}
+AI says: {{ $('Basic LLM Chain').item.json.output.reason }}</pre>
+      <p class="pr-why">Both parts are dragged in: email from Edit Fields, reason from the Basic LLM Chain.</p></div>
+    <figure class="cc-shot"><img src="img/chapter5/alerts.jpg" alt="The Gmail Send a message panel: Credential Gmail account, Resource Message, Operation Send, To the demo address, Subject [Order desk] Question from with the name expression, Email Type Text, the Message with the email and AI says lines, and Append n8n Attribution switched off." width="1200" height="675" loading="lazy">
+      <figcaption>The question alert, filled in.</figcaption></figure>
+    <div class="prose">
+      <p>Click <b class="ui">Execute step</b>, then look in Gmail. The alert is there, with Neha's email and AI's reason under it.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter5/alertgmail.jpg" alt="Gmail, dark, an opened email: [Order desk] Question from Neha, from Build Along Demo to me, with Subject: Question. do you have eggless cakes? Neha, and AI says: The sender is inquiring about the availability of eggless cakes." width="1200" height="675" loading="lazy">
+      <figcaption>The alert, as it arrives.</figcaption></figure>
+    <div class="prose">
+      <p>Do the same on the <i>complaint</i> output. One word differs, at the front of the subject, so a complaint is the first thing your eye lands on:</p>
+    </div>
+    <div class="pr"><div class="pr-h"><span>Subject, on the complaint path</span><button type="button" class="pr-copy" data-for="s2">Copy</button></div><pre id="s2">[Order desk] URGENT: complaint from {{ $('Basic LLM Chain').item.json.output.name }}</pre></div>
+    <figure class="cc-shot"><img src="img/chapter5/urgent.jpg" alt="The second Send a message panel: the Subject reads [Order desk] URGENT: complaint from with the name expression, Email Type Text, the same Message, and Append n8n Attribution being switched off." width="1200" height="675" loading="lazy">
+      <figcaption>The complaint path: the same alert, marked URGENT.</figcaption></figure>
+    <div class="prose">
+      <p>Last, rename the two steps (right-click, <b class="ui">Rename</b>) to <i>Question to you</i> and <i>Complaint to you</i>. In a month, "Send a message1" will mean nothing to you.</p>
+    </div>
+  </section>
+
+  <section id="trap" data-rail="The trap">
+    <div class="prose">
+      <h2>The trap: reading its own mail</h2>
+      <p>Our alerts go to the same inbox the Gmail Trigger watches. Left as it is, the workflow would loop:</p>
+      <ol>
+        <li>A question arrives, and an alert is sent to the inbox.</li>
+        <li>A minute later, the trigger finds the alert as a new email.</li>
+        <li>AI reads it, calls it a question, and a second alert goes out.</li>
+        <li>That one is found next, and so on, with no end.</li>
+      </ol>
+      <p>The fix sits on the trigger. Every alert has <i>[Order desk]</i> in its subject, so the trigger skips those:</p>
+      <ol>
+        <li>Open the <b>Gmail Trigger</b>, click <b class="ui">Add Filter</b> and choose <b class="ui">Search</b>.</li>
+        <li>Type the line below. It uses the same format as Gmail's own search box: the minus means "not".</li>
+        <li>Click <b class="ui">Fetch Test Event</b>. The newest email is our alert, yet the fetch skips it and brings back Neha's question.</li>
+      </ol>
+    </div>
+    <div class="pr"><div class="pr-h"><span>Gmail Trigger, Filters, Search</span><button type="button" class="pr-copy" data-for="f1">Copy</button></div><pre id="f1">-subject:"[Order desk]"</pre></div>
+    <figure class="cc-shot"><img src="img/chapter5/filter.jpg" alt="The Gmail Trigger panel: Poll Times Every Minute, Simplify off, Max Emails per Poll 10, and under Filters the Search box with -subject:&quot;[Order desk]&quot;; on the right, the fetched email&#x27;s JSON with the subject Question." width="1200" height="675" loading="lazy">
+      <figcaption>The search filter, and a fetch that skips our own alert.</figcaption></figure>
+  </section>
+
+  <section id="publish" data-rail="Publish and test">
+    <div class="prose">
+      <h2>Publish, and send three emails</h2>
+      <ol>
+        <li>Click <b class="ui">Publish</b> and name the version <i>Orders, questions and complaints</i>.</li>
+        <li>Send three emails to the inbox, one of each kind (ours are below).</li>
+        <li>Wait about a minute. n8n checks Gmail once a minute.</li>
+      </ol>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter5/publish.jpg" alt="n8n&#x27;s Publish workflow dialog with the version name Orders, questions and complaints, over the canvas with the Switch and its three steps: Append row in sheet, Question to you and Complaint to you." width="1200" height="675" loading="lazy">
+      <figcaption>Publishing the new version.</figcaption></figure>
+    <div class="pr"><div class="pr-h"><span>Kavya · subject: Cupcakes for Sunday</span><button type="button" class="pr-copy" data-for="e1">Copy</button></div><pre id="e1">Hi! Please send 2 red velvet cupcakes on Sunday, delivery to Koramangala.
+Kavya</pre></div>
+    <div class="pr"><div class="pr-h"><span>Sana · subject: Delivery?</span><button type="button" class="pr-copy" data-for="e2">Copy</button></div><pre id="e2">Do you deliver to Whitefield?
+Sana</pre></div>
+    <div class="pr"><div class="pr-h"><span>Ravi · subject: Plum cake</span><button type="button" class="pr-copy" data-for="e3">Copy</button></div><pre id="e3">The plum cake I picked up yesterday was dry. Not happy.
+Ravi</pre></div>
+    <div class="prose">
+      <p>What we found, a minute later:</p>
+    </div>
+    <div class="cheat"><table>
+      <tr><th>Email</th><th>Kind</th><th>Where it went</th></tr>
+      <tr><td>Kavya's cupcakes</td><td>order</td><td>row 4 of the sheet, with <i>order</i> under Kind</td></tr>
+      <tr><td>Sana's question</td><td>question</td><td>alert: <i>[Order desk] Question from Sana</i></td></tr>
+      <tr><td>Ravi's dry plum cake</td><td>complaint</td><td>alert: <i>[Order desk] URGENT: complaint from Ravi</i></td></tr>
+    </table></div>
+    <figure class="cc-shot"><img src="img/chapter5/urgentmail.jpg" alt="Gmail, the opened alert [Order desk] URGENT: complaint from Ravi: Subject: Plum cake. The plum cake I picked up yesterday was dry. Not happy. Ravi, and AI says: The plum cake purchased yesterday was dry." width="1200" height="675" loading="lazy">
+      <figcaption>Ravi's alert: his words, then AI's reason.</figcaption></figure>
+    <figure class="cc-shot"><img src="img/chapter5/row.jpg" alt="The Bakery orders sheet: Meera and Arjun with TRUE under Kind, and a new row 4 for Kavya: red velvet cupcakes 2, Sunday, not specified, delivery, order, and a reason." width="1200" height="675" loading="lazy">
+      <figcaption>Kavya's order, row 4, kind order.</figcaption></figure>
+    <div class="prose">
+      <p>Under <b class="ui">Executions</b>, a single run took all three emails. Follow the counts on the links: 3 items as far as the Switch, then 1 item down each path.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter5/exec.jpg" alt="n8n&#x27;s Executions view: the run Dec 3, 09:11:12, Succeeded in 4.374s, Orders, questions and complaints; on the canvas, 3 items on each link from the Gmail Trigger to the Switch, then 1 item each to Append row in sheet, Question to you and Complaint to you." width="1200" height="675" loading="lazy">
+      <figcaption>One run, three emails, three paths.</figcaption></figure>
+    <div class="prose">
+      <p>One leftover, for the curious: <b>Edit Fields1</b> still writes <i>New order from …</i>, even for a question. Nothing reads that message now, because the Switch and the alerts take their fields from the AI step itself.</p>
+    </div>
+  </section>
+
+  <section id="costs" data-rail="The honest costs">
+    <div class="prose">
+      <h2>The honest costs</h2>
+      <p>Sorting the inbox for you has a price. Here it is, line by line.</p>
+    </div>
+    <div class="cheat"><table>
+      <tr><th>The cost</th><th>What it means for the bakery</th></tr>
+      <tr><td>One AI call per email</td><td>A two-word "hi" costs as much as a long order, because AI must read it to know its kind.</td></tr>
+      <tr><td>AI can pick the wrong kind</td><td>A complaint read as a question still lands in your inbox, as an alert without the URGENT. Read the reason line.</td></tr>
+      <tr><td>A loop is one step away</td><td>Any workflow that emails the inbox it watches needs a filter like ours, or it keeps answering itself.</td></tr>
+      <tr><td>n8n runs on this PC</td><td>If the PC is off, no email is sorted and no alert is sent until it is back on.</td></tr>
+    </table></div>
+  </section>
+
+  <section id="quickref" data-rail="Quick reference">
+    <div class="prose"><h2>Quick reference</h2><p>The workflow at the end of this chapter, node by node.</p></div>
+    <div class="cheat"><table>
+      <tr><th>Node</th><th>What it does</th><th>What we set</th></tr>
+      <tr><td>Gmail Trigger</td><td>Checks the inbox for new email</td><td>Every Minute; Simplify off; Search <code>-subject:"[Order desk]"</code></td></tr>
+      <tr><td>Edit Fields</td><td>Builds the message AI reads</td><td>Unchanged from Chapter 4</td></tr>
+      <tr><td>Basic LLM Chain</td><td>The AI step</td><td>Prompt: what kind is it, order, question, complaint, or other?</td></tr>
+      <tr><td>Google Gemini Chat Model</td><td>The model under the chain</td><td>Your Gemini credential</td></tr>
+      <tr><td>Structured Output Parser</td><td>Makes AI answer in our fields</td><td>Example starts with <code>"kind": "order"</code></td></tr>
+      <tr><td>Edit Fields1</td><td>Writes a message from the fields</td><td>Unchanged; no longer read</td></tr>
+      <tr><td>Switch</td><td>Picks the path for each email</td><td>Rules: kind equals order, question, complaint; outputs named the same</td></tr>
+      <tr><td>Append row in sheet</td><td>The order path: one row per order</td><td>Columns refreshed; Kind mapped from kind</td></tr>
+      <tr><td>Question to you</td><td>The question path: an alert</td><td>Gmail Send a message; subject <i>[Order desk] Question from</i> + name</td></tr>
+      <tr><td>Complaint to you</td><td>The complaint path: an urgent alert</td><td>Subject <i>[Order desk] URGENT: complaint from</i> + name</td></tr>
+    </table></div>
+  </section>
+
+  <section id="takeaway" data-rail="The takeaway">
+    <div class="prose">
+      <h2>The takeaway</h2>
+      <ol>
+        <li>To route, first label: AI gives each email a kind, and the routing reads that one field.</li>
+        <li>An If splits one path into two; a Switch gives each case its own path, by name.</li>
+        <li>A workflow that writes to the place it watches needs a filter, or it reads its own output.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="homework" data-rail="Your homework">
+    <div class="next">
+      <div class="lbl">Your homework</div>
+      <h3>One email, two kinds</h3>
+      <p style="font-size:var(--fs-cap);color:var(--slate)"><b>The goal:</b> see what the Switch does with an email that is a complaint and an order at once.</p>
+      <p style="font-size:var(--fs-cap);color:var(--slate);margin-top:8px"><b>The steps:</b> with your workflow published, send your inbox one email such as <i>"The last cake was dry, but please send 2 more for Sunday."</i> Wait a minute, then check the sheet, your inbox and Executions.</p>
+      <p style="font-size:var(--fs-cap);color:var(--slate);margin-top:8px"><b>Guess first:</b> which path will it take: the sheet, an alert, or both?</p>
+      <p style="font-size:var(--fs-cap);color:var(--slate);margin-top:10px"><i>One question for you: what other kinds of email does your inbox get, and where should each one go?</i></p>
+    </div>
+  </section>
+
+  <section id="next" data-rail="What comes next">
+    <div class="prose">
+      <h2>What comes next</h2>
+      <p>Three emails are easy to follow. A busy Saturday is not: dozens of rows, and alerts trickling in all day. In Chapter 6, the workflow sends you one summary of the day's orders every evening, without anyone asking for it.</p>
+    </div>
+  </section>
+
+  <section class="lwa-refs" id="refs"><div class="prose"><h2>References</h2><p>Where the facts on this page come from.</p></div><ol>
+    <li><b>n8n</b> · <i>Switch node</i> <span class="why">Rules mode, one output per rule, and renaming outputs.</span> <a href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.switch/" rel="noopener">https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.switch/</a></li>
+    <li><b>n8n</b> · <i>If node</i> <span class="why">One condition, a true and a false output.</span> <a href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.if/" rel="noopener">https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.if/</a></li>
+    <li><b>n8n</b> · <i>Gmail node</i> <span class="why">Send a message, Email Type, and the Append n8n Attribution option.</span> <a href="https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.gmail/" rel="noopener">https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.gmail/</a></li>
+    <li><b>n8n</b> · <i>Gmail Trigger node</i> <span class="why">Filters, and the Search box that takes Gmail's own search format.</span> <a href="https://docs.n8n.io/integrations/builtin/trigger-nodes/n8n-nodes-base.gmailtrigger/" rel="noopener">https://docs.n8n.io/integrations/builtin/trigger-nodes/n8n-nodes-base.gmailtrigger/</a></li>
+    <li><b>Google</b> · <i>Refine searches in Gmail</i> <span class="why">The minus sign to leave words out, and subject: to search the subject.</span> <a href="https://support.google.com/mail/answer/7190" rel="noopener">https://support.google.com/mail/answer/7190</a></li>
+    <li><b>My own recording and test</b> · <i>3 Dec 2026, n8n 2.49.9, Windows 11, Gemini 3.1 Flash Lite, a demo Google account</i> <span class="why">The pictures, the three emails, the alerts, the row in the sheet, and the run under Executions.</span></li>
+  </ol></section>
+<section class="keep" aria-label="Follow along"><p class="follow">New chapters and episodes come out every week. Follow along on <a href="https://www.youtube.com/@learn-ai-by-building" rel="noopener">YouTube</a> or the <a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp channel</a>. Questions? Ask under the video on YouTube; I read every comment.</p></section>
+  <div class="lwa-chapnav"><a href="chapter4.html"><span class="k">← Chapter 4</span><span class="t">Gmail in, a sheet out</span></a><button type="button" class="lwa-complete" data-lwa-complete><span class="k">Progress</span><span class="t">Mark this chapter complete</span></button><a href="index.html"><span class="k">Series</span><span class="t">All chapters</span></a></div>
+  </main>
+</div>
+<footer class="nav2-foot"><div class="fi">
+  <a href="../../index.html"><img src="../../assets/wordmark.svg?v=2" alt="Learn AI by Building — home"></a>
+  <nav aria-label="Footer"><a href="../../index.html">Home</a><a href="../../series/index.html">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a><a href="https://www.youtube.com/@learn-ai-by-building" rel="noopener">YouTube</a><a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp</a><a href="../../privacy.html">Privacy</a></nav>
+  <span class="by">Learn AI by Building · by Adi (Aditya)</span>
+</div></footer>
+<script>
+// a Copy button for every command and prompt (as on the Claude Code prompt sheet)
+document.querySelectorAll('.pr-copy').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = document.getElementById(b.dataset.for).textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
+      b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+    }, function () { b.textContent = 'Select and copy'; });
+  });
+});
+</script>
+<script src="../../assets/site-config.js"></script>
+<script src="../../assets/analytics.js?v=1" defer></script>
+<script src="../../assets/progress.js?v=3"></script>
+<script src="../../assets/railspy.js?v=1"></script>
+</body>
+</html>

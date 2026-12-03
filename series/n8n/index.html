@@ -66,13 +66,15 @@
   <section id="need">
     <div class="prose">
       <h2>What you need first</h2>
-      <p>A Windows PC or a Mac. Each of the two things below has a short How To video of its own, so the episodes stay on n8n.</p>
+      <p>A Windows PC or a Mac. Each of the things below has a short How To video of its own, so the episodes stay on n8n.</p>
     </div>
     <div class="practice">
       <div class="p-card"><div class="ph"><span class="pn">Install</span><span class="pt">n8n</span></div>
         <p class="pd">The automation tool itself, running on your own PC. Check it with <code>npx n8n --version</code>. How To: <a href="../../blog/install-n8n-on-windows/">How do I install n8n on Windows?</a> · <a href="https://www.youtube.com/watch?v=D2NyaBhFnxQ" rel="noopener">Watch the How To (4:53)</a></p></div>
       <div class="p-card"><div class="ph"><span class="pn">From Chapter 1</span><span class="pt">A Gemini API key</span></div>
         <p class="pd">The key that lets a workflow use Google's Gemini model, needed from the first chapter on. <a href="https://youtu.be/pPT4R7Y6vTw" rel="noopener">Watch the How To (3:31)</a></p></div>
+      <div class="p-card" id="need-google"><div class="ph"><span class="pn">From Chapter 4</span><span class="pt">A Google Cloud app</span></div>
+        <p class="pd">Your own Google app, with its Client ID and Client secret, so n8n can reach Gmail and Google Sheets. How To: <a href="../../blog/connect-your-app-to-google/">How do I connect my own app to Google?</a> · <a href="https://www.youtube.com/watch?v=oo0h-rPNezk" rel="noopener">Watch the How To (2:54)</a></p></div><!-- /need-google -->
     </div>
   </section>
 
@@ -87,6 +89,10 @@
         <p class="pd">What travels from one step to the next: items and their fields. AI fills in an order slip instead of writing a sentence, and the next step builds a message from those fields. <a href="https://www.youtube.com/watch?v=FPkzFHPsDC0" rel="noopener">Watch Episode 2 (5:10)</a></p></div><!-- /ch2 -->
       <div class="p-card" id="ch3"><div class="ph"><span class="pn">Chapter 3</span><span class="pt"><a href="chapter3.html">A workflow that starts itself</a></span></div>
         <p class="pd">An order form replaces our click, AI first checks whether a message is an order at all, and once the workflow is published, a live order runs with nobody clicking. <a href="https://www.youtube.com/watch?v=vfmc3xmFZvo" rel="noopener">Watch Episode 3 (5:49)</a></p></div><!-- /ch3 -->
+      <div class="p-card" id="ch4"><div class="ph"><span class="pn">Chapter 4</span><span class="pt"><a href="chapter4.html">Gmail in, a sheet out</a></span></div>
+        <p class="pd">A Gmail trigger replaces the form, two Google credentials connect Gmail and Google Sheets, and every email AI reads lands as a row in an order sheet, with nobody clicking. Episode 4 (6:33): the video is coming soon.</p></div><!-- /ch4 -->
+      <div class="p-card" id="ch5"><div class="ph"><span class="pn">Chapter 5</span><span class="pt"><a href="chapter5.html">Three emails, three paths</a></span></div>
+        <p class="pd">AI gives every email a kind, a Switch sends each kind its own way, orders land in the sheet, questions and complaints arrive in your inbox as alerts, and a filter keeps the workflow from reading its own mail. Episode 5 (6:22): the video is coming soon.</p></div><!-- /ch5 -->
       <div class="p-card"><div class="ph"><span class="pn">Coming</span><span class="pt">More chapters</span></div>
         <p class="pd">Each new chapter adds one piece to the workflow, with AI from the first. They appear here as their episodes come out.</p></div>
     </div>
