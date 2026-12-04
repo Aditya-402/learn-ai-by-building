@@ -57,13 +57,15 @@
 
   <main>
   <section id="video">
-    <p class="video-cap">This chapter goes with Episode 4, "How do I connect Gmail and Google Sheets to n8n?". The video is coming soon.</p>
+    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/V-0mbfcxkl0?rel=0" title="Episode 4 · How do I connect Gmail and Google Sheets to n8n?"
+      allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>
+    <p class="video-cap">Prefer to watch? This chapter goes with Episode 4 (6:33). <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0" rel="noopener">Open it on YouTube</a>.</p>
     <p class="yt-sub"><a href="https://www.youtube.com/@learn-ai-by-building?sub_confirmation=1" rel="noopener">Subscribe on YouTube</a></p>
   </section>
 
   <section id="start" data-rail="Orders that file themselves">
     <div class="prereq">
-      <div class="pq"><b>Goes with Episode 4</b>"How do I connect Gmail and Google Sheets to n8n?". This page has every step of it, to read at your own pace.</div>
+      <div class="pq"><b>Goes with Episode 4</b><a href="https://www.youtube.com/watch?v=V-0mbfcxkl0" target="_blank" rel="noopener">"How do I connect Gmail and Google Sheets to n8n?"</a>. Watch it just above; this page has every step, to read at your own pace.</div>
       <div class="pq"><b>Before you start</b>n8n, running on your PC: <a href="https://youtu.be/D2NyaBhFnxQ" rel="noopener">watch the install How To</a>. A Gemini API key, saved in n8n as a credential: <a href="https://youtu.be/pPT4R7Y6vTw" rel="noopener">watch how to get one</a>. A Google Cloud app with its Client ID and Client secret: <a href="https://youtu.be/oo0h-rPNezk" rel="noopener">watch how to connect your own app to Google</a>, or <a href="../../blog/connect-your-app-to-google/">read it step by step</a>. And the workflow from <a href="chapter3.html">Chapter 3</a>: <a href="workflows/ep03-end.json" download>download it (JSON)</a> if you did not build it.</div>
       <div class="pq" id="workflow"><b>This chapter's workflow</b><a href="workflows/ep04-end.json" download>Download the finished workflow (JSON)</a>. Import it into n8n, then pick your own credentials in three nodes (Gmail, Gemini, Google Sheets) and your own sheet in the Google Sheets node, because the file carries no key and no sheet of ours. It comes in unpublished.</div>
     </div>
@@ -72,7 +74,7 @@
       <p>Here is where this chapter ends. Two emails reached the bakery's inbox: an order from Arjun and a question from Neha. A minute later the sheet had two new rows, one for each email, and no one had pressed a button.</p>
     </div>
     <figure class="cc-shot"><img src="img/chapter4/rows.jpg" alt="The Google sheet Bakery orders, light: a header row Name, Items, Date, Time, Pickup or delivery, Is order, Reason; row 2 Meera, her items as JSON text, Saturday, 17:00, pickup, TRUE; row 3 Neha, an empty list, N/A, N/A, N/A, FALSE, a reason saying it is an inquiry about eggless cakes; row 4 Arjun, plum cake 1 and brownies 6, Friday, morning, delivery, TRUE." width="1200" height="675" loading="lazy">
-      <figcaption>Bakery orders: Neha's and Arjun's rows arrived by themselves, under the test row for Meera.</figcaption></figure>
+      <figcaption>Bakery orders: Neha's and Arjun's rows arrived by themselves, under the test row for Meera. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=303s" rel="noopener">See it in the video</a>.</figcaption></figure>
     <div class="cc-wall">
       <div class="lbl">The question for this chapter</div>
       <p>How do I connect n8n to a real inbox, and send every order to a sheet?</p>
@@ -111,7 +113,7 @@
     <div class="pr"><div class="pr-h"><span>OAuth Redirect URL (n8n on your own PC)</span><button type="button" class="pr-copy" data-for="r1">Copy</button></div><pre id="r1">http://localhost:5678/rest/oauth2-credential/callback</pre>
       <p class="pr-why">Yours is the same if n8n runs on your PC on the default port.</p></div>
     <figure class="cc-shot"><img src="img/chapter4/trigger.jpg" alt="n8n&#x27;s dark credential form Gmail account, Setup credential: OAuth Redirect URL http://localhost:5678/rest/oauth2-credential/callback with Click To Copy, empty Client ID and Client Secret boxes, Allowed HTTP Request Domains All; a toast at the bottom right says Redirect URL copied to clipboard." width="1200" height="675" loading="lazy">
-      <figcaption>The Gmail credential form: the redirect address, copied.</figcaption></figure>
+      <figcaption>The Gmail credential form: the redirect address, copied. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=95s" rel="noopener">See it in the video</a>.</figcaption></figure>
   </section>
 
   <section id="cloud" data-rail="In Google Cloud">
@@ -126,9 +128,9 @@
       </ol>
     </div>
     <figure class="cc-shot"><img src="img/chapter4/cloud.jpg" alt="Google Cloud in its dark theme, API/Service details for the Google Drive API: Service name drive.googleapis.com, Type Public API, Status Enabled." width="1200" height="675" loading="lazy">
-      <figcaption>The Google Drive API, enabled; the Gmail API was enabled the same way.</figcaption></figure>
+      <figcaption>The Google Drive API, enabled; the Gmail API was enabled the same way. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=114s" rel="noopener">See it in the video</a>.</figcaption></figure>
     <figure class="cc-shot"><img src="img/chapter4/redirect.jpg" alt="Google Cloud, Client ID for Web application: Name Web client 1, and under Authorised redirect URIs the address http://localhost:5678/rest/oauth2-credential/callback, with the Save button. On the right, the Client ID and the Client secret are blurred." width="1200" height="675" loading="lazy">
-      <figcaption>Web client 1, with the redirect address added. The Client ID and the secret are blurred.</figcaption></figure>
+      <figcaption>Web client 1, with the redirect address added. The Client ID and the secret are blurred. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=127s" rel="noopener">See it in the video</a>.</figcaption></figure>
     <div class="prose">
       <p>Google's own note under the form says a change may take five minutes to a few hours to take effect.</p>
     </div>
@@ -146,7 +148,7 @@
       <p>The window closes, and the credential reads <i>Gmail account</i>, connected.</p>
     </div>
     <figure class="cc-shot"><img src="img/chapter4/consent.jpg" alt="Google&#x27;s window, light: Build Along wants access to your Google Account, for the demo account; Select what Build Along can access, with Gmail rows such as Read, compose, send and permanently delete all your email from Gmail, Manage drafts and send emails, and See and edit your email labels." width="1200" height="675" loading="lazy">
-      <figcaption>What our app may do with Gmail, as Google lists it.</figcaption></figure>
+      <figcaption>What our app may do with Gmail, as Google lists it. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=160s" rel="noopener">See it in the video</a>.</figcaption></figure>
   </section>
 
   <section id="email" data-rail="The whole email">
@@ -156,7 +158,7 @@
       <p>With Simplify on, n8n hands on only a short preview of each email. AI needs the whole order, so switch Simplify off. n8n warns: <i>Only turn Simplify off if you need the raw email body</i>. We do.</p>
     </div>
     <figure class="cc-shot"><img src="img/chapter4/simplify.jpg" alt="The Gmail Trigger panel: Credential Gmail account, Poll Times Every Minute, Event Message Received, Simplify switched off, and n8n&#x27;s yellow warning about turning Simplify off." width="1200" height="675" loading="lazy">
-      <figcaption>Simplify off, and n8n's warning.</figcaption></figure>
+      <figcaption>Simplify off, and n8n's warning. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=169s" rel="noopener">See it in the video</a>.</figcaption></figure>
     <div class="prose">
       <p>Now give the trigger an email to find. We sent one to the bakery's inbox from the demo account itself, signed with the customer's name:</p>
     </div>
@@ -164,12 +166,12 @@
 
 thanks, Meera</pre></div>
     <figure class="cc-shot"><img src="img/chapter4/meera.jpg" alt="Gmail in its dark theme, a new message to the demo address with the subject Order for Saturday and Meera&#x27;s text: hi!! can i get 2 choc cakes for sat, pickup around 5, oh and 12 cupcakes, vanilla pls, thanks, Meera." width="1200" height="675" loading="lazy">
-      <figcaption>Meera's order, written in Gmail.</figcaption></figure>
+      <figcaption>Meera's order, written in Gmail. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=185s" rel="noopener">See it in the video</a>.</figcaption></figure>
     <div class="prose">
       <p>Back in n8n, click <b class="ui">Fetch Test Event</b>. The newest email comes in as one item: its <code>subject</code>, who sent it, and the full <code>text</code>.</p>
     </div>
     <figure class="cc-shot"><img src="img/chapter4/fetch.jpg" alt="The Gmail Trigger after Fetch Test Event: the output in JSON with the subject Order for Saturday, the from address, and a text field holding Meera&#x27;s whole email; the note Node executed successfully." width="1200" height="675" loading="lazy">
-      <figcaption>One item: the subject, the sender and the full text.</figcaption></figure>
+      <figcaption>One item: the subject, the sender and the full text. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=199s" rel="noopener">See it in the video</a>.</figcaption></figure>
   </section>
 
   <section id="ai" data-rail="Into the AI step">
@@ -185,7 +187,7 @@ thanks, Meera</pre></div>
     <div class="pr"><div class="pr-h"><span>email (value)</span><button type="button" class="pr-copy" data-for="p1">Copy</button></div><pre id="p1">Subject: {{ $json.subject }}. {{ $json.text }}</pre>
       <p class="pr-why">We leave the sender out: it is our demo account, so AI would take its name for the customer's. The name comes from the sign-off in the text.</p></div>
     <figure class="cc-shot"><img src="img/chapter4/emailstep.jpg" alt="The Edit Fields panel: on the left the Gmail fields, among them subject and text; in the middle the email field with Subject:, the subject expression, a full stop and the text expression, and under it the result Subject: Order for Saturday. hi!! can i get 2 choc cakes for sat, pickup around 5, oh and 12 cupcakes, vanilla pls." width="1200" height="675" loading="lazy">
-      <figcaption>The email field, built from the subject and the text.</figcaption></figure>
+      <figcaption>The email field, built from the subject and the text. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=209s" rel="noopener">See it in the video</a>.</figcaption></figure>
     <div class="prose">
       <p>Open the <b>Basic LLM Chain</b> and run it. Nothing in it changes from Chapter 3, and AI reads the email just as it read the form:</p>
     </div>
@@ -199,7 +201,7 @@ thanks, Meera</pre></div>
       <tr><td>place</td><td>not specified</td></tr>
     </table></div>
     <figure class="cc-shot"><img src="img/chapter4/ai.jpg" alt="The Basic LLM Chain&#x27;s output in JSON: is_order true, a reason, name Meera, items chocolate cake quantity 2 and vanilla cupcakes quantity 12, date Saturday, time 5:00 PM, pickup_or_delivery pickup, place not specified." width="1200" height="675" loading="lazy">
-      <figcaption>AI's answer for Meera's email.</figcaption></figure>
+      <figcaption>AI's answer for Meera's email. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=223s" rel="noopener">See it in the video</a>.</figcaption></figure>
   </section>
 
   <section id="sheet" data-rail="A sheet for orders">
@@ -214,7 +216,7 @@ thanks, Meera</pre></div>
     <div class="pr"><div class="pr-h"><span>Row 1, columns A to G</span><button type="button" class="pr-copy" data-for="h1">Copy</button></div><pre id="h1">Name	Items	Date	Time	Pickup or delivery	Is order	Reason</pre>
       <p class="pr-why">The header row matters: n8n reads it to know which columns the sheet has.</p></div>
     <figure class="cc-shot"><img src="img/chapter4/sheet.jpg" alt="Google Sheets, light: a new sheet with the header row Name, Items, Date, Time, Pickup or delivery, Is order, Reason in row 1." width="1200" height="675" loading="lazy">
-      <figcaption>Bakery orders, with its header row.</figcaption></figure>
+      <figcaption>Bakery orders, with its header row. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=235s" rel="noopener">See it in the video</a>.</figcaption></figure>
   </section>
 
   <section id="append" data-rail="Append a row">
@@ -231,7 +233,7 @@ thanks, Meera</pre></div>
       <p>The fields come from the AI step, two steps back, so n8n writes them as <code>{{ $('Basic LLM Chain').item.json.output.name }}</code> rather than <code>{{ $json.name }}</code>: "take this from the step called Basic LLM Chain".</p>
     </div>
     <figure class="cc-shot"><img src="img/chapter4/map.jpg" alt="The Append row in sheet panel: Credential Google Sheets account, Resource Sheet Within Document, Operation Append Row, Document Bakery orders, Sheet Sheet1, Mapping Column Mode Map Each Column Manually, and under Values to Send the columns Name, Items, Date, Time, Pickup or delivery, Is order, Reason, each holding an expression from the Basic LLM Chain." width="1200" height="675" loading="lazy">
-      <figcaption>Each column filled from the AI step.</figcaption></figure>
+      <figcaption>Each column filled from the AI step. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=265s" rel="noopener">See it in the video</a>.</figcaption></figure>
     <div class="prose">
       <p>Open the sheet. Meera's row is there, and two things look odd:</p>
     </div>
@@ -242,7 +244,7 @@ thanks, Meera</pre></div>
     </table></div>
     <div class="pr"><div class="pr-h"><span>The Items cell of Meera's row</span><button type="button" class="pr-copy" data-for="i1">Copy</button></div><pre id="i1">[{"item":"chocolate cake","quantity":2},{"item":"vanilla cupcakes","quantity":12}]</pre></div>
     <figure class="cc-shot"><img src="img/chapter4/row.jpg" alt="The Bakery orders sheet with one row under the header: Meera, the items as JSON text, Saturday, 17:00, pickup, TRUE, and the reason." width="1200" height="675" loading="lazy">
-      <figcaption>Meera's row: readable, not pretty yet.</figcaption></figure>
+      <figcaption>Meera's row: readable, not pretty yet. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=279s" rel="noopener">See it in the video</a>.</figcaption></figure>
     <div class="prose">
       <p>That is fine for now. Tidying the items comes later.</p>
     </div>
@@ -258,17 +260,17 @@ thanks, Meera</pre></div>
       </ol>
     </div>
     <figure class="cc-shot"><img src="img/chapter4/publish.jpg" alt="The n8n canvas after publishing: Gmail Trigger, Edit Fields, Basic LLM Chain with the Gemini model and the output parser under it, Edit Fields1 and Append row in sheet, all with green ticks; the top right reads Published." width="1200" height="675" loading="lazy">
-      <figcaption>The whole workflow, published.</figcaption></figure>
+      <figcaption>The whole workflow, published. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=291s" rel="noopener">See it in the video</a>.</figcaption></figure>
     <div class="pr"><div class="pr-h"><span>Arjun's email · subject: Plum cake for Friday</span><button type="button" class="pr-copy" data-for="e2">Copy</button></div><pre id="e2">Hello, this is Arjun. Need 1 kg plum cake + 6 brownies, deliver Friday morning to Indiranagar? Pay on delivery.</pre></div>
     <div class="pr"><div class="pr-h"><span>Neha's email · subject: Question</span><button type="button" class="pr-copy" data-for="e3">Copy</button></div><pre id="e3">do you have eggless cakes?
 Neha</pre></div>
     <figure class="cc-shot"><img src="img/chapter4/emails.jpg" alt="The Gmail inbox, dark: three emails from me, Question (do you have eggless cakes? Neha), Plum cake for Friday (Hello, this is Arjun...) and Order for Saturday (Meera&#x27;s)." width="1200" height="675" loading="lazy">
-      <figcaption>Three emails in the inbox: Meera's from the test, then Arjun's and Neha's.</figcaption></figure>
+      <figcaption>Three emails in the inbox: Meera's from the test, then Arjun's and Neha's. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=296s" rel="noopener">See it in the video</a>.</figcaption></figure>
     <div class="prose">
       <p>Within the minute, two new rows appear in the sheet, as in the picture at the top of this page. Under <b class="ui">Executions</b> there is one run, tagged <i>Orders from Gmail to the sheet</i>. It started from Gmail, and it carried both emails, 2 items, through every step.</p>
     </div>
     <figure class="cc-shot"><img src="img/chapter4/exec.jpg" alt="n8n&#x27;s Executions list with the top run Dec 3, 08:25:04, Succeeded in 3.447s, Orders from Gmail to the sheet; on the canvas, 2 items on every link from Gmail Trigger to Append row in sheet." width="1200" height="675" loading="lazy">
-      <figcaption>One run, two emails, every step.</figcaption></figure>
+      <figcaption>One run, two emails, every step. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=311s" rel="noopener">See it in the video</a>.</figcaption></figure>
   </section>
 
   <section id="costs" data-rail="The honest costs">

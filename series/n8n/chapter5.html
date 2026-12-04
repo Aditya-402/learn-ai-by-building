@@ -57,13 +57,15 @@
 
   <main>
   <section id="video">
-    <p class="video-cap">This chapter goes with Episode 5, "How do I handle different cases in n8n?". The video is coming soon.</p>
+    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/34HdGAVAsks?rel=0" title="Episode 5 · How do I handle different cases in n8n?"
+      allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>
+    <p class="video-cap">Prefer to watch? This chapter goes with Episode 5 (6:22). <a href="https://www.youtube.com/watch?v=34HdGAVAsks" rel="noopener">Open it on YouTube</a>.</p>
     <p class="yt-sub"><a href="https://www.youtube.com/@learn-ai-by-building?sub_confirmation=1" rel="noopener">Subscribe on YouTube</a></p>
   </section>
 
   <section id="start" data-rail="Three emails, three paths">
     <div class="prereq">
-      <div class="pq"><b>Goes with Episode 5</b>"How do I handle different cases in n8n?". This page has every step of it, to read at your own pace.</div>
+      <div class="pq"><b>Goes with Episode 5</b><a href="https://www.youtube.com/watch?v=34HdGAVAsks" target="_blank" rel="noopener">"How do I handle different cases in n8n?"</a>. Watch it just above; this page has every step, to read at your own pace.</div>
       <div class="pq"><b>Before you start</b>n8n, running on your PC: <a href="https://youtu.be/D2NyaBhFnxQ" rel="noopener">watch the install How To</a>. A Gemini API key, saved in n8n as a credential: <a href="https://youtu.be/pPT4R7Y6vTw" rel="noopener">watch how to get one</a>. A Google Cloud app, with your Gmail and Google Sheets credentials from Chapter 4: <a href="https://youtu.be/oo0h-rPNezk" rel="noopener">watch how to connect your own app to Google</a>, or <a href="../../blog/connect-your-app-to-google/">read it step by step</a>. And the workflow from <a href="chapter4.html">Chapter 4</a>: <a href="workflows/ep04-end.json" download>download it (JSON)</a> if you did not build it.</div>
       <div class="pq" id="workflow"><b>This chapter's workflow</b><a href="workflows/ep05-end.json" download>Download the finished workflow (JSON)</a>. Import it into n8n, then pick your own credentials in five nodes (the Gmail Trigger, Gemini, Google Sheets and the two Gmail alert steps) and your own sheet in the Google Sheets node. In both alert steps, the <b>To</b> box reads <i>PUT YOUR OWN EMAIL ADDRESS HERE</i>: type the address of the inbox your workflow watches. The file carries no key, no sheet and no address of ours, and it comes in unpublished.</div>
     </div>
@@ -77,7 +79,7 @@
       </ul>
     </div>
     <figure class="cc-shot"><img src="img/chapter5/inbox.jpg" alt="The Gmail inbox, dark, five emails from me: [Order desk] URGENT: complaint from Ravi and [Order desk] Question from Sana at 09:11, above Plum cake (Ravi) at 09:11, and Delivery? (Sana) and Cupcakes for Sunday (Kavya) at 09:10." width="1200" height="675" loading="lazy">
-      <figcaption>Two alerts on top of the three emails that caused them.</figcaption></figure>
+      <figcaption>Two alerts on top of the three emails that caused them. <a href="https://www.youtube.com/watch?v=34HdGAVAsks&amp;t=264s" rel="noopener">See it in the video</a>.</figcaption></figure>
     <div class="cc-wall">
       <div class="lbl">The question for this chapter</div>
       <p>How do I send each email the right way: orders to the sheet, and everything else to me?</p>
@@ -111,7 +113,7 @@
       <p>The rows already in the sheet keep TRUE under <i>Kind</i>. They came from the old workflow; new rows will say <i>order</i>.</p>
     </div>
     <figure class="cc-shot"><img src="img/chapter5/sheet.jpg" alt="Google Sheets, light: Bakery orders with the header row Name, Items, Date, Time, Pickup or delivery, Kind, Reason; Meera&#x27;s and Arjun&#x27;s rows below, each with TRUE under Kind; Neha&#x27;s row is gone." width="1200" height="675" loading="lazy">
-      <figcaption>Neha's row deleted, and Is order renamed Kind.</figcaption></figure>
+      <figcaption>Neha's row deleted, and Is order renamed Kind. <a href="https://www.youtube.com/watch?v=34HdGAVAsks&amp;t=90s" rel="noopener">See it in the video</a>.</figcaption></figure>
   </section>
 
   <section id="kind" data-rail="A kind, not a yes">
@@ -138,12 +140,12 @@
 }</pre>
       <p class="pr-why">Only the first line changed. The example shows AI the fields and their types; the parser asks for exactly these fields.</p></div>
     <figure class="cc-shot"><img src="img/chapter5/ai.jpg" alt="The Structured Output Parser&#x27;s JSON example in n8n: line 2 now reads &quot;kind&quot;: &quot;order&quot;, followed by reason, name, items, date, time, pickup_or_delivery and place." width="1200" height="675" loading="lazy">
-      <figcaption>The example now asks for a kind.</figcaption></figure>
+      <figcaption>The example now asks for a kind. <a href="https://www.youtube.com/watch?v=34HdGAVAsks&amp;t=106s" rel="noopener">See it in the video</a>.</figcaption></figure>
     <div class="prose">
       <p>Run the AI step on Neha's email with <b class="ui">Execute step</b>. The answer has the new field: <code>"kind": "question"</code>, with the reason <i>The sender is inquiring about the availability of eggless cakes.</i></p>
     </div>
     <figure class="cc-shot"><img src="img/chapter5/airun.jpg" alt="The Basic LLM Chain after Execute step: the new prompt on the left, and on the right the output JSON with kind question, a reason about eggless cakes, name Neha, empty items and N/A for date, time, pickup_or_delivery and place." width="1200" height="675" loading="lazy">
-      <figcaption>Neha's email: kind, question.</figcaption></figure>
+      <figcaption>Neha's email: kind, question. <a href="https://www.youtube.com/watch?v=34HdGAVAsks&amp;t=122s" rel="noopener">See it in the video</a>.</figcaption></figure>
   </section>
 
   <section id="if" data-rail="If has two paths">
@@ -159,7 +161,7 @@
       <p>Neha's email comes out of <b>False</b>, as it should. The trouble is what False means: "not an order". A question and a complaint would both leave by that one path, so an If alone cannot tell them apart.</p>
     </div>
     <figure class="cc-shot"><img src="img/chapter5/iff.jpg" alt="The If step in n8n: the condition holds the kind expression, is equal to, and order; on the right, the output tab False Branch (1 item) is open and shows Neha&#x27;s message." width="1200" height="675" loading="lazy">
-      <figcaption>Is the kind order? Neha leaves by False.</figcaption></figure>
+      <figcaption>Is the kind order? Neha leaves by False. <a href="https://www.youtube.com/watch?v=34HdGAVAsks&amp;t=132s" rel="noopener">See it in the video</a>.</figcaption></figure>
   </section>
 
   <section id="switch" data-rail="Switch: a path per kind">
@@ -184,7 +186,7 @@
       <p>An email AI calls <i>other</i>, such as a plain "hi", matches no rule. It leaves by no path, so it ends there: no row and no alert.</p>
     </div>
     <figure class="cc-shot"><img src="img/chapter5/switch.jpg" alt="The Switch panel: routing rules 2 and 3 compare the kind with question and complaint, each with Rename Output on and the output names question and complaint; on the right the output tabs Order, Question (1 item) and Complaint." width="1200" height="675" loading="lazy">
-      <figcaption>Three rules, three named outputs; Neha leaves by question.</figcaption></figure>
+      <figcaption>Three rules, three named outputs; Neha leaves by question. <a href="https://www.youtube.com/watch?v=34HdGAVAsks&amp;t=148s" rel="noopener">See it in the video</a>.</figcaption></figure>
   </section>
 
   <section id="kindcol" data-rail="The Kind column">
@@ -197,7 +199,7 @@
       </ol>
     </div>
     <figure class="cc-shot"><img src="img/chapter5/kindcol.jpg" alt="The Append row in sheet panel: Document Bakery orders, Sheet Sheet1, Map Each Column Manually, and a tooltip next to Values to Send: Columns are outdated. Refresh to see the changes." width="1200" height="675" loading="lazy">
-      <figcaption>The warning after the column rename.</figcaption></figure>
+      <figcaption>The warning after the column rename. <a href="https://www.youtube.com/watch?v=34HdGAVAsks&amp;t=164s" rel="noopener">See it in the video</a>.</figcaption></figure>
   </section>
 
   <section id="alerts" data-rail="Alerts to you">
@@ -218,18 +220,18 @@
 AI says: {{ $('Basic LLM Chain').item.json.output.reason }}</pre>
       <p class="pr-why">Both parts are dragged in: email from Edit Fields, reason from the Basic LLM Chain.</p></div>
     <figure class="cc-shot"><img src="img/chapter5/alerts.jpg" alt="The Gmail Send a message panel: Credential Gmail account, Resource Message, Operation Send, To the demo address, Subject [Order desk] Question from with the name expression, Email Type Text, the Message with the email and AI says lines, and Append n8n Attribution switched off." width="1200" height="675" loading="lazy">
-      <figcaption>The question alert, filled in.</figcaption></figure>
+      <figcaption>The question alert, filled in. <a href="https://www.youtube.com/watch?v=34HdGAVAsks&amp;t=176s" rel="noopener">See it in the video</a>.</figcaption></figure>
     <div class="prose">
       <p>Click <b class="ui">Execute step</b>, then look in Gmail. The alert is there, with Neha's email and AI's reason under it.</p>
     </div>
     <figure class="cc-shot"><img src="img/chapter5/alertgmail.jpg" alt="Gmail, dark, an opened email: [Order desk] Question from Neha, from Build Along Demo to me, with Subject: Question. do you have eggless cakes? Neha, and AI says: The sender is inquiring about the availability of eggless cakes." width="1200" height="675" loading="lazy">
-      <figcaption>The alert, as it arrives.</figcaption></figure>
+      <figcaption>The alert, as it arrives. <a href="https://www.youtube.com/watch?v=34HdGAVAsks&amp;t=198s" rel="noopener">See it in the video</a>.</figcaption></figure>
     <div class="prose">
       <p>Do the same on the <i>complaint</i> output. One word differs, at the front of the subject, so a complaint is the first thing your eye lands on:</p>
     </div>
     <div class="pr"><div class="pr-h"><span>Subject, on the complaint path</span><button type="button" class="pr-copy" data-for="s2">Copy</button></div><pre id="s2">[Order desk] URGENT: complaint from {{ $('Basic LLM Chain').item.json.output.name }}</pre></div>
     <figure class="cc-shot"><img src="img/chapter5/urgent.jpg" alt="The second Send a message panel: the Subject reads [Order desk] URGENT: complaint from with the name expression, Email Type Text, the same Message, and Append n8n Attribution being switched off." width="1200" height="675" loading="lazy">
-      <figcaption>The complaint path: the same alert, marked URGENT.</figcaption></figure>
+      <figcaption>The complaint path: the same alert, marked URGENT. <a href="https://www.youtube.com/watch?v=34HdGAVAsks&amp;t=203s" rel="noopener">See it in the video</a>.</figcaption></figure>
     <div class="prose">
       <p>Last, rename the two steps (right-click, <b class="ui">Rename</b>) to <i>Question to you</i> and <i>Complaint to you</i>. In a month, "Send a message1" will mean nothing to you.</p>
     </div>
@@ -254,7 +256,7 @@ AI says: {{ $('Basic LLM Chain').item.json.output.reason }}</pre>
     </div>
     <div class="pr"><div class="pr-h"><span>Gmail Trigger, Filters, Search</span><button type="button" class="pr-copy" data-for="f1">Copy</button></div><pre id="f1">-subject:"[Order desk]"</pre></div>
     <figure class="cc-shot"><img src="img/chapter5/filter.jpg" alt="The Gmail Trigger panel: Poll Times Every Minute, Simplify off, Max Emails per Poll 10, and under Filters the Search box with -subject:&quot;[Order desk]&quot;; on the right, the fetched email&#x27;s JSON with the subject Question." width="1200" height="675" loading="lazy">
-      <figcaption>The search filter, and a fetch that skips our own alert.</figcaption></figure>
+      <figcaption>The search filter, and a fetch that skips our own alert. <a href="https://www.youtube.com/watch?v=34HdGAVAsks&amp;t=232s" rel="noopener">See it in the video</a>.</figcaption></figure>
   </section>
 
   <section id="publish" data-rail="Publish and test">
@@ -267,7 +269,7 @@ AI says: {{ $('Basic LLM Chain').item.json.output.reason }}</pre>
       </ol>
     </div>
     <figure class="cc-shot"><img src="img/chapter5/publish.jpg" alt="n8n&#x27;s Publish workflow dialog with the version name Orders, questions and complaints, over the canvas with the Switch and its three steps: Append row in sheet, Question to you and Complaint to you." width="1200" height="675" loading="lazy">
-      <figcaption>Publishing the new version.</figcaption></figure>
+      <figcaption>Publishing the new version. <a href="https://www.youtube.com/watch?v=34HdGAVAsks&amp;t=245s" rel="noopener">See it in the video</a>.</figcaption></figure>
     <div class="pr"><div class="pr-h"><span>Kavya · subject: Cupcakes for Sunday</span><button type="button" class="pr-copy" data-for="e1">Copy</button></div><pre id="e1">Hi! Please send 2 red velvet cupcakes on Sunday, delivery to Koramangala.
 Kavya</pre></div>
     <div class="pr"><div class="pr-h"><span>Sana · subject: Delivery?</span><button type="button" class="pr-copy" data-for="e2">Copy</button></div><pre id="e2">Do you deliver to Whitefield?
@@ -284,14 +286,14 @@ Ravi</pre></div>
       <tr><td>Ravi's dry plum cake</td><td>complaint</td><td>alert: <i>[Order desk] URGENT: complaint from Ravi</i></td></tr>
     </table></div>
     <figure class="cc-shot"><img src="img/chapter5/urgentmail.jpg" alt="Gmail, the opened alert [Order desk] URGENT: complaint from Ravi: Subject: Plum cake. The plum cake I picked up yesterday was dry. Not happy. Ravi, and AI says: The plum cake purchased yesterday was dry." width="1200" height="675" loading="lazy">
-      <figcaption>Ravi's alert: his words, then AI's reason.</figcaption></figure>
+      <figcaption>Ravi's alert: his words, then AI's reason. <a href="https://www.youtube.com/watch?v=34HdGAVAsks&amp;t=272s" rel="noopener">See it in the video</a>.</figcaption></figure>
     <figure class="cc-shot"><img src="img/chapter5/row.jpg" alt="The Bakery orders sheet: Meera and Arjun with TRUE under Kind, and a new row 4 for Kavya: red velvet cupcakes 2, Sunday, not specified, delivery, order, and a reason." width="1200" height="675" loading="lazy">
-      <figcaption>Kavya's order, row 4, kind order.</figcaption></figure>
+      <figcaption>Kavya's order, row 4, kind order. <a href="https://www.youtube.com/watch?v=34HdGAVAsks&amp;t=279s" rel="noopener">See it in the video</a>.</figcaption></figure>
     <div class="prose">
       <p>Under <b class="ui">Executions</b>, a single run took all three emails. Follow the counts on the links: 3 items as far as the Switch, then 1 item down each path.</p>
     </div>
     <figure class="cc-shot"><img src="img/chapter5/exec.jpg" alt="n8n&#x27;s Executions view: the run Dec 3, 09:11:12, Succeeded in 4.374s, Orders, questions and complaints; on the canvas, 3 items on each link from the Gmail Trigger to the Switch, then 1 item each to Append row in sheet, Question to you and Complaint to you." width="1200" height="675" loading="lazy">
-      <figcaption>One run, three emails, three paths.</figcaption></figure>
+      <figcaption>One run, three emails, three paths. <a href="https://www.youtube.com/watch?v=34HdGAVAsks&amp;t=288s" rel="noopener">See it in the video</a>.</figcaption></figure>
     <div class="prose">
       <p>One leftover, for the curious: <b>Edit Fields1</b> still writes <i>New order from …</i>, even for a question. Nothing reads that message now, because the Switch and the alerts take their fields from the AI step itself.</p>
     </div>
