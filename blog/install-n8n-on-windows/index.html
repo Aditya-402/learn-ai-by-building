@@ -129,8 +129,11 @@
     </div>
 
     <div class="step"><span class="n">7</span><h3>Run n8n with npx</h3>
-      <p>npx comes with Node.js. The first time, it asks to install the n8n package. Type <code>y</code> and press Enter.</p></div>
-    <div class="yousee"><b>Type into PowerShell</b>npx n8n</div>
+      <p>npx comes with Node.js. Type this command exactly: the <code>@2.49.9</code> part picks n8n 2.49.9, the version this post and our n8n series use, and <code>-y</code> answers yes to the download question for you.</p></div>
+    <div class="yousee"><b>Type into PowerShell</b>npx -y n8n@2.49.9</div>
+    <div class="prose">
+      <p><b>The video types <code>npx n8n</code>.</b> Since it was made, that short command fetches a newer n8n every few days, and the screens in our series would no longer match. Type the line above instead. (n8n 3, released on 26 Nov 2026, runs only in Docker; the 2.x line used here still installs this way.)</p>
+    </div>
     <div class="prose">
       <p>Then a long wall of warnings scrolls past. They look alarming, but they are normal, and n8n keeps going. The first download takes a few minutes.</p>
       <p>When n8n is ready, it prints a few notes for people who host it. Below them is the line you are waiting for.</p>
@@ -195,7 +198,7 @@
     </figure>
 
     <div class="prose">
-      <p>To start it again, run <code>npx n8n</code> once more. This time there is no question and no download, so it starts much faster. Refresh the browser, and your workflow is still there.</p>
+      <p>To start it again, run <code>npx -y n8n@2.49.9</code> once more. This time there is no download, so it starts much faster. Refresh the browser, and your workflow is still there.</p>
     </div>
   </section>
 
@@ -210,8 +213,8 @@
       <p>Open <b class="ui">Terminal</b> and ask node for its version. It should start with v24.</p></div>
     <div class="yousee"><b>Type into Terminal</b>node --version</div>
     <div class="step"><span class="n">3</span><h3>Run n8n</h3>
-      <p>Run the same command as on Windows. When it asks to install the n8n package, type <code>y</code>. When n8n is ready, open <i>http://localhost:5678</i> in your browser. To stop it, press <b class="ui">Ctrl+C</b> in Terminal.</p></div>
-    <div class="yousee"><b>Type into Terminal</b>npx n8n</div>
+      <p>Run the same command as on Windows. When n8n is ready, open <i>http://localhost:5678</i> in your browser. To stop it, press <b class="ui">Ctrl+C</b> in Terminal.</p></div>
+    <div class="yousee"><b>Type into Terminal</b>npx -y n8n@2.49.9</div>
   </section>
 
   <section id="takeaway">
@@ -219,7 +222,7 @@
       <h2>The takeaway</h2>
       <ol>
         <li>n8n works with Node.js 24: install that version, with the defaults.</li>
-        <li>Start n8n with <code>npx n8n</code>, and open it at localhost:5678.</li>
+        <li>Start n8n with <code>npx -y n8n@2.49.9</code>, and open it at localhost:5678.</li>
         <li>Stop it with Ctrl+C, and start it again with the same command.</li>
       </ol>
       <p>What is the first job you would like n8n to do for you? Tell me under the video on YouTube.</p>
@@ -237,7 +240,7 @@
       <p>Where each step and claim on this page comes from. Checked on 30 Nov 2026.</p>
     </div>
     <ol>
-      <li><b>n8n</b> — <i>Install with npm</i>. <span class="why">n8n needs Node.js from 20.19 up to 24; npx n8n downloads n8n and starts it at http://localhost:5678.</span> <a href="https://docs.n8n.io/hosting/installation/npm/" rel="noopener">link</a></li>
+      <li><b>n8n</b> — <i>Install with npm</i>. <span class="why">n8n needs Node.js from 20.19 up to 24; npx -y n8n@2.49.9 downloads n8n 2.49.9 and starts it at http://localhost:5678. n8n 3.0 (26 Nov 2026) is no longer published to npm.</span> <a href="https://docs.n8n.io/hosting/installation/npm/" rel="noopener">link</a></li>
       <li><b>n8n</b> — <i>Community edition features</i>. <span class="why">The free Community edition, self-hosted on your own machine.</span> <a href="https://docs.n8n.io/hosting/community-edition-features/" rel="noopener">link</a></li>
       <li><b>OpenJS Foundation</b> — <i>Download Node.js</i>. <span class="why">The version list with Node.js 24 LTS, and the Windows Installer (.msi).</span> <a href="https://nodejs.org/en/download" rel="noopener">link</a></li>
       <li><b>My own install</b> — <i>the recording for the video, Windows 11, 29 Nov 2026</i>. <span class="why">Node.js 24.22.3 and n8n 2.49.8; the firewall question; Ctrl+C and the restart.</span></li>

@@ -62,7 +62,7 @@
   <section id="jobs" data-rail="Jobs that come back">
     <div class="prereq">
       <div class="pq"><b>Goes with Episode 0</b><a href="https://www.youtube.com/watch?v=U_0NuXS18Gw" target="_blank" rel="noopener">"What is n8n? Automations without code"</a>. Watch it just above, or read on at your own pace.</div>
-      <div class="pq"><b>Before you start</b>A Windows PC or a Mac. n8n, installed with our How To: <a href="../../blog/install-n8n-on-windows/">install n8n on Windows</a>; check with <code>npx n8n --version</code>. From Chapter 1, a Gemini API key: <a href="https://youtu.be/pPT4R7Y6vTw" rel="noopener">watch how to get one</a>.</div>
+      <div class="pq"><b>Before you start</b>A Windows PC or a Mac. n8n, installed with our How To: <a href="../../blog/install-n8n-on-windows/">install n8n on Windows</a>; check with <code>npx -y n8n@2.49.9 --version</code>. From Chapter 1, a Gemini API key: <a href="https://youtu.be/pPT4R7Y6vTw" rel="noopener">watch how to get one</a>.</div>
       <div class="pq"><b>Nothing to build yet</b>This chapter shows what n8n is and what the series covers. The building starts in Chapter 1.</div>
     </div>
     <div class="prose">
@@ -156,7 +156,7 @@
       <p>A Windows PC or a Mac, with n8n installed. Our How To <a href="../../blog/install-n8n-on-windows/">How do I install n8n on Windows?</a> walks through it, with a section for a Mac. You can also <a href="https://www.youtube.com/watch?v=D2NyaBhFnxQ" rel="noopener">watch the install How To (4:53)</a>.</p>
       <p>To check that n8n is ready, open PowerShell (or Terminal on a Mac) and ask for its version.</p>
     </div>
-    <div class="pr"><div class="pr-h"><span>Type in PowerShell or Terminal</span><button type="button" class="pr-copy" data-for="p1">Copy</button></div><pre id="p1">npx n8n --version</pre>
+    <div class="pr"><div class="pr-h"><span>Type in PowerShell or Terminal</span><button type="button" class="pr-copy" data-for="p1">Copy</button></div><pre id="p1">npx -y n8n@2.49.9 --version</pre>
       <p class="pr-why">It prints a version number. If it prints an error instead, go back to the install How To.</p></div>
     <div class="prose">
       <p>From Chapter 1, you also need a <b>Gemini API key</b>: the key that lets your workflow use Google's Gemini model. Our How To <a href="https://youtu.be/pPT4R7Y6vTw" rel="noopener">How do I get a Gemini API key? (3:31)</a> shows how to make one. Google sets its own limits and prices, so check the <a href="https://ai.google.dev/gemini-api/docs/pricing" rel="noopener">current Gemini API pricing</a>.</p>
@@ -194,7 +194,7 @@
 
   <section class="lwa-refs" id="refs"><div class="prose"><h2>References</h2><p>Where the facts on this page come from.</p></div><ol>
     <li><b>n8n</b> · <i>n8n documentation</i> <span class="why">What n8n is: workflows built from steps (nodes) joined on a canvas.</span> <a href="https://docs.n8n.io/" rel="noopener">https://docs.n8n.io/</a></li>
-    <li><b>n8n</b> · <i>Install with npm</i> <span class="why">npx n8n downloads n8n and starts it at http://localhost:5678.</span> <a href="https://docs.n8n.io/hosting/installation/npm/" rel="noopener">https://docs.n8n.io/hosting/installation/npm/</a></li>
+    <li><b>n8n</b> · <i>Install with npm</i> <span class="why">npx -y n8n@2.49.9 downloads n8n 2.49.9, the version this series uses, and starts it at http://localhost:5678.</span> <a href="https://docs.n8n.io/hosting/installation/npm/" rel="noopener">https://docs.n8n.io/hosting/installation/npm/</a></li>
     <li><b>Google</b> · <i>Gemini API pricing</i> <span class="why">What the Gemini API costs, and its current limits.</span> <a href="https://ai.google.dev/gemini-api/docs/pricing" rel="noopener">https://ai.google.dev/gemini-api/docs/pricing</a></li>
     <li><b>My own recording</b> · <i>November 2026, Windows 11</i> <span class="why">The picture of the empty canvas is from Episode 0.</span></li>
   </ol></section>
