@@ -20,6 +20,42 @@
 .dl{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 4px}
 .dl a{display:inline-block;padding:10px 18px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-weight:600}
 .dl a.main{background:var(--accent);color:#fff}
+.slides figure{cursor:pointer;transition:box-shadow .15s,transform .15s}
+.slides figure:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.slides figure a{display:block}
+.deck-tile{display:block;position:relative;margin:8px 0 18px;border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;background:var(--panel);box-shadow:var(--shadow);cursor:pointer;text-decoration:none;color:inherit}
+.deck-tile img{display:block;width:100%;height:auto}
+.deck-tile .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.deck-tile .bar b{font-size:var(--fs-base)}
+.deck-tile .bar span{color:var(--muted);font-size:var(--fs-sm)}
+.play{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;border:0;cursor:pointer;font:inherit;font-weight:600}
+.play:hover{background:var(--accent-deep)}
+.deck-tile .pic{display:block;position:relative}
+.deck-tile .ov{position:absolute;right:18px;bottom:18px}
+.deck-tile:hover .ov i{background:var(--accent-deep)}
+.deck-tile .bar .play{color:#fff;font-size:var(--fs-base)}
+.deck-tile .ov i{font-style:normal;width:60px;height:60px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 6px 20px rgba(43,39,48,.25);padding-left:5px}
+.sv{position:fixed;inset:0;z-index:1000;background:#faf6ee;display:none;flex-direction:column}
+.sv.on{display:flex}
+.sv-top{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:#fff}
+.sv-top .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-weight:600}
+.sv-top .n{color:var(--muted);font-variant-numeric:tabular-nums}
+.sv-btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:var(--fs-sm);cursor:pointer}
+.sv-btn:hover{border-color:var(--accent);color:var(--accent)}
+.sv-stage{background:#f3ece0;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:18px 70px;position:relative}
+.sv-stage img{max-width:100%;max-height:100%;width:auto;height:auto;border-radius:10px;box-shadow:0 10px 40px rgba(43,39,48,.18);background:#fff;user-select:none}
+.sv-nav{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--accent);font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.sv-nav:hover{background:var(--accent);color:#fff}
+.sv-nav[disabled]{opacity:.3;pointer-events:none}
+.sv-prev{left:10px} .sv-next{right:10px}
+.sv-dots{background:#f3ece0;display:flex;justify-content:center;gap:6px;padding:10px 0 14px;flex-wrap:wrap}
+.sv-dots button{width:10px;height:10px;border-radius:50%;border:0;background:var(--line);cursor:pointer;padding:0}
+.sv-dots button.on{background:var(--accent)}
+.sv:fullscreen .sv-top,.sv:fullscreen .sv-dots{display:none}
+.sv:fullscreen .sv-stage{padding:0}
+.sv:fullscreen .sv-stage img{border-radius:0;box-shadow:none}
+.sv:fullscreen .sv-nav{opacity:0} .sv:fullscreen .sv-nav:hover{opacity:1}
+@media(max-width:700px){.sv-stage{padding:10px} .sv-nav{top:auto;bottom:8px;transform:none;width:44px;height:44px} .sv-stage{padding-bottom:64px} .sv-top .full{display:none}}
 </style>
 </head>
 <body>
@@ -47,22 +83,26 @@
   <section id="deck">
     <div class="prose">
       <h2>The slides</h2>
-      <p>Thirteen slides. Click any slide to see it larger.</p>
+      <p>Thirteen slides. Press Present to show them here, full screen if you like, and move with the arrow keys or the buttons. Or click any slide to start from it.</p>
     </div>
+    <a class="deck-tile" href="#slide-1" data-i="0" aria-label="Present the slides">
+      <span class="pic"><img src="slides-hd/01-cover.jpg" alt="Cover slide: AI Workflow Automation and No-Code Logic"><div class="ov"><i>&#9654;</i></div></span>
+      <div class="bar"><div><b>AI Workflow Automation &amp; No-Code Logic</b><br><span>13 slides</span></div><span class="play">&#9654; Present</span></div>
+    </a>
     <div class="slides">
-      <figure><a href="slides/01-cover.jpg"><img src="slides/01-cover.jpg" alt="Slide 1: Cover" loading="lazy"></a><figcaption>1 · Cover</figcaption></figure>
-      <figure><a href="slides/02-problem.jpg"><img src="slides/02-problem.jpg" alt="Slide 2: The problem" loading="lazy"></a><figcaption>2 · The problem</figcaption></figure>
-      <figure><a href="slides/03-n8n-ai.jpg"><img src="slides/03-n8n-ai.jpg" alt="Slide 3: n8n, with AI on top" loading="lazy"></a><figcaption>3 · n8n, with AI on top</figcaption></figure>
-      <figure><a href="slides/04-prompt-agent.jpg"><img src="slides/04-prompt-agent.jpg" alt="Slide 4: Simple prompt vs agentic prompt" loading="lazy"></a><figcaption>4 · Simple prompt vs agentic prompt</figcaption></figure>
-      <figure><a href="slides/05-words.jpg"><img src="slides/05-words.jpg" alt="Slide 5: The n8n words" loading="lazy"></a><figcaption>5 · The n8n words</figcaption></figure>
-      <figure><a href="slides/06-triggers.jpg"><img src="slides/06-triggers.jpg" alt="Slide 6: Triggers" loading="lazy"></a><figcaption>6 · Triggers</figcaption></figure>
-      <figure><a href="slides/07-project-a.jpg"><img src="slides/07-project-a.jpg" alt="Slide 7: Project: submission log" loading="lazy"></a><figcaption>7 · Project: submission log</figcaption></figure>
-      <figure><a href="slides/08-project-b.jpg"><img src="slides/08-project-b.jpg" alt="Slide 8: Project: college email desk" loading="lazy"></a><figcaption>8 · Project: college email desk</figcaption></figure>
-      <figure><a href="slides/09-if-switch.jpg"><img src="slides/09-if-switch.jpg" alt="Slide 9: IF or Switch" loading="lazy"></a><figcaption>9 · IF or Switch</figcaption></figure>
-      <figure><a href="slides/10-challenge.jpg"><img src="slides/10-challenge.jpg" alt="Slide 10: Challenge: attendance alerts" loading="lazy"></a><figcaption>10 · Challenge: attendance alerts</figcaption></figure>
-      <figure><a href="slides/11-watchouts.jpg"><img src="slides/11-watchouts.jpg" alt="Slide 11: Watch-outs" loading="lazy"></a><figcaption>11 · Watch-outs</figcaption></figure>
-      <figure><a href="slides/12-links.jpg"><img src="slides/12-links.jpg" alt="Slide 12: Set up, then build along" loading="lazy"></a><figcaption>12 · Set up, then build along</figcaption></figure>
-      <figure><a href="slides/13-close.jpg"><img src="slides/13-close.jpg" alt="Slide 13: Try it" loading="lazy"></a><figcaption>13 · Try it</figcaption></figure>
+      <figure data-i="0"><a href="#slide-1"><img src="slides/01-cover.jpg" alt="Slide 1: Cover" loading="lazy"></a><figcaption>1 · Cover</figcaption></figure>
+      <figure data-i="1"><a href="#slide-2"><img src="slides/02-problem.jpg" alt="Slide 2: The problem" loading="lazy"></a><figcaption>2 · The problem</figcaption></figure>
+      <figure data-i="2"><a href="#slide-3"><img src="slides/03-n8n-ai.jpg" alt="Slide 3: n8n, with AI on top" loading="lazy"></a><figcaption>3 · n8n, with AI on top</figcaption></figure>
+      <figure data-i="3"><a href="#slide-4"><img src="slides/04-prompt-agent.jpg" alt="Slide 4: Simple prompt vs agentic prompt" loading="lazy"></a><figcaption>4 · Simple prompt vs agentic prompt</figcaption></figure>
+      <figure data-i="4"><a href="#slide-5"><img src="slides/05-words.jpg" alt="Slide 5: The n8n words" loading="lazy"></a><figcaption>5 · The n8n words</figcaption></figure>
+      <figure data-i="5"><a href="#slide-6"><img src="slides/06-triggers.jpg" alt="Slide 6: Triggers" loading="lazy"></a><figcaption>6 · Triggers</figcaption></figure>
+      <figure data-i="6"><a href="#slide-7"><img src="slides/07-project-a.jpg" alt="Slide 7: Project: submission log" loading="lazy"></a><figcaption>7 · Project: submission log</figcaption></figure>
+      <figure data-i="7"><a href="#slide-8"><img src="slides/08-project-b.jpg" alt="Slide 8: Project: college email desk" loading="lazy"></a><figcaption>8 · Project: college email desk</figcaption></figure>
+      <figure data-i="8"><a href="#slide-9"><img src="slides/09-if-switch.jpg" alt="Slide 9: IF or Switch" loading="lazy"></a><figcaption>9 · IF or Switch</figcaption></figure>
+      <figure data-i="9"><a href="#slide-10"><img src="slides/10-challenge.jpg" alt="Slide 10: Challenge: attendance alerts" loading="lazy"></a><figcaption>10 · Challenge: attendance alerts</figcaption></figure>
+      <figure data-i="10"><a href="#slide-11"><img src="slides/11-watchouts.jpg" alt="Slide 11: Watch-outs" loading="lazy"></a><figcaption>11 · Watch-outs</figcaption></figure>
+      <figure data-i="11"><a href="#slide-12"><img src="slides/12-links.jpg" alt="Slide 12: Set up, then build along" loading="lazy"></a><figcaption>12 · Set up, then build along</figcaption></figure>
+      <figure data-i="12"><a href="#slide-13"><img src="slides/13-close.jpg" alt="Slide 13: Try it" loading="lazy"></a><figcaption>13 · Try it</figcaption></figure>
     </div>
   </section>
   <section id="download">
@@ -86,6 +126,51 @@
       <p>New to n8n? Start with the <a href="../../series/n8n/index.html">Building Automations with n8n</a> series.</p>
     </div>
   </section>
+<div class="sv" id="sv" role="dialog" aria-modal="true" aria-label="Slides">
+  <div class="sv-top"><span class="t" id="sv-t"></span><span class="n" id="sv-n"></span>
+    <button class="sv-btn full" id="sv-full" type="button">Full screen</button>
+    <button class="sv-btn" id="sv-x" type="button" aria-label="Close">Close &#10005;</button></div>
+  <div class="sv-stage" id="sv-stage">
+    <button class="sv-nav sv-prev" id="sv-p" type="button" aria-label="Previous slide">&#8249;</button>
+    <img id="sv-img" alt="">
+    <button class="sv-nav sv-next" id="sv-nx" type="button" aria-label="Next slide">&#8250;</button>
+  </div>
+  <div class="sv-dots" id="sv-dots"></div>
+</div>
+<script>
+(function(){
+  var S=[["01-cover", "Cover"], ["02-problem", "The problem"], ["03-n8n-ai", "n8n, with AI on top"], ["04-prompt-agent", "Simple prompt vs agentic prompt"], ["05-words", "The n8n words"], ["06-triggers", "Triggers"], ["07-project-a", "Project: submission log"], ["08-project-b", "Project: college email desk"], ["09-if-switch", "IF or Switch"], ["10-challenge", "Challenge: attendance alerts"], ["11-watchouts", "Watch-outs"], ["12-links", "Set up, then build along"], ["13-close", "Try it"]], i=0, sv=document.getElementById('sv'), img=document.getElementById('sv-img');
+  var dots=document.getElementById('sv-dots');
+  S.forEach(function(s,k){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Slide '+(k+1));
+    b.onclick=function(){go(k)};dots.appendChild(b);});
+  function src(k){return 'slides-hd/'+S[k][0]+'.jpg';}
+  function go(k){i=Math.max(0,Math.min(S.length-1,k));img.src=src(i);img.alt='Slide '+(i+1)+': '+S[i][1];
+    document.getElementById('sv-t').textContent=S[i][1];document.getElementById('sv-n').textContent=(i+1)+' / '+S.length;
+    document.getElementById('sv-p').disabled=i===0;document.getElementById('sv-nx').disabled=i===S.length-1;
+    [].forEach.call(dots.children,function(d,k){d.className=k===i?'on':''});
+    [i-1,i+1].forEach(function(k){if(k>=0&&k<S.length){new Image().src=src(k);}});
+    history.replaceState(null,'','#slide-'+(i+1));}
+  function open(k){sv.classList.add('on');document.body.style.overflow='hidden';go(k);sv.focus();}
+  function close(){if(document.fullscreenElement)document.exitFullscreen();sv.classList.remove('on');
+    document.body.style.overflow='';history.replaceState(null,'',location.pathname);}
+  document.querySelectorAll('[data-i]').forEach(function(el){el.addEventListener('click',function(e){e.preventDefault();open(+el.dataset.i);});});
+  document.getElementById('sv-p').onclick=function(){go(i-1)};
+  document.getElementById('sv-nx').onclick=function(){go(i+1)};
+  document.getElementById('sv-x').onclick=close;
+  document.getElementById('sv-full').onclick=function(){if(document.fullscreenElement)document.exitFullscreen();else if(sv.requestFullscreen)sv.requestFullscreen();};
+  img.addEventListener('click',function(e){var r=img.getBoundingClientRect();go(e.clientX<r.left+r.width/3?i-1:i+1);});
+  document.addEventListener('keydown',function(e){if(!sv.classList.contains('on'))return;
+    var k=e.key;if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();go(i+1);}
+    else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(i-1);}
+    else if(k==='Home'){go(0);}else if(k==='End'){go(S.length-1);}
+    else if(k==='f'||k==='F'){document.getElementById('sv-full').click();}
+    else if(k==='Escape'&&!document.fullscreenElement){close();}});
+  var x0=null;sv.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});
+  sv.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;
+    if(Math.abs(dx)>40)go(dx<0?i+1:i-1);x0=null;});
+  var m=location.hash.match(/^#slide-(\d+)$/);if(m)open(+m[1]-1);
+})();
+</script>
   </main>
 </div>
 <footer class="nav2-foot"><div class="fi">
