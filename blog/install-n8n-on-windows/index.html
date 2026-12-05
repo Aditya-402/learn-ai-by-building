@@ -125,12 +125,17 @@
     <div class="yousee"><b>Type into PowerShell</b>node --version</div>
     <div class="yousee"><b>What you should see</b>v24.22.3</div>
     <div class="prose">
-      <p>Any version that starts with v24 is right. If PowerShell says scripts are disabled when you use npx, run the <a href="../install-nodejs-on-windows/#red-error">one-line fix from the Node.js post</a>.</p>
+      <p>Any version that starts with v24 is right.</p>
     </div>
 
     <div class="step"><span class="n">7</span><h3>Run n8n with npx</h3>
       <p>npx comes with Node.js. Type this command exactly: the <code>@2.49.9</code> part picks n8n 2.49.9, the version this post and our n8n series use, and <code>-y</code> answers yes to the download question for you.</p></div>
     <div class="yousee"><b>Type into PowerShell</b>npx -y n8n@2.49.9</div>
+    <div class="confuse"><div class="lbl">If PowerShell answers in red</div>
+      <p>If the red text says <i>running scripts is disabled on this system</i>, nothing is broken: Windows blocks the small script that starts npx. Type this once in the same window and press Enter:</p>
+      <div class="yousee" style="margin-top:8px"><b>Paste into PowerShell</b>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</div>
+      <p>PowerShell asks you to confirm: type <code>Y</code> and press Enter. Then run the npx line again. The change is for your Windows account only, and it lasts, so you do this once. (<a href="../install-nodejs-on-windows/#red-error">What it changes</a>)</p>
+    </div>
     <div class="prose">
       <p><b>The video types <code>npx n8n</code>.</b> Since it was made, that short command fetches a newer n8n every few days, and the screens in our series would no longer match. Type the line above instead. (n8n 3, released on 26 Nov 2026, runs only in Docker; the 2.x line used here still installs this way.)</p>
     </div>
