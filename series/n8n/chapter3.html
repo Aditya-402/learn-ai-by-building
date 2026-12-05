@@ -15,6 +15,7 @@
 <!-- the series-chapter parts (.cc-shot, .cc-wall, .pr copy blocks, the quick reference on a phone) are shared with the Claude Code chapters -->
 <link rel="stylesheet" href="../claude-code/cc.css?v=4">
 <link rel="stylesheet" href="../../assets/nav.css?v=1">
+<link rel="stylesheet" href="steps.css?v=1">
 </head>
 <body data-lwa-course="n8n" data-lwa-chapter="chapter3" data-lwa-title="Chapter 3 · A workflow that starts itself" data-lwa-taught="a trigger that listens (form, email, schedule, webhook); Replace a trigger; the On form submission trigger with a title and two fields; the test URL and the production URL; the form output fields; building the AI input from two form fields; AI reads only what we pass it; is_order and reason in the output parser example; Publish with a version name; a live run under Executions; n8n runs only while the PC is on">
 <header class="top nav2"><div class="top-in">
@@ -28,8 +29,8 @@
     <div class="title-block">
       <div class="eyebrow">Building Automations with n8n · Chapter 3</div>
       <h1>A workflow that starts itself</h1>
-      <p class="standfirst">So far, every run began with our click and a pasted email. In this chapter, a customer fills in an order form, the workflow runs by itself, and AI first checks whether the message is an order at all.</p>
-      <div class="facts"><div><b>One sitting</b>~9 min read, ~20 min to build along</div><div><b>You need</b>n8n, a Gemini API key, the workflow from Chapter 2</div><div><b>You build</b>an order form as the trigger, an is-it-an-order check, a published workflow</div><div><b>Chapter 3</b>triggers that listen</div></div>
+      <p class="standfirst">By the end of this chapter, a customer fills in an order form, the workflow runs by itself, and AI first checks whether the message is an order at all.</p>
+      <div class="facts"><div><b>Time</b>~20 min to build along</div><div><b>You need</b>n8n running, and the workflow from Chapter 2 (<a href="#need">or ours</a>)</div><div><b>You build</b>an order form as the trigger, an is-it-an-order check, a published workflow</div></div>
     </div>
   </div>
 </header>
@@ -38,156 +39,131 @@
   <nav class="rail" aria-label="Sections">
     <a class="rnav-back" href="index.html"><span class="ico">←</span><span class="lbl">All chapters</span></a>
     <div class="rail-h">Contents</div>
-    <a class="on" href="#start">Nobody clicked Execute</a>
-    <a href="#listen">A trigger that listens</a>
-    <a href="#replace">Swap the click for a form</a>
-    <a href="#form">Build the order form</a>
-    <a href="#test">Try the test link</a>
-    <a href="#wire">Name and order, together</a>
-    <a href="#isorder">Is it an order at all?</a>
-    <a href="#publish">Publish</a>
-    <a href="#live">A live order</a>
-    <a href="#limit">Two links, one limit</a>
-    <a href="#quickref">Quick reference</a>
-    <a href="#takeaway">The takeaway</a>
-    <a href="#homework">Your homework</a>
-    <a href="#next">What comes next</a>
+    <a class="on" href="#result">What you will have</a>
+    <a href="#need">Before you start</a>
+    <a href="#s1">1 · Open your workflow</a>
+    <a href="#s2">2 · Swap the click for a form</a>
+    <a href="#s3">3 · Build the order form</a>
+    <a href="#s4">4 · Try the test link</a>
+    <a href="#s5">5 · Pass the name and the order</a>
+    <a href="#s6">6 · Ask: is it an order?</a>
+    <a href="#s7">7 · Send a question</a>
+    <a href="#s8">8 · Publish</a>
+    <a href="#s9">9 · A live order</a>
+    <a href="#red">If it went red</a>
+    <a href="#words">Words on this page</a>
+    <a href="#stuck">Stuck? Start from ours</a>
+    <a href="#practice">Practice</a>
+    <a href="#next">Next</a>
   </nav>
 
   <main>
   <section id="video">
     <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/vfmc3xmFZvo?rel=0" title="Episode 3 · How do I make an n8n workflow start on its own?"
       allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>
-    <p class="video-cap">Prefer to watch? This chapter goes with Episode 3 (5:49). <a href="https://www.youtube.com/watch?v=vfmc3xmFZvo" rel="noopener">Open it on YouTube</a>.</p>
+    <p class="video-cap">Prefer to watch first? This chapter goes with Episode 3 (5:49). <a href="https://www.youtube.com/watch?v=vfmc3xmFZvo" rel="noopener">Open it on YouTube</a>.</p>
     <p class="yt-sub"><a href="https://www.youtube.com/@learn-ai-by-building?sub_confirmation=1" rel="noopener">Subscribe on YouTube</a></p>
   </section>
 
-  <section id="start" data-rail="Nobody clicked Execute">
-    <div class="prereq">
-      <div class="pq"><b>Goes with Episode 3</b><a href="https://www.youtube.com/watch?v=vfmc3xmFZvo" target="_blank" rel="noopener">"How do I make an n8n workflow start on its own?"</a>. Watch it just above; this page has every step, to read at your own pace.</div>
-      <div class="pq"><b>Before you start</b>n8n, running on your PC: <a href="https://youtu.be/D2NyaBhFnxQ" rel="noopener">watch the install How To</a>. A Gemini API key, saved in n8n as a credential: <a href="https://youtu.be/pPT4R7Y6vTw" rel="noopener">watch how to get one</a>. And the workflow from <a href="chapter2.html">Chapter 2</a>: <a href="workflows/ep02-end.json" download>download it (JSON)</a> if you did not build it.</div>
-      <div class="pq" id="workflow"><b>This chapter's workflow</b><a href="workflows/ep03-end.json" download>Download the finished workflow (JSON)</a>. Import it into n8n, then pick your own Gemini credential in the model node, because the file carries no key. It comes in unpublished: publishing is a step of this chapter.</div>
-    </div>
+  <section id="result" data-rail="What you will have">
     <div class="prose">
-      <h2>Nobody clicked Execute</h2>
-      <p>Here is where this chapter ends. Arjun sent his order through the bakery's form while nobody was at n8n. The run sits at the top of <b class="ui">Executions</b>, and the AI step has already filled in his order: plum cake and brownies, delivered on Friday morning.</p>
+      <p>So far, every run began with your click on Execute and an email you pasted in. In this chapter, a customer sends their order through a form, and the workflow runs without you. AI also says first whether the message is an order at all, as in the picture below.</p>
     </div>
-    <figure class="cc-shot"><img src="img/chapter3/open.jpg" alt="The Basic LLM Chain of a run started by the live form, in n8n&#x27;s dark theme: the input email From Arjun, Need 1 kg plum cake + 6 brownies, deliver Friday morning to Indiranagar, and the output is_order true, a reason, name Arjun, plum cake 1, brownies 6, date Friday, time morning, delivery, place Indiranagar." width="1200" height="675" loading="lazy">
-      <figcaption>A run nobody started by hand: Arjun's order, already read. <a href="https://www.youtube.com/watch?v=vfmc3xmFZvo&amp;t=7s" rel="noopener">See it in the video</a>.</figcaption></figure>
-    <div class="cc-wall">
-      <div class="lbl">The question for this chapter</div>
-      <p>How do I make an n8n workflow start on its own, and what happens when the message that starts it is not an order?</p>
+    <figure class="cc-shot"><img src="img/chapter3/result.jpg" alt="Two parts of the n8n screen, enlarged. Arjun&#x27;s order arrives from the live form: From: Arjun. Need 1 kg plum cake + 6 brownies, deliver Friday morning to Indiranagar? Pay on delivery. AI checks it is an order and fills in the slip: is_order true; reason: the message contains a clear request for specific food items, a delivery location, a timeframe, and a payment preference; name Arjun; items plum cake, quantity 1, and brownies, quantity 6; date Friday; time morning; pickup_or_delivery delivery; place Indiranagar." width="1100" height="973" loading="lazy">
+      <figcaption>What you will have by the end: a run the form started by itself, enlarged from our run.</figcaption></figure>
+    <div class="prose">
+      <p>Our pictures and clips show n8n in its dark theme. If yours is light, the buttons are in the same places. The form pages are light either way: that is n8n's own form style.</p>
     </div>
   </section>
 
-  <section id="listen" data-rail="A trigger that listens">
-    <div class="prose">
-      <h2>A trigger that listens</h2>
-      <p>Picture an order book lying open on the bakery counter. Customers write their orders in it while you work in the kitchen, and you read them when you come out. Nobody has to call you to the counter.</p>
-    </div>
-    <figure class="cc-shot"><img src="img/chapter3/order-book.svg" alt="A hand-drawn open order book headed ORDERS, with two handwritten lines: Meera, 2 choc cakes, Sat; and Arjun, plum cake, Fri." width="900" height="230" loading="lazy">
-      <figcaption>The order book on the counter: it takes orders while you are away.</figcaption></figure>
-    <div class="prose">
-      <p>A trigger that listens is that book. Until now our trigger was a button we clicked. These triggers wait instead, and start a run the moment something arrives:</p>
-    </div>
-    <div class="cheat"><table>
-      <tr><th>What arrives</th><th>The trigger in n8n</th><th>In this series</th></tr>
-      <tr><td>Someone fills in a form</td><td><b>On form submission</b></td><td>this chapter</td></tr>
-      <tr><td>A new email lands in an inbox</td><td>an email trigger</td><td>next chapter</td></tr>
-      <tr><td>A set time of day comes round</td><td><b>On a schedule</b></td><td>later in the series</td></tr>
-      <tr><td>Another app calls n8n directly</td><td><b>On webhook call</b>: a webhook</td><td>named here only</td></tr>
-    </table></div>
+  <section id="need" data-rail="Before you start">
+    <div class="prose"><h2>Before you start</h2></div>
+    <div class="need"><ol>
+      <li><b>n8n running:</b> in PowerShell, <code>npx -y n8n@2.49.9</code>, then open <a href="http://localhost:5678" rel="noopener">localhost:5678</a>. New here? Do <a href="chapter0.html#need">Chapter 0: getting set up</a> first.</li>
+      <li><b>Your <i>Order emails</i> workflow from <a href="chapter2.html">Chapter 2</a></b>, with Gemini connected. Didn't build it? <a href="workflows/ep02-end.json" download>Download ours</a> and import it as in <a href="chapter1.html#stuck">Chapter 1, Stuck?</a></li>
+    </ol></div>
   </section>
 
-  <section id="replace" data-rail="Swap the click for a form">
+  <section id="s1" data-rail="1 · Open your workflow">
+    <div class="step"><span class="n">1</span><h3>Open your workflow</h3>
+      <p>On n8n's <i>Overview</i> page, click <b>Order emails</b> (or the workflow you imported). Leave everything as Chapter 2 left it: <i>Edit Fields</i> still holds Arjun's email, and step 5 replaces it.</p></div>
+    <div class="check"><b class="k">You should see</b>Five steps on the canvas: <i>When clicking ‘Execute workflow’</i>, <i>Edit Fields</i>, <i>Basic LLM Chain</i> and <i>Edit Fields1</i> in a row, with <i>Google Gemini Chat Model</i> and <i>Structured Output Parser</i> under the chain. The small red * by <i>Model</i> only means a model is required; yours is connected.</div>
+  </section>
+
+  <section id="s2" data-rail="2 · Swap the click for a form">
+    <div class="step"><span class="n">2</span><h3>Swap the click for a form</h3>
+      <p>The first step, <i>When clicking ‘Execute workflow’</i>, is the workflow's <b>trigger</b>: the step that starts a run. Until now it was a button you clicked. Now a form will start it.</p>
+      <p>Point at that first step: a small row of icons appears above it. Click the <b class="ui">…</b> at the end of the row and choose <b class="ui">Replace</b>. A panel opens on the right, <i>Replace this step</i>, with the line <i>A trigger is a step that starts your workflow</i>. Click <b class="ui">On form submission</b>.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter3/2-replace.mp4" poster="img/chapter3/2-replace-poster.jpg" controls muted playsinline preload="metadata" aria-label="The … above the first step is clicked and its menu opens; Replace is clicked; the Replace this step panel opens with the list of triggers; On form submission is clicked, and it takes the old trigger&#x27;s place, still joined to Edit Fields." width="820" height="474"></video><figcaption>The pause on the list of triggers is cut out.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b><i>On form submission</i> in the first place, still joined to <i>Edit Fields</i>, so nothing after it needs rewiring. It has a small red triangle: the form has no title yet. Step 3 gives it one.</div>
+  </section>
+
+  <section id="s3" data-rail="3 · Build the order form">
+    <div class="step"><span class="n">3</span><h3>Build the order form</h3>
+      <p>Double-click <b>On form submission</b>. Its settings open in the middle. Leave <i>Authentication</i> on <i>None</i>. Click inside the <i>Form Title</i> box and type the title:</p></div>
+    <div class="pr"><div class="pr-h"><span>Form Title</span><button type="button" class="pr-copy" data-for="t1">Copy</button></div><pre id="t1">Order from the bakery</pre></div>
+    <figure class="shot"><video class="clip" src="img/chapter3/3a-form-title.mp4" poster="img/chapter3/3a-form-title-poster.jpg" controls muted playsinline preload="metadata" aria-label="On form submission is double-clicked and its settings open: Form URLs with Test URL and Production URL, Authentication None, Form Title; Order from the bakery is typed into Form Title." width="820" height="474"></video><figcaption>The pause after the panel opens is cut out.</figcaption></figure>
     <div class="prose">
-      <h2>Swap the click for a form</h2>
+      <p>Each box on the form is a <b>form element</b>. Add two:</p>
       <ol>
-        <li>Open your Order emails workflow from Chapter 2.</li>
-        <li>Open the menu of the first step, <b>When clicking 'Execute workflow'</b>, and choose <b class="ui">Replace</b>.</li>
-        <li>A panel opens with the triggers. Its first line says it plainly: <i>A trigger is a step that starts your workflow.</i></li>
-        <li>Pick <b class="ui">On form submission</b>.</li>
-      </ol>
-      <p>The new trigger takes the old one's place, and the line to Edit Fields stays connected, so nothing after it needs rewiring.</p>
-    </div>
-    <figure class="cc-shot"><img src="img/chapter3/replace.jpg" alt="The n8n canvas with the panel Replace this step open on the right: under it, A trigger is a step that starts your workflow, then the list Trigger manually, On app event, On a schedule, On webhook call, On form submission, When executed by another workflow, On chat message, Other ways." width="1200" height="675" loading="lazy">
-      <figcaption>Replace this step: the list of triggers, with its one-line definition on top. <a href="https://www.youtube.com/watch?v=vfmc3xmFZvo&amp;t=98s" rel="noopener">See it in the video</a>.</figcaption></figure>
-  </section>
-
-  <section id="form" data-rail="Build the order form">
-    <div class="prose">
-      <h2>Build the order form</h2>
-      <p>The form trigger opens on its settings. Fill in these, and leave the rest as it is:</p>
-    </div>
-    <div class="cheat"><table>
-      <tr><th>Setting</th><th>What to enter</th></tr>
-      <tr><td>Form Title</td><td>Order from the bakery</td></tr>
-      <tr><td>Form Elements, first</td><td>Label <i>Your name</i>, Element Type <i>Text Input</i></td></tr>
-      <tr><td>Form Elements, second</td><td>Label <i>Your order</i>, Element Type <i>Textarea</i> (a bigger box, for a message)</td></tr>
-      <tr><td>Authentication</td><td>None</td></tr>
-    </table></div>
-    <div class="prose">
-      <p>Now look at the top of the panel, under <b>Form URLs</b>. There are two tabs, <b class="ui">Test URL</b> and <b class="ui">Production URL</b>: two addresses for the same form. The test one is for you, while you build. The production one, the live link, is the one meant for customers, with one limit we come back to at the end.</p>
-    </div>
-    <figure class="cc-shot"><img src="img/chapter3/formsetup.jpg" alt="The On form submission panel scrolled to Form Elements: a Text Input labelled Your name, a Textarea labelled Your order, Add Form Element, and Respond When Form Is Submitted. On the right, No trigger output and the button Test this trigger." width="1200" height="675" loading="lazy">
-      <figcaption>The two form elements: a Text Input for the name, a Textarea for the order. <a href="https://www.youtube.com/watch?v=vfmc3xmFZvo&amp;t=118s" rel="noopener">See it in the video</a>.</figcaption></figure>
-  </section>
-
-  <section id="test" data-rail="Try the test link">
-    <div class="prose">
-      <h2>Try it with the test link</h2>
-      <ol>
-        <li>Click <b class="ui">Test this trigger</b>. The form opens in a new browser tab, with a banner above it: <i>This is a test version of your form</i>.</li>
-        <li>Type a name and an order, and click <b class="ui">Submit</b>. The page answers <i>Form Submitted</i>.</li>
-      </ol>
-      <p>The form page is light even with n8n in its dark theme: that is n8n's own form style. Here is what Meera sent:</p>
-    </div>
-    <div class="pr"><div class="pr-h"><span>Meera's order, typed into the form</span><button type="button" class="pr-copy" data-for="e1">Copy</button></div><pre id="e1">hi!! can i get 2 choc cakes for sat, pickup around 5 if ok. oh and 12 cupcakes, vanilla pls</pre></div>
-    <figure class="cc-shot"><img src="img/chapter3/testform.jpg" alt="The test form page, light: a banner This is a test version of your form, the title Order from the bakery, Your name Meera, Your order with Meera&#x27;s message typed in, and the Submit button." width="1200" height="675" loading="lazy">
-      <figcaption>The test version of the form, filled in. <a href="https://www.youtube.com/watch?v=vfmc3xmFZvo&amp;t=135s" rel="noopener">See it in the video</a>.</figcaption></figure>
-    <div class="prose">
-      <p>Back in n8n, the trigger's output has one item with four fields: <code>Your name</code>, <code>Your order</code>, <code>submittedAt</code> (when it came in) and <code>formMode</code>, which says <i>test</i>.</p>
-      <p><b>Tip:</b> if <code>submittedAt</code> shows a time zone that is not yours, open the workflow's settings and set its <b>Timezone</b>. Ours showed New York time until we set Asia/Kolkata.</p>
-    </div>
-    <figure class="cc-shot"><img src="img/chapter3/formout.jpg" alt="The On form submission panel after the test: on the left Form URLs with the tabs Test URL and Production URL and a localhost form-test address, Form Title Order from the bakery; on the right the output table Your name Meera, Your order with her message, submittedAt 2026-12-01T01:12:58.544+05:30, formMode test, and the note Node executed successfully." width="1200" height="675" loading="lazy">
-      <figcaption>The form's answer, waiting in n8n; the two links sit at the top of the settings. <a href="https://www.youtube.com/watch?v=vfmc3xmFZvo&amp;t=148s" rel="noopener">See it in the video</a>.</figcaption></figure>
-  </section>
-
-  <section id="wire" data-rail="Name and order, together">
-    <div class="prose">
-      <h2>Pass the name and the order together</h2>
-      <p>The rest of the workflow still reads one field, <code>email</code>, from the Edit Fields step. So we fill that field from the form:</p>
-      <ol>
-        <li>Open <b>Edit Fields</b> and clear the old email text from the <code>email</code> field's value.</li>
-        <li>Type <code>From: </code>, then drag <b>Your name</b> in from the INPUT panel.</li>
-        <li>Type a full stop and a space, then drag <b>Your order</b> in.</li>
+        <li>Under <i>Form Elements</i>, click <b class="ui">Add Form Element</b>. Click inside its <i>Label</i> box and type the label below. Leave <i>Element Type</i> on <i>Text Input</i>.</li>
       </ol>
     </div>
-    <div class="pr"><div class="pr-h"><span>email (value)</span><button type="button" class="pr-copy" data-for="p1">Copy</button></div><pre id="p1">From: {{ $json['Your name'] }}. {{ $json['Your order'] }}</pre>
-      <p class="pr-why">The field names have a space in them, so n8n writes them in square brackets and quotes. The preview under the box shows the result: From: Meera. hi!! can i get 2 choc cakes for sat...</p></div>
-    <figure class="cc-shot"><img src="img/chapter3/wire.jpg" alt="The Edit Fields panel: on the left the form&#x27;s fields Your name Meera, Your order, submittedAt, formMode; in the middle the email field with From:, the Your name expression, a full stop and the Your order expression, and under it the preview From: Meera. hi!! can i get 2 choc cakes for sat." width="1200" height="675" loading="lazy">
-      <figcaption>The email field, built from both form fields. <a href="https://www.youtube.com/watch?v=vfmc3xmFZvo&amp;t=156s" rel="noopener">See it in the video</a>.</figcaption></figure>
-    <div class="prose">
-      <p>Why both, and not just the order? AI reads only what we pass it. Before recording, we tried sending the order text alone:</p>
-    </div>
-    <div class="cheat"><table>
-      <tr><th>What AI was given</th><th>What it put in <code>name</code></th></tr>
-      <tr><td>The order text only</td><td>"not specified" or "N/A"</td></tr>
-      <tr><td>The order text only, for a birthday cake with a name on it</td><td>the child's name on the cake, as if it were the customer</td></tr>
-      <tr><td>From: the name, then the order</td><td>the right name: Neha's, then Arjun's, further down this page</td></tr>
-    </table></div>
+    <div class="pr"><div class="pr-h"><span>Label, first element</span><button type="button" class="pr-copy" data-for="l1">Copy</button></div><pre id="l1">Your name</pre></div>
+    <div class="prose"><ol start="2">
+      <li>Click <b class="ui">Add Form Element</b> again (it has moved down, under the first element). Type this label:</li>
+    </ol></div>
+    <div class="pr"><div class="pr-h"><span>Label, second element</span><button type="button" class="pr-copy" data-for="l2">Copy</button></div><pre id="l2">Your order</pre></div>
+    <div class="prose"><ol start="3">
+      <li>Click its <i>Element Type</i> box, scroll the list down, and click <b class="ui">Textarea</b>: a bigger box, for a message.</li>
+    </ol>
+    <p>Type the labels exactly as shown, with the capital Y: step 5 picks the answers up by these names.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter3/3b-form-elements.mp4" poster="img/chapter3/3b-form-elements-poster.jpg" controls muted playsinline preload="metadata" aria-label="Add Form Element is clicked and Your name is typed as the label; Add Form Element is clicked again and Your order is typed; its Element Type list opens, and Textarea is picked from the bottom of the list." width="820" height="474"></video><figcaption>Two cuts: the wait before the second label, and the scrolling of the type list.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>Two elements under <i>Form Elements</i>: <i>Your name</i> with <i>Text Input</i>, and <i>Your order</i> with <i>Textarea</i>. The red triangle has gone from <i>Form Title</i>.</div>
   </section>
 
-  <section id="isorder" data-rail="Is it an order at all?">
+  <section id="s4" data-rail="4 · Try the test link">
+    <div class="step"><span class="n">4</span><h3>Try the form with the test link</h3>
+      <p>Look at the top of the panel, under <i>Form URLs</i>. There are two tabs, <b class="ui">Test URL</b> and <b class="ui">Production URL</b>: two addresses for the same form. The <b>test URL</b> is for you, while you build. The <b>production URL</b> is the live link, for customers; it works once the workflow is published (step 8). Click each tab to see its address.</p>
+      <p>Then, on the right, under <i>OUTPUT</i>, click <b class="ui">Test this trigger</b>.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter3/4a-links-and-test.mp4" poster="img/chapter3/4a-links-and-test-poster.jpg" controls muted playsinline preload="metadata" aria-label="The Production URL tab is clicked, then the Test URL tab, each showing its localhost address; Test this trigger is clicked, and the panel shows Listening for a test form submission, Submit the test form that just opened in a new tab, with Stop Listening." width="820" height="474"></video></figure>
+    <div class="check"><b class="k">You should see</b>On the <b>left</b> of the panel, away from where you clicked: <i>Listening for a test form submission. Submit the test form that just opened in a new tab.</i> n8n is now waiting for one answer from the form.</div>
+    <div class="prose"><p>Go to the new browser tab. Above the form, a banner says <i>This is a test version of your form</i>. Type a name in <i>Your name</i> (ours is <code>Meera</code>), paste the order below into <i>Your order</i>, and click <b class="ui">Submit</b>.</p></div>
+    <div class="pr"><div class="pr-h"><span>Meera's order, for the form</span><button type="button" class="pr-copy" data-for="o1">Copy</button></div><pre id="o1">hi!! can i get 2 choc cakes for sat, pickup around 5 if ok. oh and 12 cupcakes, vanilla pls</pre></div>
+    <figure class="shot"><video class="clip" src="img/chapter3/4b-test-form.mp4" poster="img/chapter3/4b-test-form-poster.jpg" controls muted playsinline preload="metadata" aria-label="The test form, with the banner This is a test version of your form: Meera is typed in Your name, her order is in Your order, Submit is clicked, and the page says Form Submitted, Your response has been recorded." width="820" height="474"></video><figcaption>The typing of the order is cut out.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b><i>Form Submitted. Your response has been recorded.</i></div>
+    <div class="prose"><p>Go back to the n8n tab.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter3/4c-form-output.mp4" poster="img/chapter3/4c-form-output-poster.jpg" controls muted playsinline preload="metadata" aria-label="Back in n8n, the panel turns from Listening to the trigger&#x27;s OUTPUT: 1 item, a table with Your name Meera, Your order with her text, submittedAt and formMode test; the panel is closed with the ×." width="820" height="474"></video></figure>
+    <div class="check"><b class="k">You should see</b><i>1 item</i> with four fields: <i>Your name</i>, <i>Your order</i>, <i>submittedAt</i> (when it came in) and <i>formMode</i>, which says <i>test</i>. Close the panel with the <b class="ui">×</b> at the top right. Only the trigger ran: the steps after it run in step 7.</div>
+    <div class="prose"><p><b>Tip:</b> if <i>submittedAt</i> shows a time zone that is not yours, click the <b>…</b> next to the workflow's name at the top, choose <b>Settings</b>, and set <i>Timezone</i>. Ours showed New York time until we set Asia/Kolkata.</p></div>
+  </section>
+
+  <section id="s5" data-rail="5 · Pass the name and the order">
+    <div class="step"><span class="n">5</span><h3>Pass the name and the order to AI</h3>
+      <p>The rest of the workflow still reads one field, <i>email</i>, from <i>Edit Fields</i>. Fill it from the form now. Double-click <b>Edit Fields</b>. Click inside the <i>value</i> box (it holds Arjun's email from Chapter 2), press <b class="ui">Ctrl+A</b>, then <b class="ui">Delete</b>. Type <code>From: </code> (with a space after the colon).</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter3/5a-clear-and-from.mp4" poster="img/chapter3/5a-clear-and-from-poster.jpg" controls muted playsinline preload="metadata" aria-label="Edit Fields is double-clicked; its INPUT on the left shows Your name Meera, Your order, submittedAt and formMode; Arjun&#x27;s old email in the value box is cleared, and From: is typed." width="820" height="474"></video><figcaption>The pause after the panel opens is cut out.</figcaption></figure>
     <div class="prose">
-      <h2>Is it an order at all?</h2>
-      <p>A form takes whatever people type: a question, a complaint, or just "hi". Before we treat a message as an order, AI should say whether it is one. We need two more boxes on the slip from Chapter 2, and one more question in the prompt.</p>
       <ol>
-        <li>Open the <b>Structured Output Parser</b> and replace the example with the one below. Only the first two lines are new.</li>
-        <li>Open the <b>Basic LLM Chain</b> and change the first line of the prompt, keeping the <code>{{ $json.email }}</code> line under it.</li>
+        <li>On the left, under <i>INPUT</i>, drag <b>Your name</b> into the value box, right after <code>From: </code>.</li>
+        <li>Type a full stop and a space: <code>. </code></li>
+        <li>Drag <b>Your order</b> in, after them.</li>
       </ol>
+      <p>Drop each one inside the <i>value</i> box, after your words, not on the orange <i>Drop here to add the field</i> box below it. If a second field appears, delete it with the bin icon at its left.</p>
     </div>
-    <div class="pr"><div class="pr-h"><span>JSON Example</span><button type="button" class="pr-copy" data-for="p2">Copy</button></div><pre id="p2">{
+    <figure class="shot"><video class="clip" src="img/chapter3/5b-drag-both.mp4" poster="img/chapter3/5b-drag-both-poster.jpg" controls muted playsinline preload="metadata" aria-label="Your name is dragged from INPUT into the value box after From:; a full stop is typed; Your order is dragged in after it; Result under the box shows From: Meera. hi!! can i get 2 choc cakes for sat, pickup around 5 if ok. oh and 12 cupcakes, vanilla pls." width="820" height="474"></video><figcaption>A pause after the second drag is cut out.</figcaption></figure>
+    <div class="prose"><p>The value now reads like this (you can also paste it; above the box, <i>Expression</i> should be highlighted, not <i>Fixed</i>). The labels have a space in them, so n8n writes them in square brackets and quotes:</p></div>
+    <div class="pr"><div class="pr-h"><span>email (value)</span><button type="button" class="pr-copy" data-for="v1">Copy</button></div><pre id="v1">From: {{ $json['Your name'] }}. {{ $json['Your order'] }}</pre></div>
+    <div class="prose"><p>Why the name too, and not just the order? AI reads only what we pass it. Before recording, we tried the order text alone: AI wrote <i>not specified</i> or <i>N/A</i> for the name, and once took the child's name written on a birthday cake as the customer's.</p>
+    <p>Click <b class="ui">Execute step</b> at the top of the panel, then close it with the <b class="ui">×</b>.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter3/5c-execute-step.mp4" poster="img/chapter3/5c-execute-step-poster.jpg" controls muted playsinline preload="metadata" aria-label="Execute step is clicked; OUTPUT on the right shows email: From: Meera. hi!! can i get 2 choc cakes ...; the panel is closed, and Edit Fields is green on the canvas." width="820" height="474"></video></figure>
+    <div class="check"><b class="k">You should see</b>Under <i>OUTPUT</i>: <i>email</i> with <i>From: Meera. hi!! can i get 2 choc cakes for sat…</i>. On the canvas, <i>Edit Fields</i> turns green.</div>
+  </section>
+
+  <section id="s6" data-rail="6 · Ask: is it an order?">
+    <div class="step"><span class="n">6</span><h3>Ask AI: is it an order at all?</h3>
+      <p>A form takes whatever people type: a question, a complaint, or just "hi". Two more boxes on the order slip let AI say whether a message is an order, and why.</p>
+      <p>Double-click <b>Structured Output Parser</b>. Click inside the <i>JSON Example</i> box, press <b class="ui">Ctrl+A</b>, and paste this example. Only the first two lines are new:</p></div>
+    <div class="pr"><div class="pr-h"><span>JSON Example</span><button type="button" class="pr-copy" data-for="j1">Copy</button></div><pre id="j1">{
 "is_order": true,
 "reason": "asks for cakes with a date",
 "name": "Meera",
@@ -196,141 +172,123 @@
 "time": "5 PM",
 "pickup_or_delivery": "pickup",
 "place": "the bakery"
-}</pre>
-      <p class="pr-why">is_order is true or false; reason is AI's short explanation, so we can see why it decided.</p></div>
-    <div class="pr"><div class="pr-h"><span>Prompt (User Message)</span><button type="button" class="pr-copy" data-for="p3">Copy</button></div><pre id="p3">Read this message. Is it an order? If it is, fill in the order.
-{{ $json.email }}</pre>
-      <p class="pr-why">"Message", not "email" now: it may come from the form or, later, from an inbox.</p></div>
-    <figure class="cc-shot"><img src="img/chapter3/isorder.jpg" alt="The Structured Output Parser panel with the new JSON example: is_order true and reason asks for cakes with a date on top, then name, items, date, time, pickup_or_delivery and place." width="1200" height="675" loading="lazy">
-      <figcaption>The example, with is_order and reason on top. <a href="https://www.youtube.com/watch?v=vfmc3xmFZvo&amp;t=204s" rel="noopener">See it in the video</a>.</figcaption></figure>
+}</pre></div>
+    <div class="prose"><p><i>is_order</i> is <i>true</i> or <i>false</i>; <i>reason</i> is AI's short explanation, so you can see why it decided. Close the panel with the <b class="ui">×</b>.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter3/6a-new-example.mp4" poster="img/chapter3/6a-new-example-poster.jpg" controls muted playsinline preload="metadata" aria-label="Structured Output Parser is double-clicked; inside the JSON Example box the example is replaced, now starting with is_order true and reason asks for cakes with a date; the yellow note says All properties will be required; the panel is closed." width="820" height="474"></video></figure>
+    <div class="check"><b class="k">You should see</b>The example starts with <i>"is_order": true,</i> and <i>"reason": …</i>, and the yellow note still says <i>All properties will be required</i>.</div>
+    <div class="prose"><p>Now double-click <b>Basic LLM Chain</b>. Click inside the <i>Prompt (User Message)</i> box, press <b class="ui">Ctrl+A</b>, and paste the whole prompt below. <i>Expression</i> stays highlighted above the box, so the second line turns green again.</p></div>
+    <div class="pr"><div class="pr-h"><span>Prompt (User Message)</span><button type="button" class="pr-copy" data-for="p1">Copy</button></div><pre id="p1">Read this message. Is it an order? If it is, fill in the order.
+{{ $json.email }}</pre></div>
+    <figure class="shot"><video class="clip" src="img/chapter3/6b-new-prompt.mp4" poster="img/chapter3/6b-new-prompt-poster.jpg" controls muted playsinline preload="metadata" aria-label="Basic LLM Chain is double-clicked; in the Prompt box the first line is selected and replaced: Read this message. Is it an order? If it is, fill in the order. The {{ $json.email }} line stays under it; the panel is closed." width="820" height="474"></video><figcaption>The typing is cut short.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>Two lines in the prompt box: your new line, then <code>{{ $json.email }}</code> in green. Close the panel with the <b class="ui">×</b>. "Message", not "email" now: it may come from the form or, later, from an inbox.</div>
+  </section>
+
+  <section id="s7" data-rail="7 · Send a question">
+    <div class="step"><span class="n">7</span><h3>Send a question instead of an order</h3>
+      <p>The test link answers once per click: for each new test, start the workflow first. Click <b class="ui">Execute</b> at the bottom of the canvas.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter3/7a-execute-waiting.mp4" poster="img/chapter3/7a-execute-waiting-poster.jpg" controls muted playsinline preload="metadata" aria-label="Execute at the bottom of the canvas is clicked; above On form submission a label says Waiting for you to submit the form." width="820" height="474"></video></figure>
+    <div class="check"><b class="k">You should see</b>Above the trigger: <i>Waiting for you to submit the form</i>. The test form opens in a new browser tab.</div>
+    <div class="prose"><p>In the form, type <code>Neha</code> in <i>Your name</i>, paste the question below into <i>Your order</i>, and click <b class="ui">Submit</b>.</p></div>
+    <div class="pr"><div class="pr-h"><span>Neha's question, for the form</span><button type="button" class="pr-copy" data-for="o2">Copy</button></div><pre id="o2">do you have eggless cakes?</pre></div>
+    <figure class="shot"><video class="clip" src="img/chapter3/7b-question-form.mp4" poster="img/chapter3/7b-question-form-poster.jpg" controls muted playsinline preload="metadata" aria-label="The test form: Neha is typed in Your name and do you have eggless cakes? in Your order; Submit is clicked, and the page says Form Submitted." width="820" height="474"></video></figure>
+    <div class="prose"><p>Go back to the n8n tab. When every step is green, double-click <b>Basic LLM Chain</b>.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter3/7c-not-an-order.mp4" poster="img/chapter3/7c-not-an-order-poster.jpg" controls muted playsinline preload="metadata" aria-label="Every step on the canvas is green; Basic LLM Chain is double-clicked, and its output shows is_order false, reason The customer is inquiring about the availability of eggless cakes, not placing a specific order, name Neha, items empty array, date, time, pickup_or_delivery and place N/A." width="820" height="474"></video></figure>
+    <div class="check"><b class="k">You should see</b><i>is_order: false</i>, a reason such as <i>The customer is inquiring about the availability of eggless cakes, not placing a specific order.</i>, <i>name: Neha</i>, <i>items</i> empty, and <i>N/A</i> in date, time, pickup_or_delivery and place. Your reason may be worded differently.</div>
+    <div class="prose"><p>The other boxes still came back, with <i>N/A</i>: every box on the slip is required, so a question gets a whole slip too. That is why <i>is_order</i> matters: a later step can read it before trusting the rest. Before recording, we sent 10 messages through the test form, 5 orders and 5 not; all 10 came out right. That is 10 tries on one day, not a promise. Close the panel.</p></div>
+  </section>
+
+  <section id="s8" data-rail="8 · Publish">
+    <div class="step"><span class="n">8</span><h3>Publish the workflow</h3>
+      <p>The test link works only while you test in the editor. To let the form start the workflow without you, <b>publish</b> it. Click <b class="ui">Publish</b> at the top right. In the <i>Publish workflow</i> dialog, click inside <i>Version name</i>, press <b class="ui">Ctrl+A</b>, and type a name for this version. Then click <b class="ui">Publish</b> in the dialog.</p></div>
+    <div class="pr"><div class="pr-h"><span>Version name</span><button type="button" class="pr-copy" data-for="n1">Copy</button></div><pre id="n1">Order form, first version</pre></div>
+    <figure class="shot"><video class="clip" src="img/chapter3/8a-publish.mp4" poster="img/chapter3/8a-publish-poster.jpg" controls muted playsinline preload="metadata" aria-label="Publish at the top right is clicked; the Publish workflow dialog opens; Order form, first version is typed as the Version name; Publish is clicked; a message says Workflow published: You can now make calls to your production Form URL; Got it is clicked." width="820" height="474"></video><figcaption>The typing and the time spent reading the message are cut short.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b><i>Workflow published. You can now make calls to your production Form URL.</i> It adds that these runs will not show up in the editor straight away, but in the execution list. Click <b class="ui">Got it</b>. The button at the top right now reads <i>Published</i>. A <i>Production Checklist</i> may open on the left; close it with its <b class="ui">×</b>.</div>
+  </section>
+
+  <section id="s9" data-rail="9 · A live order">
+    <div class="step"><span class="n">9</span><h3>A live order, with nobody clicking</h3>
+      <p>Double-click <b>On form submission</b> and click the <b class="ui">Production URL</b> tab. Click the address under it: n8n copies it (<i>Click to copy Form URL</i>). Open a new browser tab, paste the address, and press <b class="ui">Enter</b>.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter3/9a-production-url.mp4" poster="img/chapter3/9a-production-url-poster.jpg" controls muted playsinline preload="metadata" aria-label="On form submission is double-clicked; the Production URL tab is clicked and shows its localhost address, now with /form/ instead of /form-test/; the address is clicked, and a label says Click to copy Form URL." width="820" height="474"></video></figure>
+    <div class="prose"><p>This time there is no test banner above the form. Type <code>Arjun</code> in <i>Your name</i>, paste his order, and click <b class="ui">Submit</b>.</p></div>
+    <div class="pr"><div class="pr-h"><span>Arjun's order, for the live form</span><button type="button" class="pr-copy" data-for="o3">Copy</button></div><pre id="o3">Need 1 kg plum cake + 6 brownies, deliver Friday morning to Indiranagar? Pay on delivery.</pre></div>
+    <figure class="shot"><video class="clip" src="img/chapter3/9b-live-form.mp4" poster="img/chapter3/9b-live-form-poster.jpg" controls muted playsinline preload="metadata" aria-label="The live form, Order from the bakery, with no test banner: Arjun is typed in Your name, his order is in Your order, Submit is clicked, and the page says Form Submitted." width="820" height="474"></video><figcaption>The typing of the order is cut out.</figcaption></figure>
+    <div class="prose"><p>Go back to the n8n tab and close the panel. Nobody clicked Execute this time, so look under <b class="ui">Executions</b>, at the top middle of the screen. Click it, then double-click <b>Basic LLM Chain</b> in the run shown.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter3/9c-executions.mp4" poster="img/chapter3/9c-executions-poster.jpg" controls muted playsinline preload="metadata" aria-label="Executions is clicked; the list on the left has the new run at the top, Dec 1, 01:17:54, with no test-flask icon, while the runs below have one; the run is tagged Order form, first version; Basic LLM Chain is double-clicked and its output shows is_order true, name Arjun, plum cake 1, brownies 6, Friday, morning, delivery, Indiranagar." width="820" height="474"></video><figcaption>A pause in the list is cut out.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>A new run at the top of the list, tagged <i>Order form, first version</i>. The runs below it, from testing, carry a small test-flask icon; this one does not. In the chain: <i>is_order: true</i>, <i>name: Arjun</i>, plum cake 1, brownies 6, <i>Friday</i>, <i>morning</i>, <i>delivery</i>, <i>Indiranagar</i>.</div>
     <div class="prose">
-      <p>To test it, click <b class="ui">Test this trigger</b> again and send a question instead of an order. Ours came from Neha: <i>do you have eggless cakes?</i> Then open the chain's output:</p>
-    </div>
-    <div class="cheat"><table>
-      <tr><th>Field</th><th>What AI filled in for Neha</th></tr>
-      <tr><td>is_order</td><td>false</td></tr>
-      <tr><td>reason</td><td>The customer is inquiring about the availability of eggless cakes, not placing a specific order.</td></tr>
-      <tr><td>name</td><td>Neha</td></tr>
-      <tr><td>items</td><td>an empty list</td></tr>
-      <tr><td>date, time, pickup_or_delivery, place</td><td>N/A</td></tr>
-    </table></div>
-    <figure class="cc-shot"><img src="img/chapter3/notorder.jpg" alt="The Basic LLM Chain after Neha&#x27;s question: input email From: Neha. do you have eggless cakes?, and the output is_order false, the reason, name Neha, items empty array, and N/A for date, time, pickup_or_delivery and place." width="1200" height="675" loading="lazy">
-      <figcaption>Not an order, and AI says why. <a href="https://www.youtube.com/watch?v=vfmc3xmFZvo&amp;t=223s" rel="noopener">See it in the video</a>.</figcaption></figure>
-    <div class="prose">
-      <p>The boxes for date, time and place still came back filled, with "N/A". Every box on the slip is required, as Chapter 2 showed, so a question gets the whole slip too. That is why <code>is_order</code> matters: a later step can read it before trusting the rest.</p>
-      <p>How reliable is it? Before recording, we sent 10 messages through the test form:</p>
-    </div>
-    <div class="cheat"><table>
-      <tr><th>Message</th><th>is_order</th></tr>
-      <tr><td>Meera, Arjun, and three more orders (a black forest cake for tomorrow evening; 24 cupcakes to an office on Monday; a small birthday cake for Sunday)</td><td>true, all 5</td></tr>
-      <tr><td>"do you have eggless cakes?"; a complaint that yesterday's cake was too dry; "hi"; "what time do you close on sundays?"; "is the chocolate cake still 600 rupees?"</td><td>false, all 5, each with a sensible reason</td></tr>
-    </table></div>
-    <div class="prose">
-      <p>All 10 came out right. That is 10 tries on one day, not a promise: a message that is half order, half question is a harder case, and it is your homework.</p>
+      <p><b>The honest limit.</b> n8n runs on this PC, and the form's address starts with <code>localhost</code>, which means this computer. So a customer's phone cannot open the live link yet: Arjun's order above was sent from the same PC. And when the PC is off, or n8n is not running, the form does not answer at all. Keeping n8n running, and opening the form to customers outside this PC, comes later in the series.</p>
     </div>
   </section>
 
-  <section id="publish" data-rail="Publish">
+  <section id="red" data-rail="If it went red">
+    <div class="confuse">
+      <div class="lbl">If it went red</div>
+      <p>When a step fails, it turns red. Double-click it: the reason is on the right, under <i>OUTPUT</i>. The usual ones in this chapter:</p>
+      <p><b>You sent the test form a second time, and nothing ran.</b> A test form works for one sending. Each test needs a fresh start: click <b>Test this trigger</b> in the trigger (step 4) or <b>Execute</b> on the canvas (step 7), then use the form that opens.</p>
+      <p><b>The chain fails and the message mentions the output parser, or a format.</b> The JSON example has a slip: a missing comma or quote. Open <i>Structured Output Parser</i>, select all in the box, and paste the example again with the Copy button in step 6.</p>
+      <p><b>The live link does not answer.</b> The workflow is not published (step 8), or n8n is not running: start it again with the command in <a href="#need">Before you start</a>.</p>
+      <p><b>The live run is not on the canvas.</b> That is expected: runs from the live link show up under <i>Executions</i>, not in the editor (step 9).</p>
+      <p><b>The message mentions the API key, a quota or 429.</b> Those are Gemini's errors: see <a href="chapter1.html#red">Chapter 1, If it went red</a>.</p>
+    </div>
+  </section>
+
+  <section id="words" data-rail="Words on this page">
+    <div class="prose"><h2>Words on this page</h2></div>
+    <div class="cheat"><table>
+      <tr><th>Word</th><th>What it means here</th></tr>
+      <tr><td><b>item</b></td><td>One record passing through; here, one form answer</td></tr>
+      <tr><td><b>JSON</b></td><td>The text format n8n uses for data: names and values in quotes</td></tr>
+      <tr><td><b>trigger</b></td><td>The first step: the one that starts a run</td></tr>
+      <tr><td><b>On form submission</b></td><td>A trigger that starts a run when someone sends the form</td></tr>
+      <tr><td><b>form element</b></td><td>One box on the form, with a label, such as <i>Your name</i></td></tr>
+      <tr><td><b>Textarea</b></td><td>A bigger form box, for a message</td></tr>
+      <tr><td><b>test URL</b></td><td>The form's address while you build; it answers once per click on Test this trigger or Execute</td></tr>
+      <tr><td><b>production URL</b></td><td>The live link, for customers; it works once the workflow is published</td></tr>
+      <tr><td><b>publish</b></td><td>Switch the workflow on, so the live link starts runs without you</td></tr>
+      <tr><td><b>Executions</b></td><td>The list of every run, with the live ones at the top</td></tr>
+      <tr><td><b>localhost</b></td><td>This computer: an address only this PC can open</td></tr>
+      <tr><td><b>expression</b></td><td>A placeholder in <code>{{ }}</code> that n8n fills on every run, such as <code>{{ $json['Your name'] }}</code></td></tr>
+      <tr><td><b>is_order, reason</b></td><td>Two boxes on the slip: is it an order (true or false), and why</td></tr>
+    </table></div>
+  </section>
+
+  <section id="stuck" data-rail="Stuck? Start from ours">
     <div class="prose">
-      <h2>Publish the workflow</h2>
-      <p>The test link works only while you are testing in the editor. To let the workflow run without you, publish it:</p>
+      <h2>Stuck? Start from ours</h2>
+      <p>If a step will not work, load our finished workflow and compare it with yours.</p>
       <ol>
-        <li>Click <b class="ui">Publish</b> at the top right of the canvas.</li>
-        <li>Give this version a name. Ours is <i>Order form, first version</i>. Then click <b class="ui">Publish</b> in the dialog.</li>
-        <li>n8n answers: <i>Workflow published. You can now make calls to your production Form URL.</i> It adds that these runs will not show up in the editor straight away, but in the execution list, if executions are saved (they are, by default). Click <b class="ui">Got it</b>.</li>
-      </ol>
-      <p>The button at the top now reads <b>Published</b>.</p>
-    </div>
-    <figure class="cc-shot"><img src="img/chapter3/publish.jpg" alt="The n8n canvas with the dialog Workflow published: You can now make calls to your production Form URL. These executions will not show up immediately in the editor, but you can see them in the execution list if you choose to save executions. A Got it button; the top right reads Published." width="1200" height="675" loading="lazy">
-      <figcaption>Published: the live link now answers. <a href="https://www.youtube.com/watch?v=vfmc3xmFZvo&amp;t=234s" rel="noopener">See it in the video</a>.</figcaption></figure>
-  </section>
-
-  <section id="live" data-rail="A live order">
-    <div class="prose">
-      <h2>A live order, with nobody clicking</h2>
-      <ol>
-        <li>Open the form trigger, switch to the <b class="ui">Production URL</b> tab and open that address in a new tab.</li>
-        <li>This time there is no test banner above the form. Send an order. Ours was Arjun's.</li>
-      </ol>
-    </div>
-    <div class="pr"><div class="pr-h"><span>Arjun's order, typed into the live form</span><button type="button" class="pr-copy" data-for="e2">Copy</button></div><pre id="e2">Need 1 kg plum cake + 6 brownies, deliver Friday morning to Indiranagar? Pay on delivery.</pre></div>
-    <figure class="cc-shot"><img src="img/chapter3/live.jpg" alt="The live form page, light, with no test banner: Order from the bakery, Your name Arjun, and Your order Need 1 kg plum cake + 6 brownies, deliver Friday morning to Indiranagar? Pay on delivery." width="1200" height="675" loading="lazy">
-      <figcaption>The live form: the same form, without the test banner. <a href="https://www.youtube.com/watch?v=vfmc3xmFZvo&amp;t=253s" rel="noopener">See it in the video</a>.</figcaption></figure>
-    <div class="prose">
-      <p>Now go back to n8n and open <b class="ui">Executions</b>. A new run sits at the top, tagged with the version name, <i>Order form, first version</i>. The runs below it from testing carry a small test-flask icon; this one does not. Open it and look at the AI step: <code>is_order</code> true, Arjun, plum cake and brownies, Friday morning, delivery to Indiranagar.</p>
-    </div>
-    <figure class="cc-shot"><img src="img/chapter3/liverun.jpg" alt="The Executions list of the Order emails workflow: the top run tagged Order form, first version, without the test-flask icon that the earlier test runs below it carry." width="1200" height="675" loading="lazy">
-      <figcaption>The run the form started, at the top of Executions. <a href="https://www.youtube.com/watch?v=vfmc3xmFZvo&amp;t=261s" rel="noopener">See it in the video</a>.</figcaption></figure>
-  </section>
-
-  <section id="limit" data-rail="Two links, one limit">
-    <div class="prose">
-      <h2>Two links, one limit</h2>
-    </div>
-    <div class="cheat"><table>
-      <tr><th></th><th>Test link</th><th>Live link (Production URL)</th></tr>
-      <tr><td>Who it is for</td><td>you, while you build</td><td>customers, once they can reach it</td></tr>
-      <tr><td>Who can open it today</td><td>this PC only (localhost)</td><td>this PC only (localhost), while n8n is running</td></tr>
-      <tr><td>When it answers</td><td>after you click Test this trigger, while you watch</td><td>once the workflow is published</td></tr>
-      <tr><td>The form shows</td><td>the banner "This is a test version of your form"</td><td>no banner</td></tr>
-      <tr><td>The run shows up</td><td>in the editor straight away, and under Executions with a test-flask icon</td><td>under Executions, with the version name and no test-flask icon</td></tr>
-    </table></div>
-    <div class="prose">
-      <p>And the honest limit: n8n runs on this PC, and the form's address starts with <code>localhost</code>. <code>localhost</code> means this computer, so a customer's phone cannot open the live link yet. Arjun's order above was sent from the same PC. And when the PC is off, or n8n is not running, the form does not answer at all.</p>
-      <p>Keeping n8n running, and opening the form to customers outside this PC, comes in a later video.</p>
-    </div>
-  </section>
-
-  <section id="quickref" data-rail="Quick reference">
-    <div class="prose"><h2>Quick reference</h2><p>The workflow at the end of this chapter, node by node.</p></div>
-    <div class="cheat"><table>
-      <tr><th>Node</th><th>What it does</th><th>What we set</th></tr>
-      <tr><td>On form submission</td><td>The trigger: starts a run when the form is sent</td><td>Title Order from the bakery; Your name (Text Input), Your order (Textarea)</td></tr>
-      <tr><td>Edit Fields</td><td>Builds the message AI reads</td><td><code>email</code> = From: name. order (two expressions)</td></tr>
-      <tr><td>Basic LLM Chain</td><td>The AI step</td><td>The prompt asks: is it an order? If it is, fill it in</td></tr>
-      <tr><td>Google Gemini Chat Model</td><td>The model under the chain</td><td>Your Gemini credential</td></tr>
-      <tr><td>Structured Output Parser</td><td>Makes AI answer in our fields</td><td>The example, now with <code>is_order</code> and <code>reason</code></td></tr>
-      <tr><td>Edit Fields1</td><td>Writes a message from the fields</td><td>Unchanged from Chapter 2</td></tr>
-    </table></div>
-  </section>
-
-  <section id="takeaway" data-rail="The takeaway">
-    <div class="prose">
-      <h2>The takeaway</h2>
-      <ol>
-        <li>A trigger that listens (a form, an email, a schedule, a webhook) starts the workflow when something arrives; Replace swaps the trigger and keeps the rest.</li>
-        <li>AI knows only what you pass it, so pass everything it needs, and let it first say whether a message is the kind you expect.</li>
-        <li>The test link is for building; the live link works once the workflow is published, only while n8n is running, and, while its address is localhost, only on this PC.</li>
+        <li><a href="workflows/ep03-end.json" download>Download our Chapter 3 workflow</a> (a small JSON file).</li>
+        <li>In n8n, create a new workflow. Click the <b class="ui">…</b> next to its name and choose <b class="ui">Import from File…</b>, then pick the file.</li>
+        <li>The file carries no key. Double-click <i>Google Gemini Chat Model</i> and choose your own credential under <i>Credential</i>.</li>
+        <li>It comes in unpublished: publish it as in step 8 before you try the live link.</li>
       </ol>
     </div>
   </section>
 
-  <section id="homework" data-rail="Your homework">
+  <section id="practice" data-rail="Practice">
     <div class="next">
-      <div class="lbl">Your homework</div>
+      <div class="lbl">Practice</div>
       <h3>Send a message that is half order, half question</h3>
-      <p style="font-size:var(--fs-cap);color:var(--slate)"><b>The goal:</b> see how AI decides when a message is not clearly one thing or the other.</p>
-      <p style="font-size:var(--fs-cap);color:var(--slate);margin-top:8px"><b>The steps:</b> open your form's test link (or the live link, if you have published). Send something like <i>"Can I get 2 brownies on Saturday? Also, do you deliver to Whitefield?"</i>, then open the Basic LLM Chain's output and read <code>is_order</code> and <code>reason</code>.</p>
-      <p style="font-size:var(--fs-cap);color:var(--slate);margin-top:8px"><b>Guess first:</b> will <code>is_order</code> say true or false, and what reason will AI give?</p>
-      <p style="font-size:var(--fs-cap);color:var(--slate);margin-top:10px"><i>One question for you: what would you like to start on its own, a form, a new email, or a time of day?</i></p>
+      <p style="font-size:var(--fs-cap);color:var(--slate)">Click <b>Execute</b> on the canvas (or use the live link, now that you have published), and send the message below through the form. Before you look, guess: will <i>is_order</i> say true or false, and what reason will AI give? Then open the Basic LLM Chain's output and read <i>is_order</i> and <i>reason</i>.</p>
     </div>
+    <div class="pr"><div class="pr-h"><span>Half order, half question</span><button type="button" class="pr-copy" data-for="h1">Copy</button></div><pre id="h1">Can I get 2 brownies on Saturday? Also, do you deliver to Whitefield?</pre></div>
   </section>
 
-  <section id="next" data-rail="What comes next">
+  <section id="next" data-rail="Next">
     <div class="prose">
-      <h2>What comes next</h2>
-      <p>Our customers will not all find a form. Most of them simply write an email. In Chapter 4, n8n watches a real inbox, and each order lands in a sheet.</p>
+      <p>Most customers will not find a form; they simply write an email. In Chapter 4, n8n watches a real inbox, and each order lands in a sheet.</p>
+      <a class="nextch" href="chapter4.html">Next: Chapter 4 →</a>
     </div>
   </section>
 
-  <section class="lwa-refs" id="refs"><div class="prose"><h2>References</h2><p>Where the facts on this page come from.</p></div><ol>
-    <li><b>n8n</b> · <i>n8n Form Trigger node</i> <span class="why">The form trigger: its test and production URLs, form elements and options.</span> <a href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.formtrigger/" rel="noopener">https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.formtrigger/</a></li>
-    <li><b>n8n</b> · <i>Webhook node</i> <span class="why">What a webhook is in n8n: another app calling a workflow over HTTP.</span> <a href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/" rel="noopener">https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/</a></li>
-    <li><b>n8n</b> · <i>Structured Output Parser node</i> <span class="why">Fields from an example; every property is required.</span> <a href="https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.outputparserstructured/" rel="noopener">https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.outputparserstructured/</a></li>
-    <li><b>My own recording and test</b> · <i>1 Dec 2026, n8n 2.49.9, Windows 11, Gemini 3.1 Flash Lite</i> <span class="why">The pictures, the publish dialog, the name tests, and the 10 is_order test messages (5 orders, 5 not).</span></li>
+  <section class="lwa-refs" id="refs"><div class="prose"><h2>References</h2></div><ol>
+    <li><b>n8n</b> · <i>n8n Form Trigger node</i> <a href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.formtrigger/" rel="noopener">https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.formtrigger/</a></li>
+    <li><b>n8n</b> · <i>Structured Output Parser node</i> <a href="https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.outputparserstructured/" rel="noopener">https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.outputparserstructured/</a></li>
+    <li><b>n8n</b> · <i>Expressions</i> <a href="https://docs.n8n.io/code/expressions/" rel="noopener">https://docs.n8n.io/code/expressions/</a></li>
+    <li><b>My own recording and test</b> · <i>1 Dec 2026, n8n 2.49.9, Windows 11, Gemini 3.1 Flash Lite</i> <span class="why">The clips, the pictures, the publish dialog, the name tests, and the 10 is_order test messages (5 orders, 5 not).</span></li>
   </ol></section>
-<section class="keep" aria-label="Follow along"><p class="follow">New chapters and episodes come out every week. Follow along on <a href="https://www.youtube.com/@learn-ai-by-building" rel="noopener">YouTube</a> or the <a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp channel</a>. Questions? Ask under the video on YouTube; I read every comment.</p></section>
-  <div class="lwa-chapnav"><a href="chapter2.html"><span class="k">← Chapter 2</span><span class="t">From a sentence to fields</span></a><button type="button" class="lwa-complete" data-lwa-complete><span class="k">Progress</span><span class="t">Mark this chapter complete</span></button><a href="index.html"><span class="k">Series</span><span class="t">All chapters</span></a></div>
+  <section class="keep" aria-label="Follow along"><p class="follow">New chapters and episodes come out every week. Follow along on <a href="https://www.youtube.com/@learn-ai-by-building" rel="noopener">YouTube</a> or the <a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp channel</a>. Questions? Ask under the video on YouTube; I read every comment.</p></section>
+  <div class="lwa-chapnav"><a href="chapter2.html"><span class="k">← Chapter 2</span><span class="t">From a sentence to fields</span></a><button type="button" class="lwa-complete" data-lwa-complete><span class="k">Progress</span><span class="t">Mark this chapter complete</span></button><a href="chapter4.html"><span class="k">Chapter 4 →</span><span class="t">Gmail in, a sheet out</span></a></div>
   </main>
 </div>
 <footer class="nav2-foot"><div class="fi">

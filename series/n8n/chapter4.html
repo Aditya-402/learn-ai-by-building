@@ -15,6 +15,7 @@
 <!-- the series-chapter parts (.cc-shot, .cc-wall, .pr copy blocks, the quick reference on a phone) are shared with the Claude Code chapters -->
 <link rel="stylesheet" href="../claude-code/cc.css?v=4">
 <link rel="stylesheet" href="../../assets/nav.css?v=1">
+<link rel="stylesheet" href="steps.css?v=1">
 </head>
 <body data-lwa-course="n8n" data-lwa-chapter="chapter4" data-lwa-title="Chapter 4 · Gmail in, a sheet out" data-lwa-taught="a credential: a key n8n keeps for one app; one Client ID and secret for every Google app, one credential per app; the Gmail trigger On message received; the OAuth redirect URL; enabling the Gmail API and the Google Drive API; authorised redirect URIs; Sign in with Google; Poll Times every minute; Simplify off for the full email; Fetch Test Event; building the AI input from subject and text; Google Sheets Append row in sheet; a header row becomes columns; Map Each Column Manually; reaching back to an earlier step with $(); a list written as text in one cell; publish; one run for two emails; the costs: PC on, weekly sign-in, wide access, every email a row">
 <header class="top nav2"><div class="top-in">
@@ -28,8 +29,8 @@
     <div class="title-block">
       <div class="eyebrow">Building Automations with n8n · Chapter 4</div>
       <h1>Gmail in, a sheet out</h1>
-      <p class="standfirst">Customers don't fill in forms on our PC: they send email. In this chapter, n8n reads a real Gmail inbox, AI reads each email, and every order lands as a row in a Google sheet.</p>
-      <div class="facts"><div><b>One sitting</b>~10 min read, ~30 min to build along</div><div><b>You need</b>n8n, a Gemini API key, a Google Cloud app, the workflow from Chapter 3</div><div><b>You build</b>a Gmail trigger, two Google credentials, an order sheet that fills itself</div><div><b>Chapter 4</b>connecting your apps</div></div>
+      <p class="standfirst">By the end of this chapter, an email to your inbox becomes a row in a Google sheet, and nobody clicks anything.</p>
+      <div class="facts"><div><b>Time</b>~40 min to build along</div><div><b>You need</b>n8n running, the workflow from Chapter 3 (<a href="#need">or ours</a>), and a Google app</div><div><b>You build</b>a Gmail trigger, two Google credentials, and a step that adds a row to a sheet</div></div>
     </div>
   </div>
 </header>
@@ -38,307 +39,288 @@
   <nav class="rail" aria-label="Sections">
     <a class="rnav-back" href="index.html"><span class="ico">←</span><span class="lbl">All chapters</span></a>
     <div class="rail-h">Contents</div>
-    <a class="on" href="#start">Orders that file themselves</a>
-    <a href="#credential">A key for each app</a>
-    <a href="#trigger">A Gmail trigger</a>
-    <a href="#cloud">In Google Cloud</a>
-    <a href="#signin">Sign in once</a>
-    <a href="#email">The whole email</a>
-    <a href="#ai">Into the AI step</a>
-    <a href="#sheet">A sheet for orders</a>
-    <a href="#append">Append a row</a>
-    <a href="#publish">Publish and wait</a>
-    <a href="#costs">The honest costs</a>
-    <a href="#quickref">Quick reference</a>
-    <a href="#takeaway">The takeaway</a>
-    <a href="#homework">Your homework</a>
-    <a href="#next">What comes next</a>
+    <a class="on" href="#result">What you will have</a>
+    <a href="#need">Before you start</a>
+    <a href="#s1">1 · Swap in a Gmail trigger</a>
+    <a href="#s2">2 · Copy the redirect address</a>
+    <a href="#s3">3 · Turn on two APIs</a>
+    <a href="#s4">4 · Give Google the address</a>
+    <a href="#s5">5 · Paste the pair, sign in</a>
+    <a href="#s6">6 · Ask for the whole email</a>
+    <a href="#s7">7 · Send Meera’s email, fetch it</a>
+    <a href="#s8">8 · Rebuild the email field</a>
+    <a href="#s9">9 · Run the AI step</a>
+    <a href="#s10">10 · Make the sheet</a>
+    <a href="#s11">11 · Add the Sheets step</a>
+    <a href="#s12">12 · Fill each column</a>
+    <a href="#s13">13 · Publish, send two emails</a>
+    <a href="#red">If it went red</a>
+    <a href="#words">Words on this page</a>
+    <a href="#stuck">Stuck? Start from ours</a>
+    <a href="#practice">Practice</a>
+    <a href="#next">Next</a>
   </nav>
 
   <main>
   <section id="video">
     <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/V-0mbfcxkl0?rel=0" title="Episode 4 · How do I connect Gmail and Google Sheets to n8n?"
       allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>
-    <p class="video-cap">Prefer to watch? This chapter goes with Episode 4 (6:33). <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0" rel="noopener">Open it on YouTube</a>.</p>
+    <p class="video-cap">Prefer to watch first? This chapter goes with Episode 4 (6:33). <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0" rel="noopener">Open it on YouTube</a>.</p>
     <p class="yt-sub"><a href="https://www.youtube.com/@learn-ai-by-building?sub_confirmation=1" rel="noopener">Subscribe on YouTube</a></p>
   </section>
 
-  <section id="start" data-rail="Orders that file themselves">
-    <div class="prereq">
-      <div class="pq"><b>Goes with Episode 4</b><a href="https://www.youtube.com/watch?v=V-0mbfcxkl0" target="_blank" rel="noopener">"How do I connect Gmail and Google Sheets to n8n?"</a>. Watch it just above; this page has every step, to read at your own pace.</div>
-      <div class="pq"><b>Before you start</b>n8n, running on your PC: <a href="https://youtu.be/D2NyaBhFnxQ" rel="noopener">watch the install How To</a>. A Gemini API key, saved in n8n as a credential: <a href="https://youtu.be/pPT4R7Y6vTw" rel="noopener">watch how to get one</a>. A Google Cloud app with its Client ID and Client secret: <a href="https://youtu.be/oo0h-rPNezk" rel="noopener">watch how to connect your own app to Google</a>, or <a href="../../blog/connect-your-app-to-google/">read it step by step</a>. And the workflow from <a href="chapter3.html">Chapter 3</a>: <a href="workflows/ep03-end.json" download>download it (JSON)</a> if you did not build it.</div>
-      <div class="pq" id="workflow"><b>This chapter's workflow</b><a href="workflows/ep04-end.json" download>Download the finished workflow (JSON)</a>. Import it into n8n, then pick your own credentials in three nodes (Gmail, Gemini, Google Sheets) and your own sheet in the Google Sheets node, because the file carries no key and no sheet of ours. It comes in unpublished.</div>
-    </div>
+  <section id="result" data-rail="What you will have">
     <div class="prose">
-      <h2>Orders that file themselves</h2>
-      <p>Here is where this chapter ends. Two emails reached the bakery's inbox: an order from Arjun and a question from Neha. A minute later the sheet had two new rows, one for each email, and no one had pressed a button.</p>
+      <p>In Chapter 3, an order form started the workflow. Real customers send email instead, and the bakery wants every order in a sheet. In this chapter, n8n checks a Gmail inbox by itself, AI reads each email, and each email becomes a row in a Google sheet, as in the picture below.</p>
     </div>
-    <figure class="cc-shot"><img src="img/chapter4/rows.jpg" alt="The Google sheet Bakery orders, light: a header row Name, Items, Date, Time, Pickup or delivery, Is order, Reason; row 2 Meera, her items as JSON text, Saturday, 17:00, pickup, TRUE; row 3 Neha, an empty list, N/A, N/A, N/A, FALSE, a reason saying it is an inquiry about eggless cakes; row 4 Arjun, plum cake 1 and brownies 6, Friday, morning, delivery, TRUE." width="1200" height="675" loading="lazy">
-      <figcaption>Bakery orders: Neha's and Arjun's rows arrived by themselves, under the test row for Meera. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=303s" rel="noopener">See it in the video</a>.</figcaption></figure>
-    <div class="cc-wall">
-      <div class="lbl">The question for this chapter</div>
-      <p>How do I connect n8n to a real inbox, and send every order to a sheet?</p>
+    <figure class="cc-shot"><img src="img/chapter4/result.jpg" alt="The Google sheet Bakery orders, enlarged. Columns Name, Items, Date, then Time, Pickup or delivery, Is order. Row 2: Meera, chocolate cake 2 and vanilla cupcakes 12 as text, Saturday, 17:00, pickup, TRUE. Row 3: Neha, an empty list [], N/A, N/A, N/A, FALSE. Row 4: Arjun, plum cake 1 and brownies 6, Friday, morning, delivery, TRUE." width="1100" height="469" loading="lazy">
+      <figcaption>What you will have by the end: rows 3 and 4 arrived by themselves, a minute after Neha's and Arjun's emails, enlarged from our run. Row 2 is the test from step 12. The Reason column, further right, is left out.</figcaption></figure>
+    <div class="prose">
+      <p>Our pictures and clips show n8n, Google Cloud and Gmail in their dark themes (Google Sheets has none). If yours are light, the buttons are in the same places.</p>
     </div>
   </section>
 
-  <section id="credential" data-rail="A key for each app">
-    <div class="prose">
-      <h2>A key for each app</h2>
-      <p>Until now, n8n only talked to Gemini, with an API key. Gmail and Google Sheets hold our customers' emails and our orders, so Google will not let n8n in on a key alone. n8n needs a <b>credential</b>.</p>
-      <p>A credential is not your n8n login. It is a small form inside n8n where you put your Google app's <b>Client ID</b> and <b>Client secret</b>. You sign in to Google once and say yes. n8n saves the result, and every later step for that app uses it without asking you again.</p>
-    </div>
-    <div class="cheat"><table>
-      <tr><th>Credential</th><th>Used by</th><th>What goes in</th></tr>
-      <tr><td>Google Gemini (PaLM) Api</td><td>the Gemini model under the AI step</td><td>your Gemini API key, from Chapter 1</td></tr>
-      <tr><td>Gmail account</td><td>the Gmail trigger, and any later Gmail step</td><td>your app's Client ID and Client secret, then Sign in with Google</td></tr>
-      <tr><td>Google Sheets account</td><td>the Google Sheets step</td><td>the same Client ID and Client secret, and a second sign-in</td></tr>
-    </table></div>
-    <div class="prose">
-      <p>One Client ID and secret pair, from the Google How To, serves Gmail, Sheets and every other Google app. But n8n keeps one credential per app, so you fill in the same pair twice.</p>
-    </div>
+  <section id="need" data-rail="Before you start">
+    <div class="prose"><h2>Before you start</h2></div>
+    <div class="need"><ol>
+      <li><b>n8n running:</b> in PowerShell, <code>npx -y n8n@2.49.9</code>, then open <a href="http://localhost:5678" rel="noopener">localhost:5678</a>. New here? Do <a href="chapter0.html#need">Chapter 0: getting set up</a> first.</li>
+      <li><b>Your <i>Order emails</i> workflow from <a href="chapter3.html">Chapter 3</a></b>, the one that starts with <i>On form submission</i>, with Gemini connected. Didn't build it? <a href="workflows/ep03-end.json" download>Download ours</a> and import it as in <a href="chapter1.html#stuck">Chapter 1, Stuck?</a></li>
+      <li><b>A Google app:</b> a Google Cloud project with the <b>Google Sheets API</b> turned on, and an OAuth client's <b>Client ID</b> and <b>Client secret</b>. <a href="../../blog/connect-your-app-to-google/">Connect your own app to Google</a> has every step. Use a Google account you can spare, such as a demo account: these keys can read and send all of its mail.</li>
+    </ol></div>
   </section>
 
-  <section id="trigger" data-rail="A Gmail trigger">
+  <section id="s1" data-rail="1 · Swap in a Gmail trigger">
+    <div class="step"><span class="n">1</span><h3>Swap the form for a Gmail trigger</h3>
+      <p>On n8n's <i>Overview</i> page, click <b>Order emails</b>. Right-click its first step, <b>On form submission</b>, and choose <b class="ui">Replace</b>. A panel, <i>Replace this step</i>, opens on the right. Type <code>Gmail</code> in its search box, click <b class="ui">Gmail</b>, then under <i>Triggers</i> click <b class="ui">On message received</b>.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter4/1-replace-trigger.mp4" poster="img/chapter4/1-replace-trigger-poster.jpg" controls muted playsinline preload="metadata" aria-label="On form submission is right-clicked and Replace is chosen; the panel Replace this step opens; Gmail is typed and picked; On message received is clicked, and the canvas shows Gmail Trigger where the form was." width="820" height="474"></video><figcaption>The pauses between the clicks are cut out.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b><i>Gmail Trigger</i> where the form step was, still joined to <i>Edit Fields</i>, with a small red triangle: it has no credential yet. The small red * by <i>Model</i> only means a model is required; yours is connected. A <b>trigger</b> is the step that starts a workflow; this one starts it when an email arrives. At the top right, <i>Published</i> may change to <i>Publish</i>: you changed the workflow, and step 13 publishes it again.</div>
+  </section>
+
+  <section id="s2" data-rail="2 · Copy the redirect address">
+    <div class="step"><span class="n">2</span><h3>Connect to Gmail, and copy the redirect address</h3>
+      <p>Double-click <b>Gmail Trigger</b>. In its panel, under <i>Credential</i>, click <b class="ui">Connect to Gmail</b>. A form, <i>Gmail account</i>, opens. At its top, under <i>OAuth Redirect URL</i>, click the address.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter4/2-connect-gmail.mp4" poster="img/chapter4/2-connect-gmail-poster.jpg" controls muted playsinline preload="metadata" aria-label="Gmail Trigger is double-clicked; Connect to Gmail is clicked under Credential; the Gmail account form opens with the OAuth Redirect URL on top and empty Client ID and Client Secret boxes; the address is clicked and a message says Redirect URL copied to clipboard." width="820" height="474"></video></figure>
     <div class="prose">
-      <h2>Swap the form for a Gmail trigger</h2>
+      <p>A <b>credential</b> is a key n8n keeps for one app. Gemini needed only an API key; Google wants more, because Gmail holds real people's mail. You give n8n your Google app's Client ID and Client secret, then sign in to Google once and say yes. This is called <b>OAuth</b>. The <b>redirect address</b> is where Google sends you back after you say yes; Google must know it in advance, so you add it to your Google app in step 4.</p>
+    </div>
+    <div class="pr"><div class="pr-h"><span>OAuth Redirect URL (n8n on your own PC)</span><button type="button" class="pr-copy" data-for="u1">Copy</button></div><pre id="u1">http://localhost:5678/rest/oauth2-credential/callback</pre></div>
+    <div class="check"><b class="k">You should see</b>At the bottom right: <i>Redirect URL copied to clipboard</i>. Yours is the same as ours if n8n runs on your PC at localhost:5678. Leave this form open; you come back to it in step 5.</div>
+  </section>
+
+  <section id="s3" data-rail="3 · Turn on two APIs">
+    <div class="step"><span class="n">3</span><h3>Turn on the Gmail API and the Google Drive API</h3>
+      <p>In a new browser tab, open <a href="https://console.cloud.google.com" rel="noopener">Google Cloud</a> with the same Google account and pick your project at the top (ours is <i>Build Along</i>). From the menu, open <b>APIs and services</b>, then <b class="ui">Library</b>. An <b>API</b> here is the door to one Google app; your project may use only the doors you turn on. In the search box, type:</p></div>
+    <div class="pr"><div class="pr-h"><span>Search the API Library</span><button type="button" class="pr-copy" data-for="a1">Copy</button></div><pre id="a1">Gmail API</pre></div>
+    <div class="prose"><p>Click the <b>Gmail API</b> card, then <b class="ui">Enable</b>. Go back to <b class="ui">Library</b> and do the same for the Google Drive API. n8n uses Drive to list your spreadsheets when you pick one by name in step 12.</p></div>
+    <div class="pr"><div class="pr-h"><span>Search the API Library</span><button type="button" class="pr-copy" data-for="a2">Copy</button></div><pre id="a2">Google Drive API</pre></div>
+    <figure class="shot"><video class="clip" src="img/chapter4/3-enable-apis.mp4" poster="img/chapter4/3-enable-apis-poster.jpg" controls muted playsinline preload="metadata" aria-label="In Google Cloud, Library is clicked; Gmail API is searched, its card opened, and Enable clicked: the details page shows Status Enabled. Then Google Drive API is searched, opened and enabled the same way: Status Enabled." width="820" height="474"></video><figcaption>Page loads are cut out; the walk back to Library for Drive is the same as for Gmail.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>For each API, a details page with <i>Status: Enabled</i>. With the Google Sheets API from the How To, your project now has three: Gmail, Google Drive and Google Sheets.</div>
+  </section>
+
+  <section id="s4" data-rail="4 · Give Google the address">
+    <div class="step"><span class="n">4</span><h3>Give Google the redirect address</h3>
+      <p>Still in Google Cloud, type <code>Google Auth Platform</code> in the search bar at the top and open it, then <b class="ui">Clients</b>. Click your client's name (ours is <i>Web client 1</i>). Under <i>Authorised redirect URIs</i>, click <b class="ui">Add URI</b>, paste the address from step 2 into <i>URIs 1</i> (<b class="ui">Ctrl+V</b>), and click <b class="ui">Save</b>.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter4/4-redirect-uri.mp4" poster="img/chapter4/4-redirect-uri-poster.jpg" controls muted playsinline preload="metadata" aria-label="In Clients, Web client 1 is clicked; on its page, Add URI under Authorised redirect URIs is clicked and the address http://localhost:5678/rest/oauth2-credential/callback is pasted; Save is clicked and the Clients list shows OAuth client saved." width="820" height="474"></video><figcaption>The Client ID and the end of the secret are blurred in this clip. Keep yours to yourself too.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>Back on the <i>Clients</i> list, a note at the bottom: <i>OAuth client saved</i>. Google's own note under the form says a change may take five minutes to a few hours to work.</div>
+  </section>
+
+  <section id="s5" data-rail="5 · Paste the pair, sign in">
+    <div class="step"><span class="n">5</span><h3>Paste the Client ID and secret, and sign in to Google</h3>
+      <p>Back in n8n's <i>Gmail account</i> form, click inside <i>Client ID</i> and paste your Client ID; click inside <i>Client Secret</i> and paste your Client secret (it shows only as dots). Both come from the file the How To had you download: open it in Notepad (right-click it, <i>Open with</i>, <i>Notepad</i>) and copy the text in quotes after <code>"client_id"</code>, then after <code>"client_secret"</code>. Click <b class="ui">Save</b>. A yellow bar appears: <i>Connect your account to use this credential</i>. Click <b class="ui">Sign in with Google</b> in it.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter4/5-paste-and-sign-in.mp4" poster="img/chapter4/5-paste-and-sign-in-poster.jpg" controls muted playsinline preload="metadata" aria-label="In the Gmail account form a Client ID is pasted (blurred) and the secret pasted as dots; Save is clicked and the yellow bar Connect your account to use this credential appears; Sign in with Google is clicked; after Google's window, the Gmail Trigger panel shows Credential Gmail account." width="820" height="474"></video><figcaption>The Client ID box is blurred. Google's own window is not in the clip; it is described below.</figcaption></figure>
+    <div class="prose">
+      <p>Google opens its own small window:</p>
       <ol>
-        <li>Open your Order emails workflow from Chapter 3.</li>
-        <li>Right-click the first step, <b>On form submission</b>, and choose <b class="ui">Replace</b>.</li>
-        <li>Search for <i>Gmail</i> and pick <b class="ui">On message received</b>. The Gmail Trigger takes the form's place, still wired to Edit Fields.</li>
-        <li>Open it. Under <b>Credential</b>, choose <b class="ui">Connect to Gmail</b>. A credential form opens, with the <b>OAuth Redirect URL</b> on top.</li>
-        <li>Click the address to copy it. n8n answers: <i>Redirect URL copied to clipboard</i>.</li>
+        <li><i>Choose an account</i>: click the account whose inbox n8n should read.</li>
+        <li><i>Google hasn't verified this app</i>: your app is in Testing and you are its test user, so click <b class="ui">Continue</b> (not <i>Back to safety</i>).</li>
+        <li><i>Build Along wants access to your Google Account</i> (your app's name instead of Build Along): tick <b class="ui">Select all</b>, scroll down, and click <b class="ui">Continue</b>.</li>
       </ol>
-      <p>The redirect address is where Google sends you back after you say yes. Google must know it in advance, so it goes into our Google app next.</p>
+      <p>The window closes by itself.</p>
     </div>
-    <div class="pr"><div class="pr-h"><span>OAuth Redirect URL (n8n on your own PC)</span><button type="button" class="pr-copy" data-for="r1">Copy</button></div><pre id="r1">http://localhost:5678/rest/oauth2-credential/callback</pre>
-      <p class="pr-why">Yours is the same if n8n runs on your PC on the default port.</p></div>
-    <figure class="cc-shot"><img src="img/chapter4/trigger.jpg" alt="n8n&#x27;s dark credential form Gmail account, Setup credential: OAuth Redirect URL http://localhost:5678/rest/oauth2-credential/callback with Click To Copy, empty Client ID and Client Secret boxes, Allowed HTTP Request Domains All; a toast at the bottom right says Redirect URL copied to clipboard." width="1200" height="675" loading="lazy">
-      <figcaption>The Gmail credential form: the redirect address, copied. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=95s" rel="noopener">See it in the video</a>.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>The Gmail Trigger's panel, with <i>Credential: Gmail account</i>. n8n saved the sign-in, and every later Gmail step can use it without asking again.</div>
   </section>
 
-  <section id="cloud" data-rail="In Google Cloud">
-    <div class="prose">
-      <h2>Two things to do in Google Cloud</h2>
-      <p>Open Google Cloud and pick your project. Ours is <i>Build Along</i>, made in the How To, with the Google Sheets API already on.</p>
-      <ol>
-        <li>Go to <b class="ui">APIs and services</b>, then <b class="ui">Library</b>. Search for <i>Gmail API</i>, open it and click <b class="ui">Enable</b>.</li>
-        <li>Back in the Library, do the same for the <i>Google Drive API</i>. n8n uses it to list your spreadsheets when you pick one by name.</li>
-        <li>Open <b class="ui">Clients</b> and click your client. Ours is <i>Web client 1</i>.</li>
-        <li>Under <b>Authorised redirect URIs</b>, click <b class="ui">Add URI</b>, paste the redirect address, and click <b class="ui">Save</b>.</li>
-      </ol>
-    </div>
-    <figure class="cc-shot"><img src="img/chapter4/cloud.jpg" alt="Google Cloud in its dark theme, API/Service details for the Google Drive API: Service name drive.googleapis.com, Type Public API, Status Enabled." width="1200" height="675" loading="lazy">
-      <figcaption>The Google Drive API, enabled; the Gmail API was enabled the same way. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=114s" rel="noopener">See it in the video</a>.</figcaption></figure>
-    <figure class="cc-shot"><img src="img/chapter4/redirect.jpg" alt="Google Cloud, Client ID for Web application: Name Web client 1, and under Authorised redirect URIs the address http://localhost:5678/rest/oauth2-credential/callback, with the Save button. On the right, the Client ID and the Client secret are blurred." width="1200" height="675" loading="lazy">
-      <figcaption>Web client 1, with the redirect address added. The Client ID and the secret are blurred. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=127s" rel="noopener">See it in the video</a>.</figcaption></figure>
-    <div class="prose">
-      <p>Google's own note under the form says a change may take five minutes to a few hours to take effect.</p>
-    </div>
+  <section id="s6" data-rail="6 · Ask for the whole email">
+    <div class="step"><span class="n">6</span><h3>Ask for the whole email: switch off Simplify</h3>
+      <p>In the trigger's panel, <i>Poll Times</i> says <i>Every Minute</i>: n8n goes to Gmail once a minute and asks for new mail (that is what <b>poll</b> means). Leave it. Below it, switch off <b class="ui">Simplify</b>. With Simplify on, n8n passes on only a short preview of each email; AI needs the whole order.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter4/6-simplify-off.mp4" poster="img/chapter4/6-simplify-off-poster.jpg" controls muted playsinline preload="metadata" aria-label="The Simplify switch is clicked off; a yellow note appears under it: Simplify already returns the key fields most workflows need." width="820" height="474"></video></figure>
+    <div class="check"><b class="k">You should see</b>Simplify off, and a yellow note under it that ends: <i>Only turn Simplify off if you need the raw email body, attachments or other fields not available in the simplified response.</i> We need the body.</div>
   </section>
 
-  <section id="signin" data-rail="Sign in once">
-    <div class="prose">
-      <h2>Sign in once</h2>
-      <ol>
-        <li>Back in n8n's credential form, paste your app's <b>Client ID</b> and <b>Client secret</b>. The secret shows only as dots.</li>
-        <li>Click <b class="ui">Save</b>, then <b class="ui">Sign in with Google</b>.</li>
-        <li>Google opens a window. Choose the account whose inbox n8n should read. We used a demo account, never our own.</li>
-        <li>Google lists what <i>Build Along</i> may do with Gmail: read, compose and send email, manage drafts and labels, and more. Allow it.</li>
-      </ol>
-      <p>The window closes, and the credential reads <i>Gmail account</i>, connected.</p>
-    </div>
-    <figure class="cc-shot"><img src="img/chapter4/consent.jpg" alt="Google&#x27;s window, light: Build Along wants access to your Google Account, for the demo account; Select what Build Along can access, with Gmail rows such as Read, compose, send and permanently delete all your email from Gmail, Manage drafts and send emails, and See and edit your email labels." width="1200" height="675" loading="lazy">
-      <figcaption>What our app may do with Gmail, as Google lists it. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=160s" rel="noopener">See it in the video</a>.</figcaption></figure>
-  </section>
-
-  <section id="email" data-rail="The whole email">
-    <div class="prose">
-      <h2>Ask for the whole email</h2>
-      <p>The trigger opens with <b>Poll Times</b> set to <i>Every Minute</i>: n8n goes to Gmail once a minute and asks for new mail. Leave that as it is. One setting does need changing: <b>Simplify</b>.</p>
-      <p>With Simplify on, n8n hands on only a short preview of each email. AI needs the whole order, so switch Simplify off. n8n warns: <i>Only turn Simplify off if you need the raw email body</i>. We do.</p>
-    </div>
-    <figure class="cc-shot"><img src="img/chapter4/simplify.jpg" alt="The Gmail Trigger panel: Credential Gmail account, Poll Times Every Minute, Event Message Received, Simplify switched off, and n8n&#x27;s yellow warning about turning Simplify off." width="1200" height="675" loading="lazy">
-      <figcaption>Simplify off, and n8n's warning. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=169s" rel="noopener">See it in the video</a>.</figcaption></figure>
-    <div class="prose">
-      <p>Now give the trigger an email to find. We sent one to the bakery's inbox from the demo account itself, signed with the customer's name:</p>
-    </div>
-    <div class="pr"><div class="pr-h"><span>Meera's email · subject: Order for Saturday</span><button type="button" class="pr-copy" data-for="e1">Copy</button></div><pre id="e1">hi!! can i get 2 choc cakes for sat, pickup around 5, oh and 12 cupcakes, vanilla pls
-
+  <section id="s7" data-rail="7 · Send Meera’s email, fetch it">
+    <div class="step"><span class="n">7</span><h3>Send Meera's email, and fetch it</h3>
+      <p>The trigger needs an email to find. Open Gmail with the same account, click <b class="ui">Compose</b>, and in <i>To</i> type your own address (the inbox n8n reads). Paste the subject and the text, then click <b class="ui">Send</b>.</p></div>
+    <div class="pr"><div class="pr-h"><span>Subject</span><button type="button" class="pr-copy" data-for="m0">Copy</button></div><pre id="m0">Order for Saturday</pre></div>
+    <div class="pr"><div class="pr-h"><span>Meera's email</span><button type="button" class="pr-copy" data-for="m1">Copy</button></div><pre id="m1">hi!! can i get 2 choc cakes for sat, pickup around 5, oh and 12 cupcakes, vanilla pls
 thanks, Meera</pre></div>
-    <figure class="cc-shot"><img src="img/chapter4/meera.jpg" alt="Gmail in its dark theme, a new message to the demo address with the subject Order for Saturday and Meera&#x27;s text: hi!! can i get 2 choc cakes for sat, pickup around 5, oh and 12 cupcakes, vanilla pls, thanks, Meera." width="1200" height="675" loading="lazy">
-      <figcaption>Meera's order, written in Gmail. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=185s" rel="noopener">See it in the video</a>.</figcaption></figure>
-    <div class="prose">
-      <p>Back in n8n, click <b class="ui">Fetch Test Event</b>. The newest email comes in as one item: its <code>subject</code>, who sent it, and the full <code>text</code>.</p>
-    </div>
-    <figure class="cc-shot"><img src="img/chapter4/fetch.jpg" alt="The Gmail Trigger after Fetch Test Event: the output in JSON with the subject Order for Saturday, the from address, and a text field holding Meera&#x27;s whole email; the note Node executed successfully." width="1200" height="675" loading="lazy">
-      <figcaption>One item: the subject, the sender and the full text. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=199s" rel="noopener">See it in the video</a>.</figcaption></figure>
+    <figure class="shot"><video class="clip" src="img/chapter4/7a-send-meera.mp4" poster="img/chapter4/7a-send-meera-poster.jpg" controls muted playsinline preload="metadata" aria-label="In Gmail, Compose is clicked; the To address is typed (blurred); the subject Order for Saturday and Meera's text appear; Send is clicked, Message sent shows, and the inbox has the email Order for Saturday from me." width="820" height="474"></video><figcaption>The address is blurred, and the typing is cut short.</figcaption></figure>
+    <div class="prose"><p>Back in n8n, in the trigger's panel, click <b class="ui">Fetch Test Event</b> at the top. n8n fetches the newest email in the inbox.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter4/7b-fetch-test-event.mp4" poster="img/chapter4/7b-fetch-test-event-poster.jpg" controls muted playsinline preload="metadata" aria-label="Fetch Test Event is clicked; OUTPUT shows 1 item in JSON: subject Order for Saturday, from Build Along Demo, to, and further down html and text with Meera's whole email." width="820" height="474"></video><figcaption>The email addresses in the output are blurred.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b><i>1 item</i> on the right, with <i>"subject": "Order for Saturday"</i>, who sent it, and further down a field <i>text</i> holding Meera's whole email. (If the panel shows a table, click <b class="ui">JSON</b> at the top of <i>OUTPUT</i> to see it as in the clip.) Close the panel with the <b class="ui">×</b> at its top right.</div>
   </section>
 
-  <section id="ai" data-rail="Into the AI step">
+  <section id="s8" data-rail="8 · Rebuild the email field">
+    <div class="step"><span class="n">8</span><h3>Rebuild the email field from the subject and the text</h3>
+      <p>Double-click <b>Edit Fields</b>. Its <i>email</i> value still reads the form's two boxes, which no longer exist, so n8n shows it in red. Click inside the value, press <b class="ui">Ctrl+A</b>, then <b class="ui">Delete</b>.</p></div>
+    <div class="prose"><ol>
+      <li>Type <code>Subject: </code> (with a space at the end).</li>
+      <li>On the left, under <i>INPUT</i>, scroll down to the <b>subject</b> that reads just <i>Order for Saturday</i> (not the one under <i>headers</i>, which starts with <i>Subject:</i>) and drag it to the end of the value.</li>
+      <li>Type a full stop and a space, then drag <b>text</b> in after it.</li>
+    </ol>
+    <p>Drop each one inside the value box, right after your words, not on the orange <i>Drop here to add the field</i> box below it.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter4/8-email-field.mp4" poster="img/chapter4/8-email-field-poster.jpg" controls muted playsinline preload="metadata" aria-label="In Edit Fields, the red form expression is selected and deleted; Subject: is typed; subject is dragged in from INPUT, a full stop typed, and text dragged in; Execute step is clicked and OUTPUT shows email: Subject: Order for Saturday. hi!! can i get 2 choc cakes..." width="820" height="474"></video><figcaption>The typing is cut short. The email address in the INPUT panel is blurred.</figcaption></figure>
+    <div class="prose"><p>The value now reads like this. Each part in <code>{{ }}</code> is an <b>expression</b>: on every run, n8n fills it from the email coming in. You can also paste it; above the box, <i>Expression</i> should be highlighted, not <i>Fixed</i>. Then click <b class="ui">Execute step</b> at the top of the panel.</p></div>
+    <div class="pr"><div class="pr-h"><span>email (value)</span><button type="button" class="pr-copy" data-for="v1">Copy</button></div><pre id="v1">Subject: {{ $json.subject }}. {{ $json.text }}</pre></div>
+    <div class="check"><b class="k">You should see</b>On the right, <i>email: Subject: Order for Saturday. hi!! can i get 2 choc cakes for sat…</i>. We leave the sender out: it is our own account, so AI would take its name for the customer's. The name comes from the sign-off, <i>thanks, Meera</i>.</div>
+  </section>
+
+  <section id="s9" data-rail="9 · Run the AI step">
+    <div class="step"><span class="n">9</span><h3>Run the AI step on the email</h3>
+      <p>Close the panel. Double-click <b>Basic LLM Chain</b> and click <b class="ui">Execute step</b>. Nothing in it changes from Chapter 3: it reads the email just as it read the form.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter4/9-ai-step.mp4" poster="img/chapter4/9-ai-step-poster.jpg" controls muted playsinline preload="metadata" aria-label="Basic LLM Chain is double-clicked; Execute step is clicked; the output shows is_order true, a reason, name Meera, items chocolate cake 2 and vanilla cupcakes 12, date Saturday, time 5:00 PM, pickup_or_delivery pickup, place not specified." width="820" height="474"></video><figcaption>The wait for the answer is cut out.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>Under <i>output</i>: <i>is_order: true</i>, a <i>reason</i>, <i>name: Meera</i>, <i>items</i> with chocolate cake 2 and vanilla cupcakes 12, <i>date: Saturday</i>, <i>time: 5:00 PM</i>, <i>pickup_or_delivery: pickup</i>, <i>place: not specified</i>. Your words may differ a little; the boxes are the same. Close the panel.</div>
+  </section>
+
+  <section id="s10" data-rail="10 · Make the sheet">
+    <div class="step"><span class="n">10</span><h3>Make the sheet for orders</h3>
+      <p>Open <a href="https://sheets.google.com" rel="noopener">Google Sheets</a> with the same Google account and click <b class="ui">Blank spreadsheet</b>. Click its name, <i>Untitled spreadsheet</i>, at the top left, type the new name and press <b class="ui">Enter</b>:</p></div>
+    <div class="pr"><div class="pr-h"><span>Spreadsheet name</span><button type="button" class="pr-copy" data-for="n1">Copy</button></div><pre id="n1">Bakery orders</pre></div>
+    <div class="prose"><p>Click cell <b>A1</b> and paste the header row (<b class="ui">Ctrl+V</b>): Sheets puts each word in its own column, A to G. You can also type each one and press <b class="ui">Tab</b>.</p></div>
+    <div class="pr"><div class="pr-h"><span>Row 1, columns A to G</span><button type="button" class="pr-copy" data-for="h1">Copy</button></div><pre id="h1">Name	Items	Date	Time	Pickup or delivery	Is order	Reason</pre></div>
+    <figure class="shot"><video class="clip" src="img/chapter4/10-new-sheet.mp4" poster="img/chapter4/10-new-sheet-poster.jpg" controls muted playsinline preload="metadata" aria-label="In Google Sheets, Blank spreadsheet is clicked; the new sheet is renamed Bakery orders; the header row Name, Items, Date, Time, Pickup or delivery, Is order, Reason fills row 1." width="820" height="474"></video><figcaption>The typing is cut short.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b><i>Bakery orders</i> at the top left, and row 1: <i>Name, Items, Date, Time, Pickup or delivery, Is order, Reason</i>. A long header may look cut off by the column's width; that is fine. The header row matters: n8n reads it to know which columns the sheet has.</div>
+  </section>
+
+  <section id="s11" data-rail="11 · Add the Sheets step">
+    <div class="step"><span class="n">11</span><h3>Add the Google Sheets step, and sign in once more</h3>
+      <p>Back in n8n, click the small <b class="ui">+</b> to the right of the last step, <i>Edit Fields1</i>. Type <code>Google Sheets</code> and click <b class="ui">Google Sheets</b>. In its list of actions, type <code>Append</code> and click <b class="ui">Append row in sheet</b>. In its panel, under <i>Credential</i>, click <b class="ui">Connect to Google Sheets</b>.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter4/11-sheets-node.mp4" poster="img/chapter4/11-sheets-node-poster.jpg" controls muted playsinline preload="metadata" aria-label="The + after Edit Fields1 is clicked; Google Sheets is typed and picked; Append is typed and Append row in sheet clicked; the node opens; Connect to Google Sheets is clicked and the Google Sheets account form opens, with a yellow note at its bottom about the APIs to enable." width="820" height="474"></video><figcaption>The pauses between the clicks are cut out.</figcaption></figure>
     <div class="prose">
-      <h2>Into the AI step</h2>
-      <p>The Edit Fields step still reads the form's fields, which no longer exist; n8n shows that expression in red. Rebuild the <code>email</code> field from the email:</p>
-      <ol>
-        <li>Open <b>Edit Fields</b> and clear the old value of the <code>email</code> field.</li>
-        <li>Type <code>Subject: </code>, then drag <b>subject</b> in from the INPUT panel.</li>
-        <li>Type a full stop and a space, then drag <b>text</b> in.</li>
-      </ol>
+      <p>n8n keeps one credential per Google app, so Sheets needs its own, with the same pair. The yellow note at the bottom of the form reads: <i>Make sure you enabled the following APIs &amp; Services in the Google Cloud Console: Google Drive API, Google Sheets API.</i> You did, in the How To and in step 3.</p>
+      <p>Paste the same Client ID and Client secret as in step 5, click <b class="ui">Save</b>, then <b class="ui">Sign in with Google</b>, and answer Google's window the same way. The redirect address is the same, so Google needs nothing new.</p>
     </div>
-    <div class="pr"><div class="pr-h"><span>email (value)</span><button type="button" class="pr-copy" data-for="p1">Copy</button></div><pre id="p1">Subject: {{ $json.subject }}. {{ $json.text }}</pre>
-      <p class="pr-why">We leave the sender out: it is our demo account, so AI would take its name for the customer's. The name comes from the sign-off in the text.</p></div>
-    <figure class="cc-shot"><img src="img/chapter4/emailstep.jpg" alt="The Edit Fields panel: on the left the Gmail fields, among them subject and text; in the middle the email field with Subject:, the subject expression, a full stop and the text expression, and under it the result Subject: Order for Saturday. hi!! can i get 2 choc cakes for sat, pickup around 5, oh and 12 cupcakes, vanilla pls." width="1200" height="675" loading="lazy">
-      <figcaption>The email field, built from the subject and the text. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=209s" rel="noopener">See it in the video</a>.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>The <i>Append row in sheet</i> panel with <i>Credential: Google Sheets account</i>, <i>Resource: Sheet Within Document</i> and <i>Operation: Append Row</i>.</div>
+  </section>
+
+  <section id="s12" data-rail="12 · Fill each column">
+    <div class="step"><span class="n">12</span><h3>Pick the sheet, and fill each column</h3>
+      <p>Under <i>Document</i>, leave <i>From list</i> and click <b class="ui">Choose…</b>: pick <b>Bakery orders</b> (this list comes through the Drive API). Under <i>Sheet</i>, pick <b>Sheet1</b> the same way.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter4/12a-document-and-sheet.mp4" poster="img/chapter4/12a-document-and-sheet-poster.jpg" controls muted playsinline preload="metadata" aria-label="Document, From list: Bakery orders is picked; Sheet: Sheet1 is picked; Mapping Column Mode Map Each Column Manually appears, and under Values to Send one box per column: Name, Items, Date, Time, Pickup or delivery." width="820" height="474"></video><figcaption>The wait while n8n lists your files is cut out.</figcaption></figure>
     <div class="prose">
-      <p>Open the <b>Basic LLM Chain</b> and run it. Nothing in it changes from Chapter 3, and AI reads the email just as it read the form:</p>
+      <p>Leave <i>Mapping Column Mode</i> on <i>Map Each Column Manually</i>: under <i>Values to Send</i>, n8n made one box per column of your header row. On the left, under <i>INPUT</i>, click the arrow next to <b>Basic LLM Chain</b> to open its output, then drag each field into its box:</p>
+      <ol>
+        <li><b>name</b> into <i>Name</i>, <b>items</b> into <i>Items</i>, <b>date</b> into <i>Date</i>, <b>time</b> into <i>Time</i>;</li>
+        <li><b>pickup_or_delivery</b> into <i>Pickup or delivery</i>, <b>is_order</b> into <i>Is order</i>, <b>reason</b> into <i>Reason</i>.</li>
+      </ol>
+      <p>Drop each field inside its column's box. After each drop, a result line appears under the box and pushes the boxes below it down a little: look again before the next drop.</p>
+    </div>
+    <figure class="shot"><video class="clip" src="img/chapter4/12b-map-columns.mp4" poster="img/chapter4/12b-map-columns-poster.jpg" controls muted playsinline preload="metadata" aria-label="Basic LLM Chain's output is opened in INPUT; name is dragged into Name and shows Meera; items is dragged into Items; then all seven columns are filled; Execute step is clicked and OUTPUT shows Name Meera, Items, Date Saturday, Time 5:00 PM, Pickup or delivery pickup, Is order true, Reason." width="820" height="474"></video><figcaption>Two drags are shown; the other five are the same and are cut out.</figcaption></figure>
+    <div class="prose">
+      <p>Each box now holds an expression such as <code>{{ $('Basic LLM Chain').item.json.output.name }}</code>. It means: take <i>name</i> from the step called <i>Basic LLM Chain</i>. n8n writes it this way because that step sits two steps back, behind <i>Edit Fields1</i>. If a drag will not land, click the box and paste its expression instead:</p>
     </div>
     <div class="cheat"><table>
-      <tr><th>Field</th><th>What AI filled in for Meera</th></tr>
-      <tr><td>is_order</td><td>true</td></tr>
-      <tr><td>name</td><td>Meera</td></tr>
-      <tr><td>items</td><td>chocolate cake 2, vanilla cupcakes 12</td></tr>
-      <tr><td>date, time</td><td>Saturday, 5:00 PM</td></tr>
-      <tr><td>pickup_or_delivery</td><td>pickup</td></tr>
-      <tr><td>place</td><td>not specified</td></tr>
+      <tr><th>Column</th><th>Expression</th></tr>
+      <tr><td>Name</td><td><code>{{ $('Basic LLM Chain').item.json.output.name }}</code></td></tr>
+      <tr><td>Items</td><td><code>{{ $('Basic LLM Chain').item.json.output.items }}</code></td></tr>
+      <tr><td>Date</td><td><code>{{ $('Basic LLM Chain').item.json.output.date }}</code></td></tr>
+      <tr><td>Time</td><td><code>{{ $('Basic LLM Chain').item.json.output.time }}</code></td></tr>
+      <tr><td>Pickup or delivery</td><td><code>{{ $('Basic LLM Chain').item.json.output.pickup_or_delivery }}</code></td></tr>
+      <tr><td>Is order</td><td><code>{{ $('Basic LLM Chain').item.json.output.is_order }}</code></td></tr>
+      <tr><td>Reason</td><td><code>{{ $('Basic LLM Chain').item.json.output.reason }}</code></td></tr>
     </table></div>
-    <figure class="cc-shot"><img src="img/chapter4/ai.jpg" alt="The Basic LLM Chain&#x27;s output in JSON: is_order true, a reason, name Meera, items chocolate cake quantity 2 and vanilla cupcakes quantity 12, date Saturday, time 5:00 PM, pickup_or_delivery pickup, place not specified." width="1200" height="675" loading="lazy">
-      <figcaption>AI's answer for Meera's email. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=223s" rel="noopener">See it in the video</a>.</figcaption></figure>
+    <div class="prose"><p>Click <b class="ui">Execute step</b> at the top of the panel. Then open your sheet.</p></div>
+    <figure class="cc-shot"><img src="img/chapter4/meera-row.jpg" alt="The sheet Bakery orders, enlarged: row 2 holds Meera; her items as raw text, [{&quot;item&quot;:&quot;chocolate cake&quot;,&quot;quantity&quot;:2},{&quot;item&quot;:&quot;vanilla cupcakes&quot;,&quot;quantity&quot;:12}]; Saturday; 17:00; pickup; TRUE." width="1100" height="329" loading="lazy">
+      <figcaption>Meera's row, written by Execute step, enlarged from our run.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>In n8n, <i>1 item</i> on the right with Meera's columns; in the sheet, row 2 for Meera. Two things look odd, and both are fine for now: <i>Items</i> is the list written as raw text, because a list does not fit in one cell; and <i>Time</i> reads <i>17:00</i>, because Google Sheets turned AI's <i>5:00 PM</i> into its own time format.</div>
   </section>
 
-  <section id="sheet" data-rail="A sheet for orders">
-    <div class="prose">
-      <h2>A sheet for orders</h2>
-      <ol>
-        <li>Open Google Sheets in the same Google account and start a <b class="ui">Blank spreadsheet</b>.</li>
-        <li>Name it <i>Bakery orders</i>.</li>
-        <li>Type a header row, one word or phrase per column, matching the AI step's fields:</li>
-      </ol>
-    </div>
-    <div class="pr"><div class="pr-h"><span>Row 1, columns A to G</span><button type="button" class="pr-copy" data-for="h1">Copy</button></div><pre id="h1">Name	Items	Date	Time	Pickup or delivery	Is order	Reason</pre>
-      <p class="pr-why">The header row matters: n8n reads it to know which columns the sheet has.</p></div>
-    <figure class="cc-shot"><img src="img/chapter4/sheet.jpg" alt="Google Sheets, light: a new sheet with the header row Name, Items, Date, Time, Pickup or delivery, Is order, Reason in row 1." width="1200" height="675" loading="lazy">
-      <figcaption>Bakery orders, with its header row. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=235s" rel="noopener">See it in the video</a>.</figcaption></figure>
-  </section>
-
-  <section id="append" data-rail="Append a row">
-    <div class="prose">
-      <h2>Append a row</h2>
-      <ol>
-        <li>In n8n, click the <b>+</b> after the last step, <b>Edit Fields1</b>, search for <i>Google Sheets</i> and choose <b class="ui">Append row in sheet</b>.</li>
-        <li>Sheets needs its own credential: choose <b class="ui">Connect to Google Sheets</b>, paste the same Client ID and Client secret, save, and sign in with Google once more.</li>
-        <li>Under <b>Document</b>, pick <i>Bakery orders</i> from the list; under <b>Sheet</b>, pick <i>Sheet1</i>.</li>
-        <li>Leave <b>Mapping Column Mode</b> on <i>Map Each Column Manually</i>. n8n turns the header row into one box per column.</li>
-        <li>In the INPUT panel, open the <b>Basic LLM Chain</b> output and drag each field into its column: name into Name, items into Items, and so on down to reason.</li>
-        <li>Click <b class="ui">Execute step</b>.</li>
-      </ol>
-      <p>The fields come from the AI step, two steps back, so n8n writes them as <code>{{ $('Basic LLM Chain').item.json.output.name }}</code> rather than <code>{{ $json.name }}</code>: "take this from the step called Basic LLM Chain".</p>
-    </div>
-    <figure class="cc-shot"><img src="img/chapter4/map.jpg" alt="The Append row in sheet panel: Credential Google Sheets account, Resource Sheet Within Document, Operation Append Row, Document Bakery orders, Sheet Sheet1, Mapping Column Mode Map Each Column Manually, and under Values to Send the columns Name, Items, Date, Time, Pickup or delivery, Is order, Reason, each holding an expression from the Basic LLM Chain." width="1200" height="675" loading="lazy">
-      <figcaption>Each column filled from the AI step. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=265s" rel="noopener">See it in the video</a>.</figcaption></figure>
-    <div class="prose">
-      <p>Open the sheet. Meera's row is there, and two things look odd:</p>
-    </div>
-    <div class="cheat"><table>
-      <tr><th>Column</th><th>What the sheet shows</th><th>Why</th></tr>
-      <tr><td>Items</td><td>the list, as raw text (below)</td><td>a list does not fit in one cell, so n8n writes it as text</td></tr>
-      <tr><td>Time</td><td>17:00</td><td>AI wrote 5:00 PM; Google Sheets turned it into its own time format</td></tr>
-    </table></div>
-    <div class="pr"><div class="pr-h"><span>The Items cell of Meera's row</span><button type="button" class="pr-copy" data-for="i1">Copy</button></div><pre id="i1">[{"item":"chocolate cake","quantity":2},{"item":"vanilla cupcakes","quantity":12}]</pre></div>
-    <figure class="cc-shot"><img src="img/chapter4/row.jpg" alt="The Bakery orders sheet with one row under the header: Meera, the items as JSON text, Saturday, 17:00, pickup, TRUE, and the reason." width="1200" height="675" loading="lazy">
-      <figcaption>Meera's row: readable, not pretty yet. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=279s" rel="noopener">See it in the video</a>.</figcaption></figure>
-    <div class="prose">
-      <p>That is fine for now. Tidying the items comes later.</p>
-    </div>
-  </section>
-
-  <section id="publish" data-rail="Publish and wait">
-    <div class="prose">
-      <h2>Publish, and let the emails come</h2>
-      <ol>
-        <li>Click <b class="ui">Publish</b>, name the version <i>Orders from Gmail to the sheet</i>, and publish.</li>
-        <li>Send two more emails to the inbox: an order and a question.</li>
-        <li>Wait. n8n checks Gmail once a minute.</li>
-      </ol>
-    </div>
-    <figure class="cc-shot"><img src="img/chapter4/publish.jpg" alt="The n8n canvas after publishing: Gmail Trigger, Edit Fields, Basic LLM Chain with the Gemini model and the output parser under it, Edit Fields1 and Append row in sheet, all with green ticks; the top right reads Published." width="1200" height="675" loading="lazy">
-      <figcaption>The whole workflow, published. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=291s" rel="noopener">See it in the video</a>.</figcaption></figure>
+  <section id="s13" data-rail="13 · Publish, send two emails">
+    <div class="step"><span class="n">13</span><h3>Publish, and let the emails come</h3>
+      <p>Close the panel. At the top right of the canvas, click <b class="ui">Publish</b>. In <i>Version name</i>, paste the name below and click <b class="ui">Publish</b>. To <b>publish</b> is to switch the workflow on: from now on it runs by itself, without the Execute button.</p></div>
+    <div class="pr"><div class="pr-h"><span>Version name</span><button type="button" class="pr-copy" data-for="p1">Copy</button></div><pre id="p1">Orders from Gmail to the sheet</pre></div>
+    <figure class="shot"><video class="clip" src="img/chapter4/13a-publish.mp4" poster="img/chapter4/13a-publish-poster.jpg" controls muted playsinline preload="metadata" aria-label="Publish is clicked; the Publish workflow dialog opens; the version name Orders from Gmail to the sheet is typed; Publish is clicked, and the top right reads Published." width="820" height="474"></video><figcaption>The typing is cut short.</figcaption></figure>
+    <div class="prose"><p>Now send two more emails to the inbox from Gmail, as in step 7: an order from Arjun and a question from Neha.</p></div>
     <div class="pr"><div class="pr-h"><span>Arjun's email · subject: Plum cake for Friday</span><button type="button" class="pr-copy" data-for="e2">Copy</button></div><pre id="e2">Hello, this is Arjun. Need 1 kg plum cake + 6 brownies, deliver Friday morning to Indiranagar? Pay on delivery.</pre></div>
     <div class="pr"><div class="pr-h"><span>Neha's email · subject: Question</span><button type="button" class="pr-copy" data-for="e3">Copy</button></div><pre id="e3">do you have eggless cakes?
 Neha</pre></div>
-    <figure class="cc-shot"><img src="img/chapter4/emails.jpg" alt="The Gmail inbox, dark: three emails from me, Question (do you have eggless cakes? Neha), Plum cake for Friday (Hello, this is Arjun...) and Order for Saturday (Meera&#x27;s)." width="1200" height="675" loading="lazy">
-      <figcaption>Three emails in the inbox: Meera's from the test, then Arjun's and Neha's. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=296s" rel="noopener">See it in the video</a>.</figcaption></figure>
-    <div class="prose">
-      <p>Within the minute, two new rows appear in the sheet, as in the picture at the top of this page. Under <b class="ui">Executions</b> there is one run, tagged <i>Orders from Gmail to the sheet</i>. It started from Gmail, and it carried both emails, 2 items, through every step.</p>
-    </div>
-    <figure class="cc-shot"><img src="img/chapter4/exec.jpg" alt="n8n&#x27;s Executions list with the top run Dec 3, 08:25:04, Succeeded in 3.447s, Orders from Gmail to the sheet; on the canvas, 2 items on every link from Gmail Trigger to Append row in sheet." width="1200" height="675" loading="lazy">
-      <figcaption>One run, two emails, every step. <a href="https://www.youtube.com/watch?v=V-0mbfcxkl0&amp;t=311s" rel="noopener">See it in the video</a>.</figcaption></figure>
+    <div class="prose"><p>Wait a minute: n8n checks Gmail once a minute. Then open your sheet: two new rows, as in the picture at the top of this page. In n8n, click <b class="ui">Executions</b> at the top of the canvas.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter4/13b-executions.mp4" poster="img/chapter4/13b-executions-poster.jpg" controls muted playsinline preload="metadata" aria-label="Executions is clicked; the top run reads Succeeded in 3.447s, Orders from Gmail to the sheet; on its canvas, 2 items pass along every link from Gmail Trigger to Append row in sheet." width="820" height="474"></video></figure>
+    <div class="check"><b class="k">You should see</b>One new run at the top, <i>Succeeded</i>, tagged <i>Orders from Gmail to the sheet</i>. On its canvas, <i>2 items</i> on every link from <i>Gmail Trigger</i> to <i>Append row in sheet</i>: one run carried both emails. (Sent them more than a minute apart? You will see two runs of 1 item each; that is fine.) An <b>execution</b> is one run of the workflow. Neha's question sits among the orders with <i>Is order: FALSE</i>; Chapter 5 sorts that out.</div>
   </section>
 
-  <section id="costs" data-rail="The honest costs">
-    <div class="prose">
-      <h2>The honest costs</h2>
-      <p>The form in Chapter 3 had a link that opened only on this PC. Email is different: anyone can write to the inbox, and n8n goes out to Gmail to fetch it. But this setup has its own costs:</p>
+  <section id="red" data-rail="If it went red">
+    <div class="confuse">
+      <div class="lbl">If it went red</div>
+      <p>When a step fails, its node turns red. Double-click it: the reason is on the right, under <i>OUTPUT</i>. The usual ones in this chapter:</p>
+      <p><b>Google's window shows an error instead of <i>Choose an account</i>, naming the redirect URI.</b> Google does not know n8n's address yet. Check step 4: the address in <i>Authorised redirect URIs</i> must match n8n's exactly, and Google says a change can take five minutes to a few hours to work.</p>
+      <p><b>Google blocks the sign-in, or does not list your account.</b> While your app is in Testing, only its test users can sign in. Add the account under <i>Audience</i>, as in <a href="../../blog/connect-your-app-to-google/#testing">the How To</a>.</p>
+      <p><b>The Gmail Trigger, or the list under <i>Document</i>, fails with a message about an API that is not enabled.</b> Turn it on as in step 3: Gmail API for the trigger, Google Drive API for the list of spreadsheets, Google Sheets API for writing the row.</p>
+      <p><b>The <i>email</i> value in Edit Fields is red, or AI says there is no order.</b> Edit Fields still reads the old form's boxes. Do step 8 again.</p>
+      <p><b>Fetch Test Event brings an older email.</b> It fetches the newest one in the inbox. Send Meera's email again, then click <i>Fetch Test Event</i> once more.</p>
+      <p><b>No new rows arrive.</b> Is the workflow published (step 13), and is n8n still running on your PC? If the PC sleeps or n8n is closed, nothing checks the inbox.</p>
+      <p><b>A week later, the Gmail or Sheets step fails on its credential.</b> While your Google app is in Testing, a sign-in lasts 7 days. Open each credential and click <b class="ui">Sign in with Google</b> again.</p>
+      <p><b>The message mentions the API key, a quota or 429.</b> Those are Gemini's errors: see <a href="chapter1.html#red">Chapter 1, If it went red</a>.</p>
     </div>
+  </section>
+
+  <section id="words" data-rail="Words on this page">
+    <div class="prose"><h2>Words on this page</h2></div>
     <div class="cheat"><table>
-      <tr><th>The cost</th><th>What it means for the bakery</th></tr>
-      <tr><td>n8n runs on this PC</td><td>If the PC is off or n8n is closed, nothing checks the inbox and no rows arrive.</td></tr>
-      <tr><td>Google asks again</td><td>While our Google app is in testing, a sign-in lasts 7 days; then both credentials need a fresh Sign in with Google.</td></tr>
-      <tr><td>The keys open a lot</td><td>Whoever holds these two credentials can read and send all the mail in this inbox, open every spreadsheet, and list every file in its Drive. That is why we used a demo account.</td></tr>
-      <tr><td>Every email becomes a row</td><td>Neha's question sits in the order sheet next to the orders, with Is order FALSE.</td></tr>
+      <tr><th>Word</th><th>What it means here</th></tr>
+      <tr><td><b>trigger</b></td><td>The step that starts a workflow: here, a new email in Gmail</td></tr>
+      <tr><td><b>credential</b></td><td>A key n8n keeps for one app; one per Google app (Gmail account, Google Sheets account)</td></tr>
+      <tr><td><b>Client ID, Client secret</b></td><td>The pair your Google app shows Google, from the How To; keep the secret to yourself</td></tr>
+      <tr><td><b>OAuth</b></td><td>Signing in to Google once and saying yes, so n8n may use the app for you</td></tr>
+      <tr><td><b>redirect address</b></td><td>n8n's <i>OAuth Redirect URL</i>: where Google sends you back after you say yes</td></tr>
+      <tr><td><b>API</b></td><td>The door to one Google app (Gmail, Drive, Sheets); you turn each one on in Google Cloud</td></tr>
+      <tr><td><b>item</b></td><td>One piece of data passing between steps: here, one email, and later one order</td></tr>
+      <tr><td><b>poll</b></td><td>Ask again and again: the trigger asks Gmail for new mail every minute</td></tr>
+      <tr><td><b>Simplify</b></td><td>A switch on the Gmail Trigger; on, it passes on only a short preview of each email</td></tr>
+      <tr><td><b>expression</b></td><td>A placeholder in <code>{{ }}</code> that n8n fills on every run, such as <code>{{ $json.subject }}</code></td></tr>
+      <tr><td><b><code>$('Basic LLM Chain')</code></b></td><td>“From the step called Basic LLM Chain”: reaching past the step just before</td></tr>
+      <tr><td><b>publish</b></td><td>Switch the workflow on, so it runs by itself</td></tr>
+      <tr><td><b>execution</b></td><td>One run of the workflow, listed under <i>Executions</i></td></tr>
     </table></div>
   </section>
 
-  <section id="quickref" data-rail="Quick reference">
-    <div class="prose"><h2>Quick reference</h2><p>The workflow at the end of this chapter, node by node.</p></div>
-    <div class="cheat"><table>
-      <tr><th>Node</th><th>What it does</th><th>What we set</th></tr>
-      <tr><td>Gmail Trigger</td><td>The trigger: checks the inbox for new email</td><td>Credential Gmail account; Poll Times Every Minute; Simplify off</td></tr>
-      <tr><td>Edit Fields</td><td>Builds the message AI reads</td><td><code>email</code> = Subject: subject. text (two expressions)</td></tr>
-      <tr><td>Basic LLM Chain</td><td>The AI step</td><td>Unchanged from Chapter 3: is it an order? If it is, fill it in</td></tr>
-      <tr><td>Google Gemini Chat Model</td><td>The model under the chain</td><td>Your Gemini credential</td></tr>
-      <tr><td>Structured Output Parser</td><td>Makes AI answer in our fields</td><td>Unchanged from Chapter 3</td></tr>
-      <tr><td>Edit Fields1</td><td>Writes a message from the fields</td><td>Unchanged from Chapter 2</td></tr>
-      <tr><td>Append row in sheet</td><td>Adds one row per item to the sheet</td><td>Credential Google Sheets account; Bakery orders, Sheet1; each column mapped from the Basic LLM Chain</td></tr>
-    </table></div>
-  </section>
-
-  <section id="takeaway" data-rail="The takeaway">
+  <section id="stuck" data-rail="Stuck? Start from ours">
     <div class="prose">
-      <h2>The takeaway</h2>
+      <h2>Stuck? Start from ours</h2>
+      <p>If a step will not work, load our finished workflow and compare it with yours.</p>
       <ol>
-        <li>A credential is how n8n holds a key for one app: for Google, your app's Client ID and secret plus one sign-in, once per app.</li>
-        <li>A trigger can go and fetch: the Gmail trigger asks the inbox every minute, so customers just send an email.</li>
-        <li>A step can reach back past its neighbour, <code>$('Basic LLM Chain')</code>, so the sheet gets AI's fields even though the message step sits in between.</li>
+        <li><a href="workflows/ep04-end.json" download>Download our Chapter 4 workflow</a> (a small JSON file).</li>
+        <li>In n8n, create a new workflow. Click the <b class="ui">…</b> next to its name and choose <b class="ui">Import from File…</b>, then pick the file.</li>
+        <li>The file carries no key and no sheet of ours. Double-click <i>Gmail Trigger</i>, <i>Google Gemini Chat Model</i> and <i>Append row in sheet</i> in turn, and choose your own credential under <i>Credential</i> in each. In <i>Append row in sheet</i>, also pick your own <i>Document</i> and <i>Sheet</i>.</li>
+        <li>It comes in unpublished: click <b class="ui">Publish</b> when it is ready.</li>
       </ol>
     </div>
   </section>
 
-  <section id="homework" data-rail="Your homework">
+  <section id="practice" data-rail="Practice">
     <div class="next">
-      <div class="lbl">Your homework</div>
-      <h3>One email, orders for 2 people</h3>
-      <p style="font-size:var(--fs-cap);color:var(--slate)"><b>The goal:</b> see what our workflow does when one email holds more than one order.</p>
-      <p style="font-size:var(--fs-cap);color:var(--slate);margin-top:8px"><b>The steps:</b> with your workflow published, send your inbox one email such as <i>"2 chocolate cakes for me on Saturday, and 1 plum cake for my sister Priya, pickup at 4."</i> Wait a minute, then open your sheet and Executions.</p>
-      <p style="font-size:var(--fs-cap);color:var(--slate);margin-top:8px"><b>Guess first:</b> how many rows will you get, and whose name will be in them?</p>
-      <p style="font-size:var(--fs-cap);color:var(--slate);margin-top:10px"><i>One question for you: which two apps would you connect first?</i></p>
+      <div class="lbl">Practice</div>
+      <h3>One email, orders for two people</h3>
+      <p style="font-size:var(--fs-cap);color:var(--slate)">With your workflow published, send your inbox the email below, with any subject. Before you look, guess: how many rows will you get, and whose name will be in them? Wait a minute, then open your sheet and <i>Executions</i>.</p>
     </div>
+    <div class="pr"><div class="pr-h"><span>One email, two orders</span><button type="button" class="pr-copy" data-for="h2">Copy</button></div><pre id="h2">2 chocolate cakes for me on Saturday, and 1 plum cake for my sister Priya, pickup at 4.</pre></div>
   </section>
 
-  <section id="next" data-rail="What comes next">
+  <section id="next" data-rail="Next">
     <div class="prose">
-      <h2>What comes next</h2>
-      <p>Look at row 3 of the sheet: a question, filed as if it were an order. In Chapter 5, the workflow learns to tell them apart: an order still lands in the sheet, and a question is sent on to you.</p>
+      <p>Look at Neha's row in the sheet: a question, filed as if it were an order. In Chapter 5, the workflow learns to tell them apart: an order still lands in the sheet, and a question is sent on to you.</p>
+      <a class="nextch" href="chapter5.html">Next: Chapter 5 →</a>
     </div>
   </section>
 
-  <section class="lwa-refs" id="refs"><div class="prose"><h2>References</h2><p>Where the facts on this page come from.</p></div><ol>
-    <li><b>n8n</b> · <i>Gmail Trigger node</i> <span class="why">Poll times, Simplify, and the fields an email brings in.</span> <a href="https://docs.n8n.io/integrations/builtin/trigger-nodes/n8n-nodes-base.gmailtrigger/" rel="noopener">https://docs.n8n.io/integrations/builtin/trigger-nodes/n8n-nodes-base.gmailtrigger/</a></li>
-    <li><b>n8n</b> · <i>Google Sheets node</i> <span class="why">Append row in sheet, choosing a document from the list, and mapping each column.</span> <a href="https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.googlesheets/" rel="noopener">https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.googlesheets/</a></li>
-    <li><b>n8n</b> · <i>Google OAuth2 single service credentials</i> <span class="why">One credential per Google app, the redirect URL, and the APIs to enable.</span> <a href="https://docs.n8n.io/integrations/builtin/credentials/google/oauth-single-service/" rel="noopener">https://docs.n8n.io/integrations/builtin/credentials/google/oauth-single-service/</a></li>
-    <li><b>Google</b> · <i>Using OAuth 2.0 to Access Google APIs: refresh token expiration</i> <span class="why">An app in testing gets sign-ins that expire after 7 days.</span> <a href="https://developers.google.com/identity/protocols/oauth2#expiration" rel="noopener">https://developers.google.com/identity/protocols/oauth2#expiration</a></li>
-    <li><b>My own recording and test</b> · <i>2-3 Dec 2026, n8n 2.49.9, Windows 11, Gemini 3.1 Flash Lite, a demo Google account</i> <span class="why">The pictures, the three emails, the rows in the sheet, and the run under Executions.</span></li>
+  <section class="lwa-refs" id="refs"><div class="prose"><h2>References</h2></div><ol>
+    <li><b>n8n</b> · <i>Gmail Trigger node</i> <a href="https://docs.n8n.io/integrations/builtin/trigger-nodes/n8n-nodes-base.gmailtrigger/" rel="noopener">https://docs.n8n.io/integrations/builtin/trigger-nodes/n8n-nodes-base.gmailtrigger/</a></li>
+    <li><b>n8n</b> · <i>Google Sheets node</i> <a href="https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.googlesheets/" rel="noopener">https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.googlesheets/</a></li>
+    <li><b>n8n</b> · <i>Google OAuth2 single service credentials</i> <a href="https://docs.n8n.io/integrations/builtin/credentials/google/oauth-single-service/" rel="noopener">https://docs.n8n.io/integrations/builtin/credentials/google/oauth-single-service/</a></li>
+    <li><b>Google</b> · <i>Using OAuth 2.0 to Access Google APIs: refresh token expiration</i> <a href="https://developers.google.com/identity/protocols/oauth2#expiration" rel="noopener">https://developers.google.com/identity/protocols/oauth2#expiration</a></li>
+    <li><b>My own recording and test</b> · <i>2-3 Dec 2026, n8n 2.49.9, Windows 11, Gemini 3.1 Flash Lite, a demo Google account</i> <span class="why">The clips, the pictures, the three emails, the rows in the sheet and the run under Executions.</span></li>
   </ol></section>
-<section class="keep" aria-label="Follow along"><p class="follow">New chapters and episodes come out every week. Follow along on <a href="https://www.youtube.com/@learn-ai-by-building" rel="noopener">YouTube</a> or the <a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp channel</a>. Questions? Ask under the video on YouTube; I read every comment.</p></section>
-  <div class="lwa-chapnav"><a href="chapter3.html"><span class="k">← Chapter 3</span><span class="t">A workflow that starts itself</span></a><button type="button" class="lwa-complete" data-lwa-complete><span class="k">Progress</span><span class="t">Mark this chapter complete</span></button><a href="index.html"><span class="k">Series</span><span class="t">All chapters</span></a></div>
+  <section class="keep" aria-label="Follow along"><p class="follow">New chapters and episodes come out every week. Follow along on <a href="https://www.youtube.com/@learn-ai-by-building" rel="noopener">YouTube</a> or the <a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp channel</a>. Questions? Ask under the video on YouTube; I read every comment.</p></section>
+  <div class="lwa-chapnav"><a href="chapter3.html"><span class="k">← Chapter 3</span><span class="t">A workflow that starts itself</span></a><button type="button" class="lwa-complete" data-lwa-complete><span class="k">Progress</span><span class="t">Mark this chapter complete</span></button><a href="chapter5.html"><span class="k">Chapter 5 →</span><span class="t">Three emails, three paths</span></a></div>
   </main>
 </div>
 <footer class="nav2-foot"><div class="fi">

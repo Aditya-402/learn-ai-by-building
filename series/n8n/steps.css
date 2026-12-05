@@ -1,0 +1,11 @@
+/* Step pages (WE-165): the "You should see" box, Before you start, the Next link, and the figure rule (WE-167, Mock B, Adi 5 Dec 2026). Moved from the approved mocks. */
+.check{border-left:3px solid #2f5a45;background:#e4ede6;padding:10px 16px;border-radius:0 10px 10px 0;margin:10px 0 0;max-width:100%;font-size:var(--fs-cap);color:#24412f}
+.check b.k{display:block;font-size:var(--fs-xs);letter-spacing:.12em;text-transform:uppercase;color:#2f5a45;margin-bottom:2px}
+.need{max-width:100%;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:6px 20px 12px}
+.need ol{margin:8px 0 0;padding-left:22px}.need li{margin:8px 0}
+.nextch{display:inline-block;margin:6px 0 0;font-weight:700;font-size:var(--fs-lg)}
+/* Mock B (Adi, 5 Dec 2026: "go with mock B"), Medium's rule: every figure is the text column's width, or, when smaller, kept at its own size and centred; captions centred under it. */
+figure.shot,figure.cc-shot{margin:22px 0;max-width:100%;text-align:center}
+figure.shot video,figure.cc-shot img{display:block;width:100%;height:auto;margin:0 auto}
+figure.small img{width:auto;max-width:min(100%,480px)}
+figure.shot figcaption,figure.cc-shot figcaption{text-align:center;margin-top:8px}
