@@ -1,0 +1,525 @@
+{
+  "name": "College email desk",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "to:yourname+course@gmail.com -subject:\"[Course desk]\""
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        200
+      ],
+      "id": "124a62ab-e634-4bfb-b2a4-267ec66dcdd8",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "da10a96d-344f-4ae6-80f9-0a47bab87aa4",
+              "name": "email",
+              "value": "=From: {{ $json.from.text }}\nSubject: {{ $json.subject }}\n{{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        200
+      ],
+      "id": "df681305-5a04-459e-aba7-e0342262fe0d",
+      "name": "Email as text"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You work at a college course desk. Read this email from a student.\nWhat kind is it: extension (asks for more time), attendance (attendance or absence), exam (exam dates, marks, re-evaluation), doubt (a question about the subject), or other?\nUrgency is high if a deadline or exam is within two days, otherwise normal.\nGive the student's name and a one-line summary.\n\n{{ $json.email }}\n",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        440,
+        200
+      ],
+      "id": "3f1246d2-064e-48be-b239-10052c213687",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        420,
+        440
+      ],
+      "id": "b75fc252-8d2f-4ce2-923d-f158a0e60ca9",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n \"kind\": \"extension\",\n \"urgency\": \"high\",\n \"name\": \"Riya\",\n \"summary\": \"asks for two more days for Assignment 1\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        440
+      ],
+      "id": "e0da3658-a2ed-4a96-93ae-ae31e14fa8d3",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Time": "={{ $now.setZone('Asia/Kolkata').toFormat('yyyy-MM-dd HH:mm') }}",
+            "From": "={{ $('Gmail Trigger').item.json.from.text }}",
+            "Name": "={{ $('Basic LLM Chain').item.json.output.name }}",
+            "Kind": "={{ $('Basic LLM Chain').item.json.output.kind }}",
+            "Urgency": "={{ $('Basic LLM Chain').item.json.output.urgency }}",
+            "Summary": "={{ $('Basic LLM Chain').item.json.output.summary }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "From",
+              "displayName": "From",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Kind",
+              "displayName": "Kind",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Urgency",
+              "displayName": "Urgency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        760,
+        200
+      ],
+      "id": "114c049c-5e56-4d05-ad42-7def25aa06c8",
+      "name": "Log every email",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "ee599615-c19c-4a3a-af2d-823520d1e074",
+                    "leftValue": "={{ $('Basic LLM Chain').item.json.output.kind }}",
+                    "rightValue": "extension",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "extension"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "92063e67-7680-42f8-bfa5-2a032443812a",
+                    "leftValue": "={{ $('Basic LLM Chain').item.json.output.kind }}",
+                    "rightValue": "attendance",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "attendance"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "f15b57ad-300e-4f31-90aa-e84135b75ce1",
+                    "leftValue": "={{ $('Basic LLM Chain').item.json.output.kind }}",
+                    "rightValue": "exam",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "exam"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "other"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1000,
+        200
+      ],
+      "id": "eebb1903-571a-4371-8c46-cf0c036da23a",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "sendTo": "yourname+coordinator@gmail.com",
+        "subject": "=[Course desk] extension{{ $('Basic LLM Chain').item.json.output.urgency === 'high' ? ' (URGENT)' : '' }} from {{ $('Basic LLM Chain').item.json.output.name }}",
+        "emailType": "text",
+        "message": "=Student: {{ $('Basic LLM Chain').item.json.output.name }}\nUrgency: {{ $('Basic LLM Chain').item.json.output.urgency }}\nAI summary: {{ $('Basic LLM Chain').item.json.output.summary }}\n\n--- the email ---\n{{ $('Email as text').item.json.email }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Course desk"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1260,
+        -60
+      ],
+      "id": "aba37fdc-2552-43f6-8f76-7686bca48c83",
+      "name": "To coordinator",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "yourname+advisor@gmail.com",
+        "subject": "=[Course desk] attendance{{ $('Basic LLM Chain').item.json.output.urgency === 'high' ? ' (URGENT)' : '' }} from {{ $('Basic LLM Chain').item.json.output.name }}",
+        "emailType": "text",
+        "message": "=Student: {{ $('Basic LLM Chain').item.json.output.name }}\nUrgency: {{ $('Basic LLM Chain').item.json.output.urgency }}\nAI summary: {{ $('Basic LLM Chain').item.json.output.summary }}\n\n--- the email ---\n{{ $('Email as text').item.json.email }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Course desk"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1260,
+        120
+      ],
+      "id": "ee53da34-29cf-41be-9e5c-9dbf1331e43e",
+      "name": "To class advisor",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "yourname+examcell@gmail.com",
+        "subject": "=[Course desk] exam{{ $('Basic LLM Chain').item.json.output.urgency === 'high' ? ' (URGENT)' : '' }} from {{ $('Basic LLM Chain').item.json.output.name }}",
+        "emailType": "text",
+        "message": "=Student: {{ $('Basic LLM Chain').item.json.output.name }}\nUrgency: {{ $('Basic LLM Chain').item.json.output.urgency }}\nAI summary: {{ $('Basic LLM Chain').item.json.output.summary }}\n\n--- the email ---\n{{ $('Email as text').item.json.email }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Course desk"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1260,
+        300
+      ],
+      "id": "a3bce901-bb54-4099-b3f2-a02d41b92050",
+      "name": "To exam cell",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "yourname+faculty@gmail.com",
+        "subject": "=[Course desk] other{{ $('Basic LLM Chain').item.json.output.urgency === 'high' ? ' (URGENT)' : '' }} from {{ $('Basic LLM Chain').item.json.output.name }}",
+        "emailType": "text",
+        "message": "=Student: {{ $('Basic LLM Chain').item.json.output.name }}\nUrgency: {{ $('Basic LLM Chain').item.json.output.urgency }}\nAI summary: {{ $('Basic LLM Chain').item.json.output.summary }}\n\n--- the email ---\n{{ $('Email as text').item.json.email }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Course desk"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1260,
+        480
+      ],
+      "id": "44d2d886-a2fc-4139-9402-1441b7933e4f",
+      "name": "To faculty",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## College email desk\nStudents email **yourname+course@gmail.com**. AI reads it, the sheet logs it, the Switch sends it to the right person.\n\nAfter import: pick **your sheet** / tab **Student emails** in the Sheets node.",
+        "height": 200,
+        "width": 600,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -200
+      ],
+      "id": "68f8e6ec-ac7a-4a98-be05-a8ee477c7425",
+      "name": "Note 37c6"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Email as text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email as text": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Log every email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log every email": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "To coordinator",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "To class advisor",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "To exam cell",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "To faculty",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  },
+  "tags": []
+}

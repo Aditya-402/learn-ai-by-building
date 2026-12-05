@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="canonical" href="https://learnwithadi.com/projects/assignment-submission-log.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOCK · Project · Assignment submission log — Learn AI by Building</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/site.css?v=8">
+<link rel="stylesheet" href="../assets/unit.css?v=8">
+<link rel="stylesheet" href="../assets/blog.css?v=8">
+<link rel="stylesheet" href="../series/claude-code/cc.css?v=4">
+<link rel="stylesheet" href="../assets/nav.css?v=1">
+<style>
+/* mock only: same step-page parts as the Chapter 1 mock (WE-165). */
+.check{border-left:3px solid #2f5a45;background:#e4ede6;padding:10px 16px;border-radius:0 10px 10px 0;margin:10px 0 0;max-width:100%;font-size:var(--fs-cap);color:#24412f}
+.check b.k{display:block;font-size:var(--fs-xs);letter-spacing:.12em;text-transform:uppercase;color:#2f5a45;margin-bottom:2px}
+.need{max-width:100%;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:6px 20px 12px}
+.need ol{margin:8px 0 0;padding-left:22px}.need li{margin:8px 0}
+figure.shot,figure.cc-shot{margin:22px 0;max-width:100%;text-align:center}
+figure.shot img,figure.cc-shot img{display:block;width:100%;height:auto;margin:0 auto}
+figure.small img{width:auto;max-width:min(100%,480px)}
+figure.shot figcaption,figure.cc-shot figcaption{text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<header class="top nav2"><div class="top-in">
+  <a class="lwa-home" href="../index.html"><img src="../assets/wordmark-maroon.svg?v=1" alt="Learn AI by Building — home"></a>
+  <nav class="nav2-links" aria-label="Main"><a href="../index.html">Home</a><a href="../series/index.html" aria-current="page">Series</a><a href="../blog/index.html">Blog</a><a href="../connect.html">Connect</a></nav>
+</div></header>
+<header class="masthead">
+  <div class="masthead-in">
+    <div class="title-block">
+      <div class="eyebrow">Project · n8n</div>
+      <h1>An assignment submission log that marks the late ones</h1>
+      <p class="standfirst">By the end of this project, a student submits a form, and n8n writes the submission into a Google sheet, marks it <i>On time</i> or <i>Late</i>, and emails the student a matching note.</p>
+      <div class="facts"><div><b>Time</b>~30 min to build along</div><div><b>You need</b>n8n running, a Google account (<a href="#need">details</a>)</div><div><b>You build</b>7 nodes: a form, a deadline, one check, two sheet rows, two emails</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <a class="rnav-back" href="../series/n8n/index.html"><span class="ico">←</span><span class="lbl">n8n series</span></a>
+    <div class="rail-h">Contents</div>
+    <a class="on" href="#result">What you will have</a>
+    <a href="#need">Before you start</a>
+    <a href="#s1">1 · The form</a>
+    <a href="#s2">2 · Add the deadline</a>
+    <a href="#s3">3 · Ask: late?</a>
+    <a href="#s4">4 · Log it in the sheet</a>
+    <a href="#s5">5 · Email the student</a>
+    <a href="#s6">6 · Test a late student</a>
+    <a href="#s7">7 · Test an on-time student</a>
+    <a href="#s8">8 · Check the sheet and the inbox</a>
+    <a href="#red">If it went red</a>
+    <a href="#download">Download the workflow</a>
+    <a href="#practice">Practice</a>
+  </nav>
+
+  <main>
+  <section id="result" data-rail="What you will have">
+    <div class="prose">
+      <p>Every term, a course coordinator collects assignments by email or a shared folder, and then sits with a list working out who was late. Thirty students, two assignments, and the dates are already in the timetable. A computer can compare two dates; you should not have to.</p>
+      <p>This project sends every submission through one form. The deadline check, the record and the reply happen the moment the student clicks Submit.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/assignment-submission-log/08-sheet-two-rows.png" alt="A Google sheet with headers Time, Name, Roll number, Email, Assignment, Link, Status. Row 2: Karthik Rao, 23CS017, Assignment 2: Loops and lists, On time. Row 3: Riya Sharma, 23CS041, Assignment 1: Python basics, Late." width="1070" height="90" loading="lazy">
+      <figcaption>What you will have: two test submissions, logged and marked by the workflow. Both students are made up.</figcaption></figure>
+
+  </section>
+
+  <section id="need" data-rail="Before you start">
+    <div class="prose"><h2>Before you start</h2></div>
+    <div class="need"><ol>
+      <li><b>n8n running on your PC:</b> <a href="../blog/install-n8n-on-windows/">How to install n8n on Windows</a>.</li>
+      <li><b>The form trigger:</b> <a href="../series/n8n/chapter3.html">Chapter 3</a> builds one step by step.</li>
+      <li><b>Google Sheets and Gmail connected to n8n:</b> <a href="../series/n8n/chapter4.html">Chapter 4</a> shows the sign-in for both.</li>
+      <li><b>Sending items down different paths:</b> <a href="../series/n8n/chapter5.html">Chapter 5</a>.</li>
+      <li><b>A Google sheet</b> with a tab named <code>Submissions</code> and these headers in row 1: <code>Time</code> <code>Name</code> <code>Roll number</code> <code>Email</code> <code>Assignment</code> <code>Link</code> <code>Status</code>.</li>
+    </ol></div>
+  </section>
+
+  <section id="s1" data-rail="1 · The form">
+    <div class="step"><span class="n">1</span><h3>The form: what the student fills in</h3>
+      <p>Create a workflow and name it <b>Assignment submission log</b>. Add the trigger <b class="ui">On form submission</b> (search <code>form</code>). Give it the title <code>Submit your assignment</code>, and add five form elements: <i>Name</i>, <i>Roll number</i>, <i>Email</i> (type Email), <i>Assignment</i> (type Dropdown, with the options <code>Assignment 1: Python basics</code> and <code>Assignment 2: Loops and lists</code>), and <i>Link to your work</i>. Make each one required.</p></div>
+    <figure class="shot"><img src="img/assignment-submission-log/node-1-form-trigger.png" alt="The On form submission panel: Form Title Submit your assignment, the description, and Form Elements Text Input, Text Input, Email, and an open Dropdown labelled Assignment. On the right, one submitted item with Name, Roll number, Email, Assignment, Link to your work and submittedAt." width="936" height="686" loading="lazy"></figure>
+    <figure class="shot small"><img src="img/assignment-submission-log/01-form-empty.png" alt="The test form as a student sees it: Submit your assignment, Greenfield College of Engineering (made up), Python course, with the five fields and a Submit button." width="410" height="680" loading="lazy"><figcaption>The same form, as the student sees it.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>After a test submission, the output has your five fields and one more you did not add: <b>submittedAt</b>, the moment the form came in, such as <i>2026-12-05T08:39:53+05:30</i>. That is the time the workflow checks.</div>
+  </section>
+
+  <section id="s2" data-rail="2 · Add the deadline">
+    <div class="step"><span class="n">2</span><h3>Add the deadline for the chosen assignment</h3>
+      <p>The form knows when the student submitted. It does not know when the work was due. Add <b class="ui">Edit Fields (Set)</b>, rename it <b>Add deadline</b>, and add one field named <code>deadline</code>, type String. Switch its value to <i>Expression</i> and paste:</p></div>
+    <div class="pr"><div class="pr-h"><span>deadline</span><button type="button" class="pr-copy" data-for="d1">Copy</button></div><pre id="d1">{{ $json.Assignment === 'Assignment 1: Python basics' ? '2026-12-04T23:59:00+05:30' : '2026-12-12T23:59:00+05:30' }}</pre></div>
+    <div class="prose"><p>Read it as: if the assignment is Assignment 1, the deadline is 4 December at 11:59 pm; otherwise 12 December. Use your own dates: one already gone, one still ahead, so you can test both paths. Leave <b>Include Other Input Fields</b> on, so the form's fields travel on with the deadline.</p></div>
+    <figure class="shot"><img src="img/assignment-submission-log/node-2-add-deadline.png" alt="The Add deadline panel: one field named deadline, type String, with the expression; under it the result 2026-12-04T23:59:00+05:30. Include Other Input Fields is on. On the right, the output has every form field plus deadline." width="1528" height="540" loading="lazy"></figure>
+    <div class="check"><b class="k">You should see</b>The output has every form field and, at the bottom, <i>deadline</i>.</div>
+  </section>
+
+  <section id="s3" data-rail="3 · Ask: late?">
+    <div class="step"><span class="n">3</span><h3>Ask one question: is it late?</h3>
+      <p>Add an <b class="ui">If</b> node and rename it <b>Late?</b>. In the condition: drag <i>submittedAt</i> into the left box, choose <b>Date &amp; Time → is after</b>, and drag <i>deadline</i> into the right box. Switch on <b>Convert types where required</b>: both values arrive as text, and this lets n8n read them as dates.</p></div>
+    <figure class="shot"><img src="img/assignment-submission-log/05-if-true-branch-riya.png" alt="The Late? panel: the condition {{ $json.submittedAt }} is after {{ $json.deadline }}, Convert types where required on. On the right, the True Branch tab holds 1 item: Riya Sharma, submittedAt 2026-12-05T08:39, deadline 2026-12-04T23:59." width="1528" height="320" loading="lazy"><figcaption>From our late test in step 6: Riya's item came out of the <i>true</i> branch.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>Two outputs on the node: <i>true</i> (late) and <i>false</i> (on time). Each item goes out of one of them, never both.</div>
+  </section>
+
+  <section id="s4" data-rail="4 · Log it in the sheet">
+    <div class="step"><span class="n">4</span><h3>Log it in the sheet, on each path</h3>
+      <p>From the <i>true</i> output, add <b class="ui">Google Sheets → Append row in sheet</b> and rename it <b>Log late</b>. Pick your credential, your sheet and the tab <i>Submissions</i>. Under <i>Values to Send</i>, map each column. Take the values from the form node by name, for example <code>{{ $('On form submission').item.json.Name }}</code>, and type <code>Late</code> as the fixed Status. For Time, paste:</p></div>
+    <div class="pr"><div class="pr-h"><span>Time</span><button type="button" class="pr-copy" data-for="t1">Copy</button></div><pre id="t1">{{ $('On form submission').item.json.submittedAt.toDateTime().toFormat('yyyy-MM-dd HH:mm') }}</pre></div>
+    <figure class="shot"><img src="img/assignment-submission-log/node-4-log-late-sheets.png" alt="The Log late panel: Credential Google Sheets account, Operation Append Row, Document Course desk (demo), Sheet Submissions, Map Each Column Manually; the Time expression shows 2026-12-05 08:39 under it. On the right, the output row: Time, Name, Roll number, Email, Assignment, Link, Status Late." width="936" height="686" loading="lazy"></figure>
+    <div class="prose"><p>Then do the same from the <i>false</i> output: a second sheet node, <b>Log on time</b>, with Status <code>On time</code>. The quickest way is to copy <i>Log late</i> (Ctrl+C, Ctrl+V), connect it to <i>false</i>, rename it and change the one word.</p></div>
+    <div class="check"><b class="k">You should see</b>Two sheet nodes, one on each output of <i>Late?</i>.</div>
+  </section>
+
+  <section id="s5" data-rail="5 · Email the student">
+    <div class="step"><span class="n">5</span><h3>Email the student, in the right words</h3>
+      <p>After <i>Log late</i>, add <b class="ui">Gmail → Send a message</b> and rename it <b>Late note</b>. To: <code>{{ $('On form submission').item.json.Email }}</code>. Email Type: <i>Text</i>. Subject and message:</p></div>
+    <div class="pr"><div class="pr-h"><span>Subject</span><button type="button" class="pr-copy" data-for="m1">Copy</button></div><pre id="m1">[Course desk] {{ $('On form submission').item.json.Assignment }}: received after the deadline</pre></div>
+    <div class="pr"><div class="pr-h"><span>Message</span><button type="button" class="pr-copy" data-for="m2">Copy</button></div><pre id="m2">Dear {{ $('On form submission').item.json.Name }},
+
+We received your {{ $('On form submission').item.json.Assignment }} today, after the deadline. It is logged as late. If something kept you from submitting on time, reply to this email and tell your course coordinator.
+
+Course desk</pre></div>
+    <figure class="shot"><img src="img/assignment-submission-log/node-5-late-note-gmail.png" alt="The Late note panel: Credential Gmail account, Resource Message, Operation Send, To the Email expression resolving to buildalong.demo+riya@gmail.com, the Subject and Message expressions, Append n8n Attribution off. On the right, the output: a message id and the labels SENT and INBOX." width="1528" height="686" loading="lazy"></figure>
+    <div class="prose"><p>Under <i>Options</i>, switch <b>Append n8n Attribution</b> off and set <b>Sender Name</b> to <code>Course desk</code>. Then add a second Gmail node after <i>Log on time</i>, named <b>Thank you</b>, with the subject <code>[Course desk] {{ $('On form submission').item.json.Assignment }}: received, thank you</code> and a short thank-you.</p></div>
+    <div class="check"><b class="k">You should see</b>Seven nodes: the form, <i>Add deadline</i>, <i>Late?</i>, and two branches of two nodes each.</div>
+  </section>
+
+  <section id="s6" data-rail="6 · Test a late student">
+    <div class="step"><span class="n">6</span><h3>Test it: a student who is late</h3>
+      <p>Click <b class="ui">Execute workflow</b>. The test form opens in a new tab. Fill it in as Riya, who picks Assignment 1 (its deadline has passed), and click <b class="ui">Submit</b>.</p></div>
+    <figure class="shot small"><img src="img/assignment-submission-log/02-form-filled-riya.png" alt="The test form filled in: Riya Sharma, 23CS041, buildalong.demo+riya@gmail.com, Assignment 1: Python basics, https://example.com/23CS041/assignment-1." width="410" height="680" loading="lazy"><figcaption>All test data is made up; the addresses are <code>+</code> addresses of one demo inbox.</figcaption></figure>
+    <figure class="shot"><img src="img/assignment-submission-log/04-canvas-late-run.png" alt="The canvas after the run: On form submission, Add deadline and Late? are green; the true branch, Log late and Late note, is green with 1 item; the false branch is grey." width="1100" height="332" loading="lazy"></figure>
+    <div class="check"><b class="k">You should see</b>The top path lights up green: <i>Late?</i> → <i>true</i> → <i>Log late</i> → <i>Late note</i>. The bottom path stays grey; nothing went that way.</div>
+  </section>
+
+  <section id="s7" data-rail="7 · Test an on-time student">
+    <div class="step"><span class="n">7</span><h3>Test it again: a student who is on time</h3>
+      <p>Click <b class="ui">Execute workflow</b> again (the test form takes one submission per click). Submit as Karthik Rao, 23CS017, <code>buildalong.demo+karthik@gmail.com</code>, Assignment 2.</p></div>
+    <figure class="shot"><img src="img/assignment-submission-log/06-canvas-on-time-run.png" alt="The canvas after the second run: the false branch, Log on time and Thank you, is green with 1 item; the true branch is grey." width="1100" height="332" loading="lazy"></figure>
+    <figure class="shot"><img src="img/assignment-submission-log/07-if-false-branch-karthik.png" alt="The Late? panel for Karthik: submittedAt 2026-12-05T08:39 and deadline 2026-12-12T23:59; the False Branch tab holds 1 item." width="1528" height="320" loading="lazy"></figure>
+    <div class="check"><b class="k">You should see</b>This time the bottom path is green. Open <i>Late?</i>: the item is under <i>False Branch</i>, because 5 December is not after 12 December.</div>
+  </section>
+
+  <section id="s8" data-rail="8 · Check the sheet and the inbox">
+    <div class="step"><span class="n">8</span><h3>Check the sheet and the inbox</h3>
+      <p>Open your sheet: one row per submission, with the Status the workflow decided. Then open the inbox: one email per student.</p></div>
+    <figure class="shot"><img src="img/assignment-submission-log/08-sheet-two-rows.png" alt="The Submissions tab with two rows: Karthik Rao, On time; Riya Sharma, Late." width="1070" height="90" loading="lazy"></figure>
+    <figure class="shot"><img src="img/assignment-submission-log/09-email-late-note.png" alt="The email to Riya: subject [Course desk] Assignment 1: Python basics: received after the deadline. Dear Riya Sharma, we received your Assignment 1: Python basics today, after the deadline. It is logged as late." width="1300" height="190" loading="lazy"></figure>
+    <figure class="shot"><img src="img/assignment-submission-log/10-email-thank-you.png" alt="The email to Karthik: subject [Course desk] Assignment 2: Loops and lists: received, thank you. Dear Karthik Rao, thank you. We received your Assignment 2: Loops and lists on time." width="1300" height="190" loading="lazy"></figure>
+    <div class="check"><b class="k">You should see</b>Two rows and two emails, each matching its path. To let real students use it, click <b class="ui">Publish</b> and share the form's <i>Production URL</i> (in the form node, next to <i>Test URL</i>).</div>
+  </section>
+
+  <section id="red" data-rail="If it went red">
+    <div class="confuse">
+      <div class="lbl">If it went red</div>
+      <p>When a step fails, its node turns red. Double-click it: the reason is on the right, under <i>OUTPUT</i>. The ones we met, or nearly met:</p>
+      <p><b>The form page says <i>Form Trigger isn't listening yet</i>.</b> The test form takes one submission per click. Click <b>Execute workflow</b> on the canvas first, then submit the form.</p>
+      <p><b>The time in the sheet is hours off.</b> n8n uses the workflow's time zone, and an imported workflow can come in with the server's default (ours came in as <i>America/New_York</i>). Click the <b>…</b> next to the workflow name, choose <b>Settings</b>, set <i>Timezone</i> to yours (we used <i>Asia/Kolkata</i>) and save. The late/on-time answer was right even before the fix, because both dates carry their offset; only the time written in the sheet was wrong.</p>
+      <p><b>Every submission comes out late, or every one on time.</b> Open <i>Add deadline</i> and look at the deadline under the box. Keep the offset at the end, such as <code>+05:30</code>: without it, n8n reads the time in another zone. And check that the IF condition is the <i>Date &amp; Time</i> kind, <i>is after</i>, not a <i>String</i> one.</p>
+      <p><b><i>Late?</i> says the value is not a date.</b> Switch on <b>Convert types where required</b> under the condition, as in step 3.</p>
+      <p><b>The sheet node says a column is not found.</b> The headers in row 1 must match exactly: <code>Time</code>, <code>Name</code>, <code>Roll number</code>, <code>Email</code>, <code>Assignment</code>, <code>Link</code>, <code>Status</code>.</p>
+
+    </div>
+  </section>
+
+  <section id="download" data-rail="Download the workflow">
+    <div class="prose">
+      <h2>Download the workflow</h2>
+      <ol>
+        <li><a href="assignment-submission-log.json" download>Download our workflow</a> (a small JSON file).</li>
+        <li>In n8n, create a new workflow, click the <b class="ui">…</b> next to its name and choose <b class="ui">Import from File…</b>.</li>
+        <li>The file carries no sign-ins. Open each Sheets node and pick your credential, your sheet and tab <i>Submissions</i>; open each Gmail node and pick your Gmail credential.</li>
+        <li>Click the <b class="ui">…</b> next to the name, choose <b class="ui">Settings</b>, and set <i>Timezone</i> to yours. An import can drop it (see <a href="#red">If it went red</a>).</li>
+        <li>Change the two deadlines in <i>Add deadline</i> to dates that suit you: one already gone, one still ahead.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="practice" data-rail="Practice">
+    <div class="next">
+      <div class="lbl">Practice</div>
+      <h3>Add a grace period</h3>
+      <p style="font-size:var(--fs-cap);color:var(--slate)">Many teachers accept work up to an hour late without a mark. Change the workflow so a submission within one hour of the deadline is logged as <i>Late (grace)</i> and gets the thank-you email. Before you change anything, decide: is this a second IF, or a change to the first one? Then test it with a deadline one minute ago.</p>
+    </div>
+  </section>
+
+  <section class="lwa-refs" id="refs"><div class="prose"><h2>References</h2></div><ol>
+    <li><b>n8n</b> · <i>n8n Form Trigger node</i> <a href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.formtrigger/" rel="noopener">https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.formtrigger/</a></li>
+    <li><b>n8n</b> · <i>If node</i> <a href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.if/" rel="noopener">https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.if/</a></li>
+    <li><b>My own test run</b> · <i>n8n 2.49.9, Windows 11</i> <span class="why">All pictures; the college and students are made up.</span></li>
+  </ol></section>
+  </main>
+</div>
+<script>
+document.querySelectorAll('.pr-copy').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = document.getElementById(b.dataset.for).textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
+      b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+    }, function () { b.textContent = 'Select and copy'; });
+  });
+});
+</script>
+<script src="../assets/railspy.js?v=1"></script>
+</body>
+</html>

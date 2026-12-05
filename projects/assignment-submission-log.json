@@ -1,0 +1,486 @@
+{
+  "name": "Assignment submission log",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Submit your assignment",
+        "formDescription": "Greenfield College of Engineering (made up) · Python course",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Roll number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Assignment",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Assignment 1: Python basics"
+                  },
+                  {
+                    "option": "Assignment 2: Loops and lists"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Link to your work",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        200
+      ],
+      "id": "d1fd79a0-426a-40ba-b3b9-07241fb781cb",
+      "name": "On form submission",
+      "webhookId": "2a49e6ce-ac36-4d78-ad12-8080dd4851a5"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e83d4c85-afea-4f91-ac2e-79159c79ff46",
+              "name": "deadline",
+              "value": "={{ $json.Assignment === 'Assignment 1: Python basics' ? '2026-12-04T23:59:00+05:30' : '2026-12-12T23:59:00+05:30' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        200
+      ],
+      "id": "c8d583b8-d346-4b0b-b1ad-62ea219b1e1f",
+      "name": "Add deadline"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b5b890e4-91da-4b27-98d1-759613566b3f",
+              "leftValue": "={{ $json.submittedAt }}",
+              "rightValue": "={{ $json.deadline }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        440,
+        200
+      ],
+      "id": "adb68f31-90cb-4b5f-998d-f81658b1cfcd",
+      "name": "Late?"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Time": "={{ $('On form submission').item.json.submittedAt.toDateTime().toFormat('yyyy-MM-dd HH:mm') }}",
+            "Name": "={{ $('On form submission').item.json.Name }}",
+            "Roll number": "={{ $('On form submission').item.json['Roll number'] }}",
+            "Email": "={{ $('On form submission').item.json.Email }}",
+            "Assignment": "={{ $('On form submission').item.json.Assignment }}",
+            "Link": "={{ $('On form submission').item.json['Link to your work'] }}",
+            "Status": "Late"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Roll number",
+              "displayName": "Roll number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Assignment",
+              "displayName": "Assignment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Link",
+              "displayName": "Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        680,
+        80
+      ],
+      "id": "37ee0d3c-3c20-43ac-acba-7937d3be0d8b",
+      "name": "Log late",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Time": "={{ $('On form submission').item.json.submittedAt.toDateTime().toFormat('yyyy-MM-dd HH:mm') }}",
+            "Name": "={{ $('On form submission').item.json.Name }}",
+            "Roll number": "={{ $('On form submission').item.json['Roll number'] }}",
+            "Email": "={{ $('On form submission').item.json.Email }}",
+            "Assignment": "={{ $('On form submission').item.json.Assignment }}",
+            "Link": "={{ $('On form submission').item.json['Link to your work'] }}",
+            "Status": "On time"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Roll number",
+              "displayName": "Roll number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Assignment",
+              "displayName": "Assignment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Link",
+              "displayName": "Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        680,
+        320
+      ],
+      "id": "e3a11bb2-4875-4461-abca-8007f119055e",
+      "name": "Log on time",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.Email }}",
+        "subject": "=[Course desk] {{ $('On form submission').item.json.Assignment }}: received after the deadline",
+        "emailType": "text",
+        "message": "=Dear {{ $('On form submission').item.json.Name }},\n\nWe received your {{ $('On form submission').item.json.Assignment }} today, after the deadline. It is logged as late. If something kept you from submitting on time, reply to this email and tell your course coordinator.\n\nCourse desk",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Course desk"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        900,
+        80
+      ],
+      "id": "58ccb537-8b52-42dc-babc-b046bb19643d",
+      "name": "Late note",
+      "webhookId": "210c8f45-0b02-422f-95d2-92f5c71bbddb",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.Email }}",
+        "subject": "=[Course desk] {{ $('On form submission').item.json.Assignment }}: received, thank you",
+        "emailType": "text",
+        "message": "=Dear {{ $('On form submission').item.json.Name }},\n\nThank you. We received your {{ $('On form submission').item.json.Assignment }} on time.\n\nCourse desk",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Course desk"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        900,
+        320
+      ],
+      "id": "5d3a5249-37e0-4a2a-8bd4-03322b3b9ea0",
+      "name": "Thank you",
+      "webhookId": "41b9d577-86fb-4fa9-8e35-1cc512893e52",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Assignment submission log\nForm -> add the deadline -> IF late? -> log in the sheet -> email the student.\n\nAfter import: in both Sheets nodes pick your credential, your sheet and tab **Submissions**; in both Gmail nodes pick your Gmail credential.",
+        "height": 200,
+        "width": 560,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -160
+      ],
+      "id": "4d182c7c-e1ea-4a75-8051-1bc9439703b0",
+      "name": "Note 927b"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Add deadline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add deadline": {
+      "main": [
+        [
+          {
+            "node": "Late?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Late?": {
+      "main": [
+        [
+          {
+            "node": "Log late",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log on time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log late": {
+      "main": [
+        [
+          {
+            "node": "Late note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log on time": {
+      "main": [
+        [
+          {
+            "node": "Thank you",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  },
+  "tags": []
+}

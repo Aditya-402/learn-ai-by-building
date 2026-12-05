@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="canonical" href="https://learnwithadi.com/projects/college-email-desk.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOCK · Project · A college email desk that reads and forwards — Learn AI by Building</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/site.css?v=8">
+<link rel="stylesheet" href="../assets/unit.css?v=8">
+<link rel="stylesheet" href="../assets/blog.css?v=8">
+<link rel="stylesheet" href="../series/claude-code/cc.css?v=4">
+<link rel="stylesheet" href="../assets/nav.css?v=1">
+<style>
+/* mock only: the same small parts as the Chapter 1 mock (WE-165). */
+.check{border-left:3px solid #2f5a45;background:#e4ede6;padding:10px 16px;border-radius:0 10px 10px 0;margin:10px 0 0;max-width:100%;font-size:var(--fs-cap);color:#24412f}
+.check b.k{display:block;font-size:var(--fs-xs);letter-spacing:.12em;text-transform:uppercase;color:#2f5a45;margin-bottom:2px}
+.need{max-width:100%;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:6px 20px 12px}
+.need ol{margin:8px 0 0;padding-left:22px}.need li{margin:8px 0}
+figure.shot,figure.cc-shot{margin:22px 0;max-width:100%;text-align:center}
+figure.cc-shot img{display:block;width:100%;height:auto;margin:0 auto}
+figure.cc-shot figcaption{text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<header class="top nav2"><div class="top-in">
+  <a class="lwa-home" href="../index.html"><img src="../assets/wordmark-maroon.svg?v=1" alt="Learn AI by Building — home"></a>
+  <nav class="nav2-links" aria-label="Main"><a href="../index.html">Home</a><a href="../series/index.html" aria-current="page">Series</a><a href="../blog/index.html">Blog</a><a href="../connect.html">Connect</a></nav>
+</div></header>
+<header class="masthead">
+  <div class="masthead-in">
+    <div class="title-block">
+      <div class="eyebrow">Project · n8n</div>
+      <h1>A college email desk that reads and forwards</h1>
+      <p class="standfirst">By the end, every student email to one address is read by AI, logged in a sheet, and forwarded to the person who should answer it.</p>
+      <div class="facts"><div><b>Time</b>~40 min to set up and test</div><div><b>You need</b>n8n running, a Google account, a Gemini API key (<a href="#need">details</a>)</div><div><b>You build</b>11 nodes: a Gmail trigger, an AI step with its model and parser, one sheet row, a Switch, four emails</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <a class="rnav-back" href="../series/n8n/index.html"><span class="ico">←</span><span class="lbl">n8n series</span></a>
+    <div class="rail-h">Contents</div>
+    <a class="on" href="#result">What you will have</a>
+    <a href="#need">Before you start</a>
+    <a href="#s1">1 · Make the sheet</a>
+    <a href="#s2">2 · Import the desk</a>
+    <a href="#s3">3 · Import the test emails</a>
+    <a href="#s4">4 · Send the first email</a>
+    <a href="#s5">5 · Run the desk</a>
+    <a href="#s6">6 · Read what AI decided</a>
+    <a href="#s7">7 · Check the sheet</a>
+    <a href="#s8">8 · Check the route</a>
+    <a href="#s9">9 · Check the inbox</a>
+    <a href="#s10">10 · The other three</a>
+    <a href="#red">If it went red</a>
+    <a href="#download">Download the workflow</a>
+    <a href="#practice">Practice</a>
+  </nav>
+
+  <main>
+  <section id="result" data-rail="What you will have">
+    <div class="prose">
+      <p>A course desk at a college gets every kind of email in one inbox: "can I have two more days", "my attendance is wrong", "is the mid-term on Wednesday or Thursday", "why does my code do this". Someone reads each one, decides who should answer it, and forwards it. Forty emails a day, and the reading is the slow part.</p>
+      <p>Who answers what is already decided: extensions go to the coordinator, attendance to the class advisor, exams to the exam cell, subject doubts to the faculty. Only the reading is left, and AI can read. Below is what our desk forwarded after four test emails.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/college-email-desk/result-routed-emails.jpg" alt="The Gmail inbox with five forwarded emails, each subject starting [Course desk]: other from Aditya Menon, exam (URGENT) from Sana Iqbal, extension from Riya Sharma (twice), attendance from Karthik Rao. Each preview starts with the student, the urgency and an AI summary." width="1315" height="200" loading="lazy">
+      <figcaption>What you will have: each student email forwarded with its kind, its urgency and a one-line AI summary. (Riya's ran twice while we tested.)</figcaption></figure>
+    <div class="prose">
+      <p>The college, Greenfield College of Engineering, and its students are made up. Our pictures show n8n in its dark theme; if yours is light, the buttons are in the same places.</p>
+    </div>
+  </section>
+
+  <section id="need" data-rail="Before you start">
+    <div class="prose"><h2>Before you start</h2></div>
+    <div class="need"><ol>
+      <li><b>n8n running on your PC:</b> <a href="../blog/install-n8n-on-windows/">How to install n8n on Windows</a>.</li>
+      <li><b>A Gemini API key, connected in n8n:</b> <a href="../series/n8n/chapter1.html#s5">Chapter 1, step 5</a>.</li>
+      <li><b>Gmail and Google Sheets connected to n8n:</b> <a href="../series/n8n/chapter4.html">Chapter 4</a> shows the sign-in for both.</li>
+      <li><b>Sending items down different paths with a Switch:</b> <a href="../series/n8n/chapter5.html">Chapter 5</a>.</li>
+    </ol></div>
+  </section>
+
+  <section id="s1" data-rail="1 · Make the sheet">
+    <div class="step"><span class="n">1</span><h3>Make the sheet</h3>
+      <p>In Google Sheets, make a new sheet (we named ours <i>Course desk</i>). Rename its tab to <code>Student emails</code> and type these six headers in row 1, one per column:</p></div>
+    <div class="pr"><div class="pr-h"><span>Row 1, columns A to F</span><button type="button" class="pr-copy" data-for="h1">Copy</button></div><pre id="h1">Time	From	Name	Kind	Urgency	Summary</pre></div>
+    <div class="prose"><p>Click cell A1 and paste: the Copy button gives six words separated by tabs, so each lands in its own column.</p></div>
+    <div class="check"><b class="k">You should see</b>One row of headers, <i>Time</i> to <i>Summary</i>, and nothing under it. Every email the desk reads becomes one row here.</div>
+  </section>
+
+  <section id="s2" data-rail="2 · Import the desk">
+    <div class="step"><span class="n">2</span><h3>Import the desk and connect it</h3>
+      <p><a href="college-email-desk/workflow-public.json" download>Download the desk workflow</a>. In n8n, create a new workflow, click the <b class="ui">…</b> next to its name and choose <b class="ui">Import from File…</b>, then pick the file.</p></div>
+    <div class="prose">
+      <p>The file carries no sign-ins and no addresses of ours. Six nodes need yours:</p>
+      <ol>
+        <li><b>Gmail Trigger</b> and the four <b>To …</b> nodes: pick your Gmail credential. Where you see <code>yourname</code>, type your own Gmail name (the part before <code>@gmail.com</code>).</li>
+        <li><b>Google Gemini Chat Model</b>: pick your Gemini credential.</li>
+        <li><b>Log every email</b>: pick your Sheets credential, then your sheet under <i>Document</i> and <code>Student emails</code> under <i>Sheet</i>.</li>
+      </ol>
+      <p>Why <code>yourname+course@gmail.com</code>? Gmail delivers any address of the shape <code>yourname+anything@gmail.com</code> to <code>yourname@gmail.com</code>. So one inbox can play the course desk, the coordinator, the advisor, the exam cell and the faculty, and the <i>To</i> line still shows who each email was meant for.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/college-email-desk/run-exam-canvas.jpg" alt="The College email desk workflow in n8n: Gmail Trigger, Email as text, Basic LLM Chain with Google Gemini Chat Model and Structured Output Parser under it, Log every email, Switch with four outputs extension, attendance, exam and other, and four Gmail nodes To coordinator, To class advisor, To exam cell, To faculty. All lines are green; the exam line leads to To exam cell." width="1568" height="726" loading="lazy">
+      <figcaption>The desk after a run: the email went down the <i>exam</i> path.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>Eleven nodes from left to right, with the model and the parser hanging under the AI step, and no node showing a red warning triangle. A warning means a credential is still missing: open that node and pick one.</div>
+  </section>
+
+  <section id="s3" data-rail="3 · Import the test emails">
+    <div class="step"><span class="n">3</span><h3>Import the test emails</h3>
+      <p>You need students writing in. <a href="college-email-desk/test-emails-public.json" download>Download the test emails workflow</a> and import it into a second new workflow, the same way. In each of its four email nodes, pick your Gmail credential and change <code>yourname</code> to yours.</p></div>
+    <figure class="cc-shot"><img src="img/college-email-desk/test-emails-workflow.jpg" alt="A small n8n workflow: Send test emails, joined to four Gmail nodes: Email 1 Extension for Assignment 1, Email 2 Attendance shortage (Deactivated), Email 3 Mid-term exam date (Deactivated), Email 4 Question on lists (Deactivated)." width="1568" height="726" loading="lazy"></figure>
+    <div class="check"><b class="k">You should see</b>Four email nodes. Only <i>Email 1</i> is on; the other three say <i>(Deactivated)</i>, so one click sends one email.</div>
+  </section>
+
+  <section id="s4" data-rail="4 · Send the first email">
+    <div class="step"><span class="n">4</span><h3>Send the first student email</h3>
+      <p>In the test emails workflow, click <b class="ui">Execute</b> at the bottom of the canvas. Riya's email goes to <code>yourname+course@gmail.com</code>:</p></div>
+    <div class="pr"><div class="pr-h"><span>Riya's email</span></div><pre>Dear Sir, I was unwell on Thursday and could not finish Assignment 1. Could I have two more days, until Monday? I have attached a note from the doctor. Thank you, Riya Sharma, Roll 23CS041</pre></div>
+    <div class="check"><b class="k">You should see</b><i>Email 1</i> turns green. In your Gmail, a new email: <i>Extension for Assignment 1</i>, from <i>Riya Sharma</i>.</div>
+  </section>
+
+  <section id="s5" data-rail="5 · Run the desk">
+    <div class="step"><span class="n">5</span><h3>Run the desk once</h3>
+      <p>Open the desk workflow and click <b class="ui">Execute</b>. The Gmail Trigger fetches the newest email that matches its search, and the whole chain runs on it.</p></div>
+    <div class="prose"><p>Double-click <b>Gmail Trigger</b> to see what it fetched and how it searches.</p></div>
+    <figure class="cc-shot"><img src="img/college-email-desk/gmail-trigger-output.jpg" alt="The Gmail Trigger panel. In the middle: Poll Times Every Minute, Event Message Received, Simplify off, and Search: to:buildalong.demo+course@gmail.com -subject:&quot;[Course desk]&quot;. On the right, the output: headers with from Karthik Rao, to the +course address, subject Attendance shortage, and the text of his email." width="1568" height="726" loading="lazy">
+      <figcaption>From our run of Karthik's email (step 10). Our demo inbox stands where yours says <i>yourname</i>.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>Every node green, and on the right of the trigger one email: who sent it, its subject and its <i>text</i>. The search has two parts. <code>to:…+course@gmail.com</code> takes only mail sent to the desk. <code>-subject:"[Course desk]"</code> skips anything whose subject carries <i>[Course desk]</i>. Every email this workflow sends carries that tag, so the desk never reads its own forwards.</div>
+  </section>
+
+  <section id="s6" data-rail="6 · Read what AI decided">
+    <div class="step"><span class="n">6</span><h3>Read what AI decided</h3>
+      <p>Close the panel and double-click <b>Basic LLM Chain</b>. The prompt asks for four things: the kind of email (extension, attendance, exam, doubt or other), the urgency (high if a deadline or exam is within two days), the student's name, and a one-line summary.</p></div>
+    <figure class="cc-shot"><img src="img/college-email-desk/ai-chain-output.jpg" alt="The Basic LLM Chain panel. Left: the email as text from Sana Iqbal asking whether the Python mid-term is on Wednesday or Thursday. Middle: the prompt, You work at a college course desk. Read this email from a student. Right, under output: kind exam, urgency high, name Sana Iqbal, summary The student is seeking clarification on the conflicting information regarding the Python mid-term exam date." width="1568" height="726" loading="lazy">
+      <figcaption>From our run of Sana's email: four fields, not a paragraph.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>Under <i>output</i>, four fields: <i>kind</i>, <i>urgency</i>, <i>name</i>, <i>summary</i>. For Riya, ours said <i>extension</i> and <i>normal</i>. The <b>Structured Output Parser</b> under the chain holds one example answer, and AI must reply in that same shape. That is what lets the next steps pick out <code>output.kind</code> as exactly one word.</div>
+  </section>
+
+  <section id="s7" data-rail="7 · Check the sheet">
+    <div class="step"><span class="n">7</span><h3>Check the sheet</h3>
+      <p>Open your sheet. <b>Log every email</b> added one row, before any routing, so every email is on record whatever happens next.</p></div>
+    <figure class="cc-shot"><img src="img/college-email-desk/sheet-rows.jpg" alt="The Student emails tab with headers Time, From, Name, Kind, Urgency, Summary and five rows: Riya Sharma extension normal (twice), Karthik Rao attendance normal, Sana Iqbal exam high, Aditya Menon doubt normal, each with a one-line summary." width="1260" height="300" loading="lazy">
+      <figcaption>Our sheet after all four emails (Riya's ran twice while we tested).</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>A new row: the time (India time), who it came from, the name, the kind, the urgency and the summary.</div>
+  </section>
+
+  <section id="s8" data-rail="8 · Check the route">
+    <div class="step"><span class="n">8</span><h3>Check the route the Switch took</h3>
+      <p>Double-click <b>Switch</b>. It has three rules, each one comparing <code>output.kind</code> with one word: <i>extension</i>, <i>attendance</i>, <i>exam</i>. Click a rule to open it.</p></div>
+    <figure class="cc-shot"><img src="img/college-email-desk/switch-routes.jpg" alt="The Switch panel. Middle: Routing Rule 3 is open, the expression $('Basic LLM Chain').item.json.output.kind is equal to exam, output name exam; below, Fallback Output Extra Output, renamed other. Right: the Exam tab shows one item, Sana Iqbal, exam, high." width="1568" height="726" loading="lazy">
+      <figcaption>Sana's email matched rule 3 and left by the <i>exam</i> output.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>On the right, tabs for the four outputs. Riya's email sits under <i>Extension</i>. At the bottom, <i>Fallback Output: Extra Output</i>, renamed <i>other</i>: an email that matches no rule, such as a doubt, leaves by that fourth output instead of stopping.</div>
+  </section>
+
+  <section id="s9" data-rail="9 · Check the inbox">
+    <div class="step"><span class="n">9</span><h3>Check the forwarded email</h3>
+      <p>In Gmail, open the newest email whose subject starts with <i>[Course desk]</i>.</p></div>
+    <figure class="cc-shot"><img src="img/college-email-desk/routed-email.jpg" alt="A Gmail message: subject [Course desk] exam (URGENT) from Sana Iqbal, from Course desk, to the +examcell address. Body: Student Sana Iqbal, Urgency high, AI summary, then --- the email --- with Sana's original email." width="790" height="350" loading="lazy">
+      <figcaption>The exam cell's copy of Sana's email.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>For Riya: <i>[Course desk] extension from Riya Sharma</i>, sent to <code>yourname+coordinator@gmail.com</code>. The body starts with the student, the urgency and the AI summary, then Riya's email in full. When urgency is high, the subject adds <i>(URGENT)</i>.</div>
+  </section>
+
+  <section id="s10" data-rail="10 · The other three">
+    <div class="step"><span class="n">10</span><h3>Send the other three, one at a time</h3>
+      <p>In the test emails workflow, click <i>Email 1</i> and press <b class="ui">D</b> to switch it off; click <i>Email 2</i> and press <b class="ui">D</b> to switch it on. Click <b class="ui">Execute</b>. Then run the desk again, as in step 5. Do the same for Email 3 and Email 4.</p></div>
+    <div class="prose">
+      <p>One at a time, because <b class="ui">Execute</b> on the desk fetches only the newest matching email. Here is what ours did:</p>
+    </div>
+    <div class="cheat"><table>
+      <tr><th>Email</th><th>AI said</th><th>Went to</th></tr>
+      <tr><td>Riya: two more days for Assignment 1</td><td>extension, normal</td><td>coordinator</td></tr>
+      <tr><td>Karthik: attendance shows 68%</td><td>attendance, normal</td><td>class advisor</td></tr>
+      <tr><td>Sana: mid-term on Wednesday or Thursday?</td><td>exam, high</td><td>exam cell, with (URGENT)</td></tr>
+      <tr><td>Aditya: why does my list not change?</td><td>doubt, normal</td><td>faculty, by the <i>other</i> output</td></tr>
+    </table></div>
+    <figure class="cc-shot"><img src="img/college-email-desk/run-other-canvas.jpg" alt="The desk workflow after Aditya's email: all lines green, the Switch's other output leads to To faculty, which shows 1 item." width="1568" height="726" loading="lazy">
+      <figcaption>Aditya's doubt matched no rule and left by <i>other</i>, to the faculty.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>Four rows in the sheet and four <i>[Course desk]</i> emails, each to a different person. Your urgency may differ from ours: AI judges it fresh on every run, and Riya's "until Monday" sits right on the two-day line.</div>
+    <div class="prose">
+      <p>To let the desk run by itself, click <b class="ui">Publish</b> on the desk workflow: the Gmail Trigger then checks every minute and takes every new email. When you are done testing, unpublish it, or it keeps checking.</p>
+    </div>
+  </section>
+
+  <section id="red" data-rail="If it went red">
+    <div class="confuse">
+      <div class="lbl">If it went red</div>
+      <p>Double-click the red node: the reason is on the right, under <i>OUTPUT</i>. The usual ones:</p>
+      <p><b>Gmail Trigger says no data, or fetches an old email.</b> The newest email to the course address was not there yet. Check Gmail for the test email, then run again. Check that <code>yourname</code> is your Gmail name in the search.</p>
+      <p><b>Log every email says the sheet was not found.</b> Open it, pick your sheet under <i>Document</i> and the tab again under <i>Sheet</i>. If the column boxes empty out, fill each from the left (drag the fields under <i>Basic LLM Chain › output</i>), or import the workflow again and pick the tab before anything else.</p>
+      <p><b>Basic LLM Chain says the output could not be parsed.</b> AI answered outside the example's shape. Run again; if it keeps happening, check that the <i>Structured Output Parser</i> is still joined to the chain.</p>
+      <p><b>The message mentions a quota, or the number 429.</b> Your Gemini key has reached Google's limit for now. Wait a minute and run again.</p>
+      <p><b>The desk keeps reading its own forwards.</b> The <code>-subject:"[Course desk]"</code> part of the trigger's search is missing, or a <i>To …</i> node's subject no longer starts with <i>[Course desk]</i>.</p>
+    </div>
+  </section>
+
+  <section id="download" data-rail="Download the workflow">
+    <div class="prose">
+      <h2>Download the workflow</h2>
+      <ol>
+        <li><a href="college-email-desk/workflow-public.json" download>Download the desk workflow</a> and <a href="college-email-desk/test-emails-public.json" download>the test emails workflow</a> (small JSON files).</li>
+        <li>In n8n, create a new workflow, click the <b class="ui">…</b> next to its name and choose <b class="ui">Import from File…</b>.</li>
+        <li>The files carry no sign-ins. Pick your Gmail, Sheets and Gemini credentials, your sheet and the tab <i>Student emails</i>, and change <code>yourname</code> to your Gmail name, as in step 2.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="practice" data-rail="Practice">
+    <div class="next">
+      <div class="lbl">Practice</div>
+      <h3>Give fee questions their own desk</h3>
+      <p style="font-size:var(--fs-cap);color:var(--slate)">Students also write about fees: "the portal shows a late fine I already paid". Add a fifth kind, <i>fees</i>, that goes to <code>yourname+accounts@gmail.com</code>. You will change three places: the prompt's list of kinds, the Switch, and a new Gmail node. Before you run it, write a fee email of your own in the test emails workflow, and guess which output it will leave by if you forget the Switch.</p>
+    </div>
+  </section>
+
+  <section class="lwa-refs" id="refs"><div class="prose"><h2>References</h2></div><ol>
+    <li><b>n8n</b> · <i>Gmail Trigger node</i> <a href="https://docs.n8n.io/integrations/builtin/trigger-nodes/n8n-nodes-base.gmailtrigger/" rel="noopener">https://docs.n8n.io/integrations/builtin/trigger-nodes/n8n-nodes-base.gmailtrigger/</a></li>
+    <li><b>n8n</b> · <i>Structured Output Parser node</i> <a href="https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.outputparserstructured/" rel="noopener">https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.outputparserstructured/</a></li>
+    <li><b>n8n</b> · <i>Switch node</i> <a href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.switch/" rel="noopener">https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.switch/</a></li>
+    <li><b>My own recording</b> · <i>5 Dec 2026, n8n 2.49.9, Windows 11, gemini-3.1-flash-lite</i> <span class="why">The pictures and all four answers.</span></li>
+  </ol></section>
+  </main>
+</div>
+<script>
+document.querySelectorAll('.pr-copy').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = document.getElementById(b.dataset.for).textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
+      b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+    }, function () { b.textContent = 'Select and copy'; });
+  });
+});
+</script>
+<script src="../assets/railspy.js?v=1"></script>
+</body>
+</html>

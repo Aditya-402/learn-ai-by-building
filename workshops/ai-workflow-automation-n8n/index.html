@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="canonical" href="https://learnwithadi.com/workshops/ai-workflow-automation-n8n/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Workflow Automation & No-Code Logic with n8n — Learn AI by Building</title>
+<meta name="description" content="Slides on n8n automation with AI: triggers and nodes, simple vs agentic prompts, IF and Switch, and two projects to build.">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/site.css?v=8">
+<link rel="stylesheet" href="../../assets/unit.css?v=8">
+<link rel="stylesheet" href="../../assets/nav.css?v=1">
+<style>
+.slides{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:8px 0 0}
+.slides figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.slides img{display:block;width:100%;height:auto}
+.slides figcaption{font-size:var(--fs-sm);color:var(--muted);padding:6px 10px}
+.dl{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 4px}
+.dl a{display:inline-block;padding:10px 18px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-weight:600}
+.dl a.main{background:var(--accent);color:#fff}
+</style>
+</head>
+<body>
+<header class="top nav2"><div class="top-in">
+  <a class="lwa-home" href="../../index.html"><img src="../../assets/wordmark-maroon.svg?v=1" alt="Learn AI by Building — home"></a>
+  <nav class="nav2-links" aria-label="Main"><a href="../../index.html">Home</a><a href="../../series/index.html">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a></nav>
+  <span class="nav2-auth" data-lwa-auth></span>
+  <details class="nav2-menu"><summary>Menu</summary><div class="m"><a href="../../index.html">Home</a><a href="../../series/index.html">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a><span class="nav2-auth-m" data-lwa-auth></span></div></details>
+</div></header>
+<header class="masthead">
+  <div class="masthead-in">
+    <div class="title-block">
+      <div class="eyebrow">Workshop material · n8n and AI</div>
+      <h1>AI Workflow Automation &amp; No-Code Logic with n8n</h1>
+      <p class="standfirst">Slides on n8n: what an automation tool does, where AI adds the harder logic, and two builds a college course desk can use.</p>
+    </div>
+  </div>
+</header>
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-h">Contents</div>
+    <a href="#deck" class="on">The slides</a><a href="#download">Download</a><a href="#build">Build it yourself</a>
+  </nav>
+  <main>
+  <section id="deck">
+    <div class="prose">
+      <h2>The slides</h2>
+      <p>Thirteen slides. Click any slide to see it larger.</p>
+    </div>
+    <div class="slides">
+      <figure><a href="slides/01-cover.jpg"><img src="slides/01-cover.jpg" alt="Slide 1: Cover" loading="lazy"></a><figcaption>1 · Cover</figcaption></figure>
+      <figure><a href="slides/02-problem.jpg"><img src="slides/02-problem.jpg" alt="Slide 2: The problem" loading="lazy"></a><figcaption>2 · The problem</figcaption></figure>
+      <figure><a href="slides/03-n8n-ai.jpg"><img src="slides/03-n8n-ai.jpg" alt="Slide 3: n8n, with AI on top" loading="lazy"></a><figcaption>3 · n8n, with AI on top</figcaption></figure>
+      <figure><a href="slides/04-prompt-agent.jpg"><img src="slides/04-prompt-agent.jpg" alt="Slide 4: Simple prompt vs agentic prompt" loading="lazy"></a><figcaption>4 · Simple prompt vs agentic prompt</figcaption></figure>
+      <figure><a href="slides/05-words.jpg"><img src="slides/05-words.jpg" alt="Slide 5: The n8n words" loading="lazy"></a><figcaption>5 · The n8n words</figcaption></figure>
+      <figure><a href="slides/06-triggers.jpg"><img src="slides/06-triggers.jpg" alt="Slide 6: Triggers" loading="lazy"></a><figcaption>6 · Triggers</figcaption></figure>
+      <figure><a href="slides/07-project-a.jpg"><img src="slides/07-project-a.jpg" alt="Slide 7: Project: submission log" loading="lazy"></a><figcaption>7 · Project: submission log</figcaption></figure>
+      <figure><a href="slides/08-project-b.jpg"><img src="slides/08-project-b.jpg" alt="Slide 8: Project: college email desk" loading="lazy"></a><figcaption>8 · Project: college email desk</figcaption></figure>
+      <figure><a href="slides/09-if-switch.jpg"><img src="slides/09-if-switch.jpg" alt="Slide 9: IF or Switch" loading="lazy"></a><figcaption>9 · IF or Switch</figcaption></figure>
+      <figure><a href="slides/10-challenge.jpg"><img src="slides/10-challenge.jpg" alt="Slide 10: Challenge: attendance alerts" loading="lazy"></a><figcaption>10 · Challenge: attendance alerts</figcaption></figure>
+      <figure><a href="slides/11-watchouts.jpg"><img src="slides/11-watchouts.jpg" alt="Slide 11: Watch-outs" loading="lazy"></a><figcaption>11 · Watch-outs</figcaption></figure>
+      <figure><a href="slides/12-links.jpg"><img src="slides/12-links.jpg" alt="Slide 12: Set up, then build along" loading="lazy"></a><figcaption>12 · Set up, then build along</figcaption></figure>
+      <figure><a href="slides/13-close.jpg"><img src="slides/13-close.jpg" alt="Slide 13: Try it" loading="lazy"></a><figcaption>13 · Try it</figcaption></figure>
+    </div>
+  </section>
+  <section id="download">
+    <div class="prose">
+      <h2>Download</h2>
+      <p>Free to use for your own teaching. The PDF keeps the text selectable; the PowerPoint file has one picture per slide, with speaker notes.</p>
+    </div>
+    <div class="dl">
+      <a class="main" href="ai-workflow-automation-n8n.pdf" download>Download the PDF</a>
+      <a href="ai-workflow-automation-n8n.pptx" download>Download the PowerPoint</a>
+    </div>
+  </section>
+  <section id="build">
+    <div class="prose">
+      <h2>Build it yourself</h2>
+      <p>Both builds on the slides have their own step-by-step page, with pictures and the finished workflow to download:</p>
+      <ul>
+        <li><a href="../../projects/assignment-submission-log.html">Assignment submission log</a>: a form, a deadline check, a sheet and an email.</li>
+        <li><a href="../../projects/college-email-desk.html">College email desk</a>: AI reads each student email and sends it to the right person.</li>
+      </ul>
+      <p>New to n8n? Start with the <a href="../../series/n8n/index.html">Building Automations with n8n</a> series.</p>
+    </div>
+  </section>
+  </main>
+</div>
+<footer class="nav2-foot"><div class="fi">
+  <a href="../../index.html"><img src="../../assets/wordmark.svg?v=2" alt="Learn AI by Building — home"></a>
+  <nav aria-label="Footer"><a href="../../index.html">Home</a><a href="../../series/index.html">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a><a href="https://www.youtube.com/@learn-ai-by-building" rel="noopener">YouTube</a><a href="../../privacy.html">Privacy</a></nav>
+  <span class="by">Learn AI by Building · by Adi (Aditya)</span>
+</div></footer>
+<script src="../../assets/site-config.js"></script>
+<script src="../../assets/analytics.js?v=1" defer></script>
+</body>
+</html>

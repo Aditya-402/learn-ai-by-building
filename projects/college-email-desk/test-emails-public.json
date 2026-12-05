@@ -1,0 +1,171 @@
+{
+  "name": "College email desk · test emails",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "id": "403b0ff8-d789-4fa1-8559-6f1a2cc66b16",
+      "name": "Send test emails"
+    },
+    {
+      "parameters": {
+        "sendTo": "yourname+course@gmail.com",
+        "subject": "Extension for Assignment 1",
+        "emailType": "text",
+        "message": "Dear Sir, I was unwell on Thursday and could not finish Assignment 1. Could I have two more days, until Monday? I have attached a note from the doctor. Thank you, Riya Sharma, Roll 23CS041",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Riya Sharma"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        260,
+        -100
+      ],
+      "id": "1583193d-67fd-47fa-b38e-b02b645533ea",
+      "name": "Email 1: Extension for Assignment 1",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail account"
+        }
+      },
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "sendTo": "yourname+course@gmail.com",
+        "subject": "Attendance shortage",
+        "emailType": "text",
+        "message": "Hello Sir, my attendance portal shows 68% in Python. I was at the hackathon for three days last week with permission. Can this be corrected? Regards, Karthik, 23CS017",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Karthik Rao"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        260,
+        100
+      ],
+      "id": "48e953fa-cbe9-42e3-a1de-9e9ee5f9feec",
+      "name": "Email 2: Attendance shortage",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sendTo": "yourname+course@gmail.com",
+        "subject": "Mid-term exam date",
+        "emailType": "text",
+        "message": "Sir, is the Python mid-term on Wednesday or Thursday? The notice board and the WhatsApp group say different days. Thanks, Sana",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Sana Iqbal"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        260,
+        300
+      ],
+      "id": "e8c08777-f555-4328-9507-18e9837a6ee0",
+      "name": "Email 3: Mid-term exam date",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sendTo": "yourname+course@gmail.com",
+        "subject": "Question on lists",
+        "emailType": "text",
+        "message": "Sir, in today's class you said lists are mutable. Why does my function not change the list when I write lst = lst + [4] inside it? Aditya",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Aditya Menon"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        260,
+        500
+      ],
+      "id": "dae328bb-d440-4700-836d-8827bcb7b766",
+      "name": "Email 4: Question on lists",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## Test emails for the college email desk\nEach node sends one made-up student email to the course desk. Enable one (D key), Execute, then run **College email desk**.",
+        "height": 180,
+        "width": 480,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -360
+      ],
+      "id": "9ea34f6d-314b-4bed-b738-bef556bc3491",
+      "name": "Note d594"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Send test emails": {
+      "main": [
+        [
+          {
+            "node": "Email 1: Extension for Assignment 1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email 2: Attendance shortage",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email 3: Mid-term exam date",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email 4: Question on lists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  },
+  "tags": []
+}
