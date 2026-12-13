@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="canonical" href="https://learnwithadi.com/blog/install-docker-on-windows/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How do I install Docker on Windows? — Learn AI by Building</title>
+<meta name="description" content="Docker runs apps in containers, sealed boxes that hold an app and everything it needs. By the end of this post, Docker Desktop is installed, starts by itself when you sign in, and answers Hello from Docker.">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/site.css?v=8">
+<link rel="stylesheet" href="../../assets/unit.css?v=8">
+<link rel="stylesheet" href="../../assets/blog.css?v=8">
+<link rel="stylesheet" href="../../assets/nav.css?v=1">
+<style>
+  /* figures (WE-167): column width, or a small crop at its own size, centred, caption centred */
+  figure.shot{margin:22px 0;max-width:100%;text-align:center}
+  .shot img,.shot video{display:block;width:100%;height:auto;margin:0 auto;border-radius:10px;border:1px solid var(--line)}
+  .shot.small img{width:auto;max-width:min(100%,480px)}
+  .shot figcaption{text-align:center;margin-top:8px}
+  /* step pages (WE-165): You should see, What you need; the copy box as on the series chapters */
+  .check{border-left:3px solid #2f5a45;background:#e4ede6;padding:10px 16px;border-radius:0 10px 10px 0;margin:10px 0 0;max-width:100%;font-size:var(--fs-cap);color:#24412f}
+  .check b.k{display:block;font-size:var(--fs-xs);letter-spacing:.12em;text-transform:uppercase;color:#2f5a45;margin-bottom:2px}
+  .check code{white-space:pre-wrap}
+  .need{max-width:100%;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:6px 20px 12px}
+  .need ul{margin:8px 0 0;padding-left:22px}.need li{margin:8px 0}
+  .pr{margin:12px 0 18px;max-width:100%}
+  .pr-h{display:flex;justify-content:space-between;align-items:center;background:#2f323b;color:#c9bfcb;font-size:var(--fs-xs);letter-spacing:.08em;text-transform:uppercase;padding:6px 10px 6px 14px;border-radius:10px 10px 0 0;margin-top:6px}
+  .pr pre{margin:0;background:#23262e;color:#ece4d8;font-family:var(--mono);font-size:var(--fs-sm);padding:12px 14px;border-radius:0 0 10px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .pr-copy{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:4px 12px;font-size:var(--fs-xs);cursor:pointer;letter-spacing:.04em;text-transform:none}
+  .pr-copy:hover{filter:brightness(1.1)}
+</style>
+</head>
+<body data-lwa-course="blog" data-lwa-chapter="install-docker-on-windows">
+<header class="top nav2"><div class="top-in">
+  <a class="lwa-home" href="../../index.html"><img src="../../assets/wordmark-maroon.svg?v=1" alt="Learn AI by Building — home"></a>
+  <nav class="nav2-links" aria-label="Main"><a href="../../index.html">Home</a><a href="../../series/index.html">Series</a><a href="../../blog/index.html" aria-current="page">Blog</a><a href="../../connect.html">Connect</a></nav>
+  <span class="nav2-auth" data-lwa-auth></span>
+  <details class="nav2-menu"><summary>Menu</summary><div class="m"><a href="../../index.html">Home</a><a href="../../series/index.html">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a><a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp channel</a><span class="nav2-auth-m" data-lwa-auth></span></div></details>
+</div></header>
+<header class="masthead">
+  <div class="masthead-in">
+    <div class="title-block">
+      <span class="blog-label how">How do I…?</span>
+      <h1>How do I install Docker on Windows?</h1>
+      <p class="standfirst">Docker runs apps in containers, sealed boxes that hold an app and everything it needs. By the end of this post, Docker Desktop is installed, starts by itself when you sign in, and answers Hello from Docker.</p>
+      <div class="facts">
+        <div><b>Read</b>~5 min</div>
+        <div><b>Steps</b>10, 9 with a picture or a clip</div>
+        <div><b>Watch</b>2:41 video</div>
+        <div><b>Needs</b>a Windows PC, a few GB of disk, one restart</div>
+        <div><b>Published</b>13 Dec 2026</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-h">Contents</div>
+    <a class="on" href="#video">Watch the video</a>
+    <a href="#result">What you will have</a>
+    <a href="#need">What you need</a>
+    <a href="#wsl">1. WSL first</a>
+    <a href="#install">2. Install Docker Desktop</a>
+    <a href="#first">3. The first start</a>
+    <a href="#check">4. Check that it works</a>
+    <a href="#red">If it went red</a>
+    <a href="#takeaway">The takeaway</a>
+    <a href="#refs">References</a>
+  </nav>
+
+  <main>
+
+  <section id="video">
+    <!-- TODO(video-id): put the embed back when the video is public (iframe youtube-nocookie.com/embed/ID?rel=0, as the
+         n8n How To, with "Prefer to watch first? This post goes with the video (2:41)."), and the "Watch" link in the
+         chapter nav below. -->
+    <p class="video-cap">The video for this post (2:41) comes out on YouTube soon.</p>
+    <p class="yt-sub"><a href="https://www.youtube.com/@learn-ai-by-building?sub_confirmation=1" rel="noopener">Subscribe on YouTube</a></p>
+  </section>
+
+  <section id="result">
+    <div class="prose">
+      <h2>What you will have</h2>
+      <p>Docker runs each app inside a container: a sealed box with the app and everything it needs. So the app runs the same way on any PC. Many tools, such as databases and AI models, come ready-made as containers.</p>
+      <p>You install Docker Desktop once. At the end, one command fetches a tiny test app, runs it, and it greets you:</p>
+    </div>
+    <figure class="shot">
+      <img src="img/result.jpg" alt="A terminal, enlarged: Status: Downloaded newer image for hello-world:latest, then Hello from Docker! This message shows that your installation appears to be working correctly." width="1100" height="231" loading="lazy">
+      <figcaption>The goal. Check your own result against this.</figcaption>
+    </figure>
+  </section>
+
+  <section id="need">
+    <div class="prose"><h2>What you need</h2></div>
+    <div class="need"><ul>
+      <li>A Windows 10 or 11 PC, 64-bit, where you can say yes to an administrator prompt.</li>
+      <li>A few GB of free disk and an internet connection. The installer alone is about 580 MB.</li>
+      <li>One restart, after the WSL step.</li>
+      <li>No Docker account, and no card.</li>
+    </ul></div>
+    <div class="prose">
+      <p>Docker Desktop is free for personal use, education and small businesses. A paid plan is only for large companies. In Docker's words, that means <i>"a company of more than 250 employees OR more than $10 million in annual revenue"</i>.</p>
+      <p>Docker also asks for 8 GB of memory, and for virtualization switched on in the PC's settings. To check it, press <b class="ui">Ctrl+Shift+Esc</b> to open Task Manager, click <b class="ui">Performance</b>, then <b class="ui">CPU</b>: below the graph it should say <i>Virtualization: Enabled</i>. If it is off, Docker tells you too; see <a href="#red">If it went red</a>.</p>
+    </div>
+  </section>
+
+  <section id="wsl">
+    <div class="prose">
+      <h2>1. WSL first</h2>
+      <p>Docker's containers run on Linux. WSL, the Windows Subsystem for Linux, is the Linux that comes with Windows. Docker needs it, so we install it first.</p>
+    </div>
+
+    <div class="step"><span class="n">1</span><h3>Open the terminal as administrator</h3>
+      <p>The terminal is a window where you type commands instead of clicking. Right-click the Start button and choose <b class="ui">Terminal (Admin)</b>. On Windows 10 the same menu says <b class="ui">Windows PowerShell (Admin)</b>; choose that. Windows asks whether this app may make changes to your PC: click <b class="ui">Yes</b>.</p></div>
+    <figure class="shot small">
+      <img src="img/terminal-admin.jpg" alt="The menu of a right-click on the Start button: Installed apps, Power Options and so on, then Terminal and Terminal (Admin), with the pointer on Terminal (Admin)" width="226" height="566" loading="lazy">
+      <figcaption>Terminal (Admin), just below Terminal.</figcaption>
+    </figure>
+    <div class="check"><b class="k">You should see</b>A window whose title starts with <i>Administrator:</i>. Ours says <i>Administrator: Command Prompt</i>; yours may say <i>Windows PowerShell</i>. The next command works in both.</div>
+
+    <div class="step"><span class="n">2</span><h3>Install WSL with one command</h3>
+      <p>Type this command and press Enter:</p></div>
+    <div class="pr"><div class="pr-h"><span>Type into the administrator terminal</span><button type="button" class="pr-copy" data-for="c1">Copy</button></div><pre id="c1">wsl --install</pre></div>
+    <div class="prose">
+      <p>WSL downloads first, with a progress bar, then installs. If the bar sits at one percentage for a long time, Windows is fetching a part. Leave it running.</p>
+    </div>
+    <figure class="shot">
+      <img src="img/wsl-done.jpg" alt="The terminal after wsl --install: Downloading: Windows Subsystem for Linux 3.0.5, Installing, Windows Subsystem for Linux 3.0.5 has been installed, then twice: The requested operation is successful. Changes will not be effective until the system is rebooted." width="1880" height="226" loading="lazy">
+      <figcaption>WSL is installed and waits for a restart. Your version number may be newer.</figcaption>
+    </figure>
+    <div class="check"><b class="k">You should see</b><i>Windows Subsystem for Linux … has been installed</i>, then <i>The requested operation is successful. Changes will not be effective until the system is rebooted.</i></div>
+    <div class="prose">
+      <p><b>Keep this command.</b> If Docker ever says that WSL is not installed, this one command is the fix.</p>
+    </div>
+
+    <div class="step"><span class="n">3</span><h3>Restart the PC</h3>
+      <p>Save your work, then Start, the power button, <b class="ui">Restart</b>. Sign in again as usual.</p>
+      <p>After the restart, some PCs open an Ubuntu window that asks for a user name. Type any name and password, or close it; Docker does not need it.</p></div>
+  </section>
+
+  <section id="install">
+    <div class="prose"><h2>2. Install Docker Desktop</h2></div>
+
+    <div class="step"><span class="n">4</span><h3>Download Docker Desktop for Windows</h3>
+      <p>Go to <a href="https://www.docker.com/products/docker-desktop/" rel="noopener">Docker Desktop on docker.com</a>. On the <b class="ui">Windows</b> tab, click <b class="ui">Download for Windows (AMD64)</b>. That is the right one for most PCs. A PC with an Arm chip takes the link under it, <i>Download for Windows (ARM64)</i>.</p>
+      <p>Not sure which you have? Open <b class="ui">Settings</b>, <b class="ui">System</b>, <b class="ui">About</b>: <i>System type</i> says x64 (take AMD64) or ARM64.</p></div>
+    <figure class="shot small">
+      <img src="img/docker-download.jpg" alt="docker.com: the tabs MAC, WINDOWS, LINUX with WINDOWS picked, the button Download for Windows (AMD64), About Docker Desktop, and the line On ARM? Download for Windows (ARM64)" width="480" height="129" loading="lazy">
+      <figcaption>The Windows tab and its download button.</figcaption>
+    </figure>
+    <div class="check"><b class="k">You should see</b>Your browser downloads <i>Docker Desktop Installer.exe</i>, about 580 MB.</div>
+
+    <div class="step"><span class="n">5</span><h3>Run the installer: Per-user, with WSL 2</h3>
+      <p>Open your Downloads folder (File Explorer, <b class="ui">Downloads</b>) and double-click <i>Docker Desktop Installer.exe</i>. A window called <i>Configuration</i> asks two things:</p></div>
+    <div class="prose">
+      <ul>
+        <li>Keep <b class="ui">Per-user installation (Recommended)</b>. It installs Docker for you alone and needs no administrator password.</li>
+        <li>Under it, pick <b class="ui">WSL 2</b>. On some PCs <i>Docker VMM</i> is picked at first: switch it to WSL 2, the Linux you installed in step 2.</li>
+      </ul>
+      <p><i>Add shortcut to desktop</i> is up to you. Then click <b class="ui">OK</b>.</p>
+    </div>
+    <figure class="shot small">
+      <img src="img/installer-config.jpg" alt="The Docker Desktop installer's Configuration window: Per-user installation (Recommended) picked, with WSL 2 picked under it rather than Docker VMM; All-users installation (Requires password) not picked; Add shortcut to desktop unticked; Cancel and OK" width="480" height="398" loading="lazy">
+      <figcaption>Per-user installation, and WSL 2 under it.</figcaption>
+    </figure>
+
+    <div class="step"><span class="n">6</span><h3>Wait, then Close</h3>
+      <p>The installer unpacks and installs for a few minutes. When it says <i>Installation succeeded</i>, click <b class="ui">Close</b>. No restart is needed this time.</p></div>
+    <figure class="shot small">
+      <img src="img/install-done.jpg" alt="The installer window Docker Desktop 4.102.0 with the line Installation succeeded and the Close button" width="480" height="215" loading="lazy">
+      <figcaption>Installation succeeded. Your version number may be newer.</figcaption>
+    </figure>
+  </section>
+
+  <section id="first">
+    <div class="prose"><h2>3. The first start</h2></div>
+
+    <div class="step"><span class="n">7</span><h3>Open Docker Desktop, and accept the agreement</h3>
+      <p>Open the Start menu, type <i>docker</i>, and open <b class="ui">Docker Desktop</b>. First comes the <i>Docker Subscription Service Agreement</i>. Its second paragraph is the licence line from <a href="#need">What you need</a>: only large companies pay. Click <b class="ui">Accept</b>.</p></div>
+    <figure class="shot">
+      <img src="img/agreement.jpg" alt="Docker Subscription Service Agreement: By selecting accept, you agree to the Subscription Service Agreement and the other terms. Commercial use of Docker Desktop at a company of more than 250 employees OR more than $10 million in annual revenue requires a paid subscription (Pro, Team, or Business). Buttons View Full Terms, Accept and Close." width="800" height="286" loading="lazy">
+      <figcaption>The agreement. The paid plan is for large companies only.</figcaption>
+    </figure>
+
+    <div class="step"><span class="n">8</span><h3>Skip signing in</h3>
+      <p>Next, <i>Welcome to Docker</i> offers to sign you in. You need no Docker account for anything on this page. Click <b class="ui">Skip</b>, top right. If Docker Desktop asks you to sign in later, click <b class="ui">Skip</b> again.</p></div>
+    <figure class="shot small">
+      <img src="img/welcome-skip.jpg" alt="Welcome to Docker, with tabs Work and Personal, a Work email address box, Continue, sign-in buttons for Google and GitHub, Create an account, and the Skip link at the top right" width="480" height="405" loading="lazy">
+      <figcaption>Skip is the small link at the top right.</figcaption>
+    </figure>
+    <div class="check"><b class="k">You should see</b>Docker Desktop on its <i>Containers</i> page, which is empty for now. At the bottom left it says <i>Engine running</i>.</div>
+    <figure class="shot">
+      <img src="img/main-window.jpg" alt="Docker Desktop's main window, enlarged in two parts: at the top, the docker logo, the menu with Gordon and Containers, the Containers page, and at the top right the help, bell, learning, gear and apps icons and Sign in; at the bottom left, Engine running, then RAM 1.36 GB, CPU 0.00%" width="1100" height="375" loading="lazy">
+      <figcaption>The gear opens Settings; Engine running is at the bottom left.</figcaption>
+    </figure>
+
+    <div class="step"><span class="n">9</span><h3>Turn on Start Docker Desktop when you sign in</h3>
+      <p>Click the gear at the top right, which opens <b class="ui">Settings</b> on <i>General</i>. The first switch, <b class="ui">Start Docker Desktop when you sign in to your computer</b>, is off at first. Switch it on, then click <b class="ui">Apply</b> at the bottom.</p></div>
+    <figure class="shot">
+      <img src="img/start-on-signin.jpg" alt="Docker Desktop Settings, enlarged: under General, Start Docker Desktop when you sign in to your computer, marked Modified, with its switch on; then the bottom bar with 1 unsaved change, Discard, and the Apply button being clicked" width="1100" height="409" loading="lazy">
+      <figcaption>The switch, then Apply.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>Why turn it on? Docker's commands work only while Docker Desktop runs. With this switch on, it starts by itself each time you sign in to the PC.</p>
+    </div>
+  </section>
+
+  <section id="check">
+    <div class="prose"><h2>4. Check that it works</h2></div>
+
+    <div class="step"><span class="n">10</span><h3>Run hello-world</h3>
+      <p>Open a new terminal: right-click Start, then <b class="ui">Terminal</b>. It needs no administrator this time. Type this command and press Enter:</p></div>
+    <div class="pr"><div class="pr-h"><span>Type into the terminal</span><button type="button" class="pr-copy" data-for="c2">Copy</button></div><pre id="c2">docker run hello-world</pre></div>
+    <figure class="shot">
+      <video src="img/hello-world.mp4" poster="img/hello-world-poster.jpg" controls muted playsinline preload="metadata" aria-label="In the terminal, docker run hello-world is typed and Enter pressed; Docker answers Unable to find image hello-world:latest locally, pulls it from library/hello-world, and prints Hello from Docker! This message shows that your installation appears to be working correctly." width="820" height="474"></video>
+      <figcaption>The short wait after Enter is cut out. Your line starts with your own folder, such as C:\Users\you&gt;.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>Docker cannot find the app on your PC, so it downloads it from Docker Hub. Then it runs it in a container, and the app prints its message.</p>
+    </div>
+    <div class="check"><b class="k">You should see</b><i>Unable to find image 'hello-world:latest' locally</i>, a few download lines, then <i>Hello from Docker! This message shows that your installation appears to be working correctly.</i> Your installation works.</div>
+  </section>
+
+  <section id="red">
+    <div class="confuse">
+      <div class="lbl">If it went red</div>
+      <p><b>WSL is missing:</b> Docker Desktop says WSL is not installed, or needs an update. Open the terminal as administrator (step 1), run <code>wsl --install</code> again, and restart the PC.</p>
+      <p><b>'docker' is not recognized:</b> that terminal window was open before Docker was installed, so it does not know the command yet. Close it, open a new terminal, and run the command again.</p>
+      <p><b>Docker cannot connect:</b> the error may also mention the Docker daemon. Docker Desktop is not running. Open it from the Start menu, wait until it says <i>Engine running</i>, and try again.</p>
+      <p><b>Virtualization is off:</b> Docker Desktop says it is not enabled. It is a setting in the PC's BIOS or UEFI, before Windows starts. <a href="https://docs.docker.com/desktop/troubleshoot-and-support/troubleshoot/topics/" rel="noopener">Docker's troubleshooting page</a> shows how to check it.</p>
+    </div>
+  </section>
+
+  <section id="takeaway">
+    <div class="prose">
+      <h2>The takeaway</h2>
+      <ol>
+        <li>WSL comes first: <code>wsl --install</code> as administrator, then one restart.</li>
+        <li>Docker Desktop: Per-user installation with WSL 2, Accept, Skip, and start it when you sign in.</li>
+        <li><code>docker run hello-world</code> proves it works.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="lwa-refs" id="refs">
+    <div class="prose">
+      <h2>References</h2>
+      <p>Where each step and claim on this page comes from. Checked on 13 Dec 2026.</p>
+    </div>
+    <ol>
+      <li><b>Docker</b> — <i>Install Docker Desktop on Windows</i>. <span class="why">WSL 2 as the backend, the Per-user and All-users installations, 8 GB of memory and virtualization in the BIOS.</span> <a href="https://docs.docker.com/desktop/setup/install/windows-install/" rel="noopener">link</a></li>
+      <li><b>Docker</b> — <i>Docker Desktop license agreement</i>. <span class="why">Free for small businesses (fewer than 250 employees and less than $10 million in annual revenue), personal use and education.</span> <a href="https://docs.docker.com/subscription/desktop-license/" rel="noopener">link</a></li>
+      <li><b>Microsoft</b> — <i>How to install Linux on Windows with WSL</i>. <span class="why">wsl --install in an administrator terminal, then a restart.</span> <a href="https://learn.microsoft.com/en-us/windows/wsl/install" rel="noopener">link</a></li>
+      <li><b>Docker Hub</b> — <i>hello-world</i>. <span class="why">The tiny test image that prints Hello from Docker.</span> <a href="https://hub.docker.com/_/hello-world" rel="noopener">link</a></li>
+      <li><b>My own install</b> — <i>the recording for the video, Windows 11, 10-12 Dec 2026</i>. <span class="why">WSL 3.0.5, Docker Desktop 4.102.0 (Per-user, WSL 2), the agreement's words, the setting and the hello-world output on this page.</span></li>
+    </ol>
+  </section>
+
+  <section class="keep" aria-label="Follow along"><p class="follow">New chapters and episodes come out every week. Follow along on <a href="https://www.youtube.com/@learn-ai-by-building" rel="noopener">YouTube</a> or the <a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp channel</a>. Questions? Ask under the video on YouTube; I read every comment.</p></section>
+  <div class="lwa-chapnav">
+    <a href="../index.html"><span class="k">← Blog</span><span class="t">All posts</span></a>
+  </div>
+
+  </main>
+</div>
+
+<footer class="nav2-foot"><div class="fi">
+  <a href="../../index.html"><img src="../../assets/wordmark.svg?v=2" alt="Learn AI by Building — home"></a>
+  <nav aria-label="Footer"><a href="../../index.html">Home</a><a href="../../series/index.html">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a><a href="https://www.youtube.com/@learn-ai-by-building" rel="noopener">YouTube</a><a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp</a><a href="../../privacy.html">Privacy</a></nav>
+  <span class="by">Learn AI by Building · by Adi (Aditya)</span>
+</div></footer>
+<script>
+// a Copy button for every command (as on the series chapters)
+document.querySelectorAll('.pr-copy').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = document.getElementById(b.dataset.for).textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
+      b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+    }, function () { b.textContent = 'Select and copy'; });
+  });
+});
+</script>
+<script src="../../assets/site-config.js"></script>
+<script src="../../assets/progress.js?v=3"></script>
+<script src="../../assets/railspy.js?v=1"></script>
+<script src="../../assets/analytics.js?v=1" defer></script>
+</body>
+</html>
