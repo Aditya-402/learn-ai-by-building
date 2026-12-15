@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="canonical" href="https://learnwithadi.com/series/n8n/chapter6.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 6 · One summary every evening — Learn AI by Building</title>
+<meta name="description" content="Chapter 6 of Building Automations with n8n: move n8n into Docker so it keeps running after a restart, stamp every order with the time it arrived, and at 7 every evening send one email that sums up the day's orders, written by AI.">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/site.css?v=8">
+<link rel="stylesheet" href="../../assets/unit.css?v=8">
+<link rel="stylesheet" href="../../assets/blog.css?v=8">
+<!-- the series-chapter parts (.cc-shot, .cc-wall, .pr copy blocks, the quick reference on a phone) are shared with the Claude Code chapters -->
+<link rel="stylesheet" href="../claude-code/cc.css?v=4">
+<link rel="stylesheet" href="../../assets/nav.css?v=1">
+<link rel="stylesheet" href="steps.css?v=1">
+</head>
+<body data-lwa-course="n8n" data-lwa-chapter="chapter6" data-lwa-title="Chapter 6 · One summary every evening" data-lwa-taught="moving n8n into Docker: a volume, copying the hidden .n8n folder once, docker run with --restart unless-stopped, the time zone and the 2.49.9 pin; the restart test; signing in to Google again (weekly in Testing); publishing in Docker; never two n8n (port 5678); a Received column filled from $now with toFormat; the Schedule Trigger at 7 pm; Get row(s) in sheet; a Filter with starts with today's date; one email per item (the wall); Aggregate and its mirror Split Out; a Basic LLM Chain over many items; the [object Object] trap and toJsonString(); the email body with a plain list; the 7 pm run in Executions; the costs: one AI call a day, Docker's size, the PC awake, an empty day sends nothing">
+<header class="top nav2"><div class="top-in">
+  <a class="lwa-home" href="../../index.html"><img src="../../assets/wordmark-maroon.svg?v=1" alt="Learn AI by Building — home"></a>
+  <nav class="nav2-links" aria-label="Main"><a href="../../index.html">Home</a><a href="../../series/index.html" aria-current="page">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a></nav>
+  <span class="nav2-auth" data-lwa-auth></span>
+  <details class="nav2-menu"><summary>Menu</summary><div class="m"><a href="../../index.html">Home</a><a href="../../series/index.html">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a><a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp channel</a><span class="nav2-auth-m" data-lwa-auth></span></div></details>
+</div></header>
+<header class="masthead">
+  <div class="masthead-in">
+    <div class="title-block">
+      <div class="eyebrow">Building Automations with n8n · Chapter 6</div>
+      <h1>One summary every evening</h1>
+      <p class="standfirst">By the end of this chapter, n8n runs in Docker, with no window to keep open. At 7 every evening, one email brings you the day's orders, summed up by AI.</p>
+      <div class="facts"><div><b>Time</b>~45 min to build along, plus one evening to see it fire</div><div><b>You need</b>n8n, Docker Desktop, and the workflow from Chapter 5 with Gmail, Google Sheets and Gemini connected (<a href="#need">or ours</a>)</div><div><b>You build</b>n8n in Docker, a Received time on every order, and an Evening summary workflow</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <a class="rnav-back" href="index.html"><span class="ico">←</span><span class="lbl">All chapters</span></a>
+    <div class="rail-h">Contents</div>
+    <a class="on" href="#result">What you will have</a>
+    <a href="#need">Before you start</a>
+    <a href="#s1">1 · Stop the old n8n</a>
+    <a href="#s2">2 · Copy n8n into Docker</a>
+    <a href="#s3">3 · Start n8n in Docker</a>
+    <a href="#s4">4 · Open it, and restart</a>
+    <a href="#s5">5 · Sign in to Google again</a>
+    <a href="#s6">6 · Publish in Docker</a>
+    <a href="#s7">7 · A Received column</a>
+    <a href="#s8">8 · Fill it from the clock</a>
+    <a href="#s9">9 · Test with an order</a>
+    <a href="#s10">10 · Every day at 7 pm</a>
+    <a href="#s11">11 · Read the sheet</a>
+    <a href="#s12">12 · Keep today's rows</a>
+    <a href="#s13">13 · Send an email</a>
+    <a href="#s14">14 · The wall</a>
+    <a href="#s15">15 · Aggregate</a>
+    <a href="#s16">16 · AI writes the summary</a>
+    <a href="#s17">17 · The email's message</a>
+    <a href="#s18">18 · Publish, and wait for 7</a>
+    <a href="#costs">What it costs</a>
+    <a href="#red">If it went red</a>
+    <a href="#words">Words on this page</a>
+    <a href="#stuck">Stuck? Start from ours</a>
+    <a href="#practice">Practice</a>
+    <a href="#next">Next</a>
+  </nav>
+
+  <main>
+  <section id="video">
+    <!-- TODO(video-id): set V in content/2026-12-14-n8n-episode-6/review/build_page.py when the video is public and rebuild: the embed (youtube-nocookie.com/embed/ID?rel=0) with "Prefer to watch first? This chapter goes with Episode 6 (10:08)." and the hub's Watch link. -->
+    <p class="video-cap">The video for this chapter, Episode 6 (10:08), comes out on YouTube soon.</p>
+    <p class="yt-sub"><a href="https://www.youtube.com/@learn-ai-by-building?sub_confirmation=1" rel="noopener">Subscribe on YouTube</a></p>
+  </section>
+
+  <section id="result" data-rail="What you will have">
+    <div class="prose">
+      <p>So far, each order email got its own run, and n8n stopped when its PowerShell window closed. After this chapter, n8n runs in the background and sends you one message a day with all of today's orders, like the one below.</p>
+    </div>
+    <figure class="cc-shot"><img src="img/chapter6/result.jpg" alt="Two parts of the screen, enlarged. Gmail: the email [Order desk] Today&#x27;s orders from Build Along Demo: Hi! Here is the list of orders for our upcoming schedule. Divya is picking up 6 blueberry muffins at 09:00. Imran has requested a delivery of 12 walnut brownies at 10:00. Ananya will be stopping by for a pickup of one 1 kg black forest cake at 17:00. Then Today&#x27;s orders: one plain line each for Ananya, Imran and Divya. Below, n8n&#x27;s Executions: the run Dec 14, 19:00:22, Succeeded in 4.652s, Every evening at 7, and its steps, all green: Schedule Trigger 1 item, Get row(s) in sheet 9 items, Filter kept 3 items, Aggregate 1 item, Basic LLM Chain 1 item, Send a message." width="1100" height="1014" loading="lazy">
+      <figcaption>What you will have by the end: one email at 7 pm, and the run that sent it. From our run on 14 December.</figcaption></figure>
+    <div class="prose">
+      <p>Our pictures and clips show n8n and Gmail in their dark themes, and Google Sheets in its light one. If yours look different, the buttons are in the same places.</p>
+    </div>
+  </section>
+
+  <section id="need" data-rail="Before you start">
+    <div class="prose"><h2>Before you start</h2></div>
+    <div class="need"><ol>
+      <li><b>n8n, as you run it now:</b> in PowerShell, <code>npx -y n8n@2.49.9</code>, then <a href="http://localhost:5678" rel="noopener">localhost:5678</a>. Steps 1 to 4 move it into Docker, so from then on you start it differently. New here? Do <a href="chapter0.html#need">Chapter 0: getting set up</a> first.</li>
+      <li><b>Docker Desktop, installed and running</b>, with <i>Start Docker Desktop when you sign in</i> switched on. Check it: in PowerShell, <code>docker --version</code> prints a version. Not installed yet? Follow <a href="../../blog/install-docker-on-windows/">How do I install Docker on Windows?</a> (or <a href="https://www.youtube.com/watch?v=cqD72C43KRw" rel="noopener">watch it</a>).</li>
+      <li><b>Your <i>Order emails</i> workflow from <a href="chapter5.html">Chapter 5</a></b>, with its Gmail, Google Sheets and Gemini connections and your <i>Bakery orders</i> sheet. No sheet yet? Make it as in <a href="chapter4.html#s10">Chapter 4, step 10</a>, with the headers <i>Name, Items, Date, Time, Pickup or delivery, Kind, Reason</i>. Didn't build the workflow? <a href="workflows/ep05-end.json" download>Download ours</a> and set it up as in <a href="chapter5.html#stuck">Chapter 5, Stuck?</a></li>
+    </ol></div>
+  </section>
+
+  <section id="s1" data-rail="1 · Stop the old n8n">
+    <div class="step"><span class="n">1</span><h3>Stop the n8n you start from PowerShell</h3>
+      <p>So far n8n has run in a PowerShell window, and it stops the moment that window closes. <b>Docker</b> runs it in the background instead, inside a <b>container</b>: a sealed box with n8n and everything it needs. When the PC restarts, Docker starts the box again by itself.</p></div>
+    <div class="prose"><p>First, stop the old n8n, so its data is not changing while you copy it. Go to the PowerShell window where n8n runs, press <b class="ui">Ctrl+C</b>, and wait for the prompt to come back. Then close that window.</p></div>
+    <div class="check"><b class="k">You should see</b><a href="http://localhost:5678" rel="noopener">localhost:5678</a> no longer opens: the browser says it cannot reach the page.</div>
+  </section>
+
+  <section id="s2" data-rail="2 · Copy n8n into Docker">
+    <div class="step"><span class="n">2</span><h3>Copy your n8n into Docker, once</h3>
+      <p>n8n keeps all your workflows and connections in a hidden folder called <code>.n8n</code>, inside your user folder: <code>C:\Users\&lt;you&gt;\.n8n</code>. These two commands make a storage space in Docker called <code>n8n_data</code>, then copy that folder into it.</p></div>
+    <div class="prose"><p>Open a normal PowerShell window (Start, type <i>PowerShell</i>, open <b class="ui">Windows PowerShell</b>; no administrator). Paste both lines and press <b class="ui">Enter</b>.</p></div>
+    <div class="pr"><div class="pr-h"><span>PowerShell: the storage space, then the copy</span><button type="button" class="pr-copy" data-for="c1">Copy</button></div><pre id="c1">docker volume create n8n_data
+docker run --rm --user root -v "$HOME\.n8n:/from" -v n8n_data:/to --entrypoint sh n8nio/n8n:2.49.9 -c "cp -a /from/. /to/ &amp;&amp; chown -R node:node /to"</pre></div>
+    <div class="prose"><p>The first time, Docker downloads n8n version 2.49.9 (about 2 GB), so the second line takes a few minutes. <code>$HOME</code> is PowerShell's name for your user folder: no need to type your user name.</p></div>
+    <figure class="cc-shot"><img src="img/chapter6/copy-done.jpg" alt="PowerShell: Digest: sha256:..., Status: Downloaded newer image for n8nio/n8n:2.49.9, then the prompt PS C:\&gt; again." width="820" height="78" loading="lazy">
+      <figcaption>The end of the copy: the download is done, and the prompt is back.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>After the first line, <i>n8n_data</i>. After the second, many lines ending in <i>Pull complete</i>, then <i>Status: Downloaded newer image for n8nio/n8n:2.49.9</i> and the prompt again. No error means the copy is done.</div>
+    <div class="prose"><p>If PowerShell says it cannot connect to Docker, or does not know <code>docker</code>, Docker Desktop is not running. Open Docker Desktop first and wait until it says the engine is running, then paste the lines again.</p></div>
+  </section>
+
+  <section id="s3" data-rail="3 · Start n8n in Docker">
+    <div class="step"><span class="n">3</span><h3>Start n8n in Docker, for good</h3>
+      <p>One more command starts n8n in a container named <code>n8n</code>. It starts again by itself unless you stop it, it uses the copied folder and your own time zone, and it stays on version 2.49.9.</p></div>
+    <div class="prose"><p>Our time zone is <code>Asia/Kolkata</code>, written twice in the line below. Live elsewhere? Change both to yours, in the same form, such as <code>Europe/London</code>. The 7 pm in step 10 is 7 pm in this time zone. Paste the line in the same PowerShell window and press <b class="ui">Enter</b>.</p></div>
+    <div class="pr"><div class="pr-h"><span>PowerShell: start n8n in Docker</span><button type="button" class="pr-copy" data-for="c2">Copy</button></div><pre id="c2">docker run -d --name n8n --restart unless-stopped -p 5678:5678 -e GENERIC_TIMEZONE=Asia/Kolkata -e TZ=Asia/Kolkata -v n8n_data:/home/node/.n8n n8nio/n8n:2.49.9</pre></div>
+    <figure class="cc-shot"><img src="img/chapter6/run-done.jpg" alt="PowerShell: a long id of letters and digits, bac3fe9ba597..., then the prompt PS C:\&gt;." width="820" height="51" loading="lazy">
+      <figcaption>The container's id, then the prompt.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>One long line of letters and digits (the new container's id), and the prompt. You can close PowerShell now: n8n keeps running.</div>
+    <div class="prose"><p>If it says the name <i>"/n8n" is already in use</i>, a container from an earlier try is in the way: run <code>docker rm -f n8n</code> (your data stays in <code>n8n_data</code>), then the line again. If it cannot connect to Docker, open Docker Desktop first and wait.</p></div>
+  </section>
+
+  <section id="s4" data-rail="4 · Open it, and restart">
+    <div class="step"><span class="n">4</span><h3>Open n8n, then restart the PC</h3>
+      <p>Open <a href="http://localhost:5678" rel="noopener">localhost:5678</a>, the same address as before. If n8n asks you to sign in, use the email and password from your first n8n setup. They came along in the copy.</p></div>
+    <figure class="cc-shot"><img src="img/chapter6/overview.jpg" alt="n8n&#x27;s Overview, the Workflows tab: Order emails, Last updated 1 week ago, Created 1 December." width="820" height="57" loading="lazy">
+      <figcaption>Order emails, in the n8n that runs in Docker.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>Your <i>Order emails</i> workflow on the Overview page. Open it: all its steps are there.</div>
+    <div class="prose"><p>Now the real test. Restart the PC and touch nothing. After you sign in to Windows, wait a minute or two, then open Docker Desktop and click <b class="ui">Containers</b>.</p></div>
+    <figure class="cc-shot"><img src="img/chapter6/docker-desktop.jpg" alt="Docker Desktop, Containers: one row, a green dot, Name n8n, Container ID bac3fe9ba597, Image n8nio/n8n:2.49.9, Port(s) 5678:5678." width="820" height="50" loading="lazy">
+      <figcaption>Docker Desktop's Containers page after the restart: n8n is running.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>A row named <i>n8n</i> with a green dot: Docker started it by itself. Open <a href="http://localhost:5678" rel="noopener">localhost:5678</a> again, with no PowerShell window anywhere: your workflows open.</div>
+  </section>
+
+  <section id="s5" data-rail="5 · Sign in to Google again">
+    <div class="step"><span class="n">5</span><h3>Sign in to Google again</h3>
+      <p>One surprise after the move: the Gmail and Sheets steps need you to sign in to Google again. While your Google app is in <i>Testing</i> (Google's status for an app only you use, set up in Chapter 4), Google asks for this about once a week, moved or not.</p></div>
+    <div class="prose"><ol>
+      <li>On the Overview page, click the <b class="ui">Credentials</b> tab (a <b>credential</b> is n8n's saved sign-in to a service), then <b>Gmail account</b>.</li>
+      <li>In the green bar, click <b class="ui">Switch account</b>. The bar turns orange: click <b class="ui">Sign in with Google</b>.</li>
+      <li>In Google's window, choose the account your workflow uses. The window may close by itself.</li>
+    </ol></div>
+    <figure class="shot"><video class="clip" src="img/chapter6/6-reconnect.mp4" poster="img/chapter6/6-reconnect-poster.jpg" controls muted playsinline preload="metadata" aria-label="The Credentials tab lists Gmail account, Google Sheets account and the Gemini key; Gmail account is clicked and its dialog opens with Account connected and Switch account; Switch account is clicked and the bar turns orange with Sign in with Google; after Google&#x27;s window, the bar is green again: Account connected. The Client ID is blurred." width="820" height="474"></video><figcaption>Our Client ID is blurred. Google's own window is cut out.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>The bar green again: <i>Account connected</i>, and a note <i>Credential saved</i>. Close the dialog, and do the same for <b>Google Sheets account</b>.</div>
+  </section>
+
+  <section id="s6" data-rail="6 · Publish in Docker">
+    <div class="step"><span class="n">6</span><h3>Publish Order emails again, in Docker</h3>
+      <p>Open <b>Order emails</b>. Click <b class="ui">Publish</b> at the top right. In <i>Version name</i>, select the text there and type <code>Running in Docker</code>, then click <b class="ui">Publish</b> and, on the note, <b class="ui">Got it</b>.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter6/7-publish.mp4" poster="img/chapter6/7-publish-poster.jpg" controls muted playsinline preload="metadata" aria-label="Publish is clicked at the top right; the Publish workflow dialog opens; Running in Docker is typed as the version name; Publish is clicked; the note Workflow published says the workflow will now regularly check Gmail; Got it is clicked." width="820" height="474"></video><figcaption>The quiet canvas between the clicks is cut out.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>At the top right, <i>Published</i>. On its first check, the workflow reads the emails that came in while n8n was off. Ours were none of them orders, so no row was added; if one of yours was, it lands in the sheet now.</div>
+    <div class="confuse">
+      <div class="lbl">One rule from now on</div>
+      <p>From now on, n8n runs only in Docker. Never start the old n8n in PowerShell again (<code>npx -y n8n@2.49.9</code>). If it starts first, it takes Docker's place, and your 7 pm summary never comes. To stop or start n8n now, use Docker Desktop's <b>Containers</b> page.</p>
+    </div>
+  </section>
+
+  <section id="s7" data-rail="7 · A Received column">
+    <div class="step"><span class="n">7</span><h3>Give the order sheet a Received column</h3>
+      <p>To sum up today, the summary has to know when each order came in. Open your <i>Bakery orders</i> sheet, click the first empty header cell (H1 in ours, after <i>Reason</i>), type <code>Received</code> and press <b class="ui">Enter</b>.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter6/8-received-col.mp4" poster="img/chapter6/8-received-col-poster.jpg" controls muted playsinline preload="metadata" aria-label="In Google Sheets, the header cell H1 after Reason is clicked and Received is typed into it." width="820" height="474"></video></figure>
+    <div class="check"><b class="k">You should see</b>A new header, <i>Received</i>, after <i>Reason</i>. The rows already there stay empty under it.</div>
+  </section>
+
+  <section id="s8" data-rail="8 · Fill it from the clock">
+    <div class="step"><span class="n">8</span><h3>Fill Received from n8n's clock</h3>
+      <p>In <b>Order emails</b>, double-click <b>Append row in sheet</b>. Next to <i>Values to Send</i> there is a small orange mark; point at it and it says <i>Columns are outdated</i>. Click the round-arrow refresh icon beside it.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter6/9a-refresh.mp4" poster="img/chapter6/9a-refresh-poster.jpg" controls muted playsinline preload="metadata" aria-label="Append row in sheet is double-clicked; next to Values to Send a tooltip says Columns are outdated. Refresh to see the changes.; the refresh icon is clicked." width="820" height="474"></video></figure>
+    <div class="prose"><p>Scroll down the middle of the panel: a new, empty <b>Received</b> box has appeared. Point at it, click <b class="ui">Expression</b> above its right end, and type, or paste, this:</p></div>
+    <div class="pr"><div class="pr-h"><span>Received</span><button type="button" class="pr-copy" data-for="r1">Copy</button></div><pre id="r1">{{ $now.toFormat('yyyy-MM-dd HH:mm') }}</pre></div>
+    <figure class="shot"><video class="clip" src="img/chapter6/9b-received-now.mp4" poster="img/chapter6/9b-received-now-poster.jpg" controls muted playsinline preload="metadata" aria-label="The empty Received box at the bottom; Expression is clicked; the expression with $now and toFormat is typed; under it, Result shows 2026-12-13 22:39." width="820" height="474"></video><figcaption>The typing is cut short.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>Under the box, <i>Result</i>: today's date and the time now, such as <i>2026-12-13 22:39</i>. Close the panel, click <b class="ui">Publish</b>, and name this version <code>With received time</code>, as in step 6.</div>
+    <div class="prose">
+      <p>Why this form? <code>$now</code> is n8n's clock, in the time zone you gave Docker in step 3. <code>toFormat</code> writes it as text, year first. <code>yyyy</code> is the year, <code>MM</code> the month, <code>dd</code> the day, and <code>HH:mm</code> the time on a 24-hour clock. So every order from today starts with the same ten characters, and step 12 can pick them out.</p>
+    </div>
+  </section>
+
+  <section id="s9" data-rail="9 · Test with an order">
+    <div class="step"><span class="n">9</span><h3>Test it with one order</h3>
+      <p>In Gmail, send this order to the inbox your workflow watches, with the subject <code>Birthday cake</code>:</p></div>
+    <div class="pr"><div class="pr-h"><span>Priya · subject: Birthday cake</span><button type="button" class="pr-copy" data-for="e1">Copy</button></div><pre id="e1">Hello! Can I order 1 chocolate truffle cake (1 kg) for Tuesday, pickup at 6 pm? Thanks, Priya</pre></div>
+    <figure class="shot"><video class="clip" src="img/chapter6/10-order-email.mp4" poster="img/chapter6/10-order-email-poster.jpg" controls muted playsinline preload="metadata" aria-label="Gmail&#x27;s New Message: the demo address in To, Birthday cake as the subject, Priya&#x27;s order typed, Send; the inbox then lists Birthday cake." width="820" height="474"></video><figcaption>The typing is cut short.</figcaption></figure>
+    <div class="prose"><p>Wait about a minute: n8n checks Gmail once a minute. Then look at the sheet. If <i>Received</i> shows <i>#####</i> or is cut off, double-click the border to the right of its column letter to widen it.</p></div>
+    <figure class="cc-shot"><img src="img/chapter6/received-row.jpg" alt="The Bakery orders sheet: Name, Date, Time, Pickup or delivery, Kind, Reason, Received. Meera, Arjun and Kavya have nothing under Received; the new row for Priya: Tuesday, 18:00, pickup, order, and Received 2026-12-13 22:41." width="820" height="111" loading="lazy">
+      <figcaption>Priya's row, with today's date and time under Received (columns B and Reason are cut short).</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>A new row for Priya: <i>Tuesday</i>, <i>18:00</i>, <i>pickup</i>, <i>order</i>, and under <i>Received</i> today's date and the time it arrived.</div>
+  </section>
+
+  <section id="s10" data-rail="10 · Every day at 7 pm">
+    <div class="step"><span class="n">10</span><h3>A new workflow that starts every day at 7 pm</h3>
+      <p>The summary gets its own workflow. On the Overview page, click <b class="ui">Create workflow</b>. Click its name at the top left (<i>My workflow</i>), type <code>Evening summary</code> and press <b class="ui">Enter</b>.</p></div>
+    <div class="prose"><ol>
+      <li>Click <b class="ui">Add first step…</b>, then <b class="ui">On a schedule</b>.</li>
+      <li>Leave <i>Trigger Interval</i> on <i>Days</i> and <i>Days Between Triggers</i> on <i>1</i>.</li>
+      <li>Click <i>Trigger at Hour</i> (it says <i>Midnight</i>) and choose <b class="ui">7pm</b>. Leave <i>Trigger at Minute</i> on <i>0</i>.</li>
+    </ol></div>
+    <figure class="shot"><video class="clip" src="img/chapter6/11-schedule.mp4" poster="img/chapter6/11-schedule-poster.jpg" controls muted playsinline preload="metadata" aria-label="Create workflow opens an empty canvas; the name is clicked and Evening summary typed; Add first step, On a schedule; the Schedule Trigger panel: Days, 1, the Trigger at Hour list opens on Midnight and 7pm is picked." width="820" height="474"></video><figcaption>The waits between the clicks are cut out.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b><i>Trigger Interval</i> Days, <i>Trigger at Hour</i> 7pm, <i>Trigger at Minute</i> 0, and the yellow note: the workflow runs on this schedule once you publish it. Close the panel.</div>
+  </section>
+
+  <section id="s11" data-rail="11 · Read the sheet">
+    <div class="step"><span class="n">11</span><h3>Read every row of the sheet</h3>
+      <p>Click the <b class="ui">+</b> after the Schedule Trigger, type <code>Google Sheets</code>, click <b class="ui">Google Sheets</b>, then <b class="ui">Get row(s) in sheet</b>. Your Google Sheets credential is picked for you. Under <i>Document</i> choose <b>Bakery orders</b>, under <i>Sheet</i> choose <b>Sheet1</b>, then click <b class="ui">Execute step</b>.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter6/12-get-rows.mp4" poster="img/chapter6/12-get-rows-poster.jpg" controls muted playsinline preload="metadata" aria-label="Google Sheets is found and Get row(s) in sheet opened; Document Bakery orders and Sheet Sheet1 are picked; Execute step is clicked; the output shows 6 items, then the Table view with Meera, Arjun, Kavya and Priya." width="820" height="474"></video><figcaption>The waits for each list are cut out.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>On the right, one <b>item</b> per row of your sheet, the old ones too (6 items in ours). Click <b class="ui">Table</b> to see them as rows.</div>
+  </section>
+
+  <section id="s12" data-rail="12 · Keep today's rows">
+    <div class="step"><span class="n">12</span><h3>Keep only today's rows</h3>
+      <p>Close the panel. Click the <b class="ui">+</b> after <i>Get row(s) in sheet</i>, type <code>Filter</code> and click <b class="ui">Filter</b>. It keeps a row only when its <i>Received</i> starts with today's date.</p></div>
+    <div class="prose"><ol>
+      <li>Under <i>INPUT</i>, drag <b>Received</b> into the first box, <i>value1</i>.</li>
+      <li>Click <i>is equal to</i> and choose <b class="ui">String</b>, then <b class="ui">starts with</b>.</li>
+      <li>Point at the second box, <i>value2</i>, click <b class="ui">Expression</b>, and paste the line below. Under it, <i>Result</i> shows today's date.</li>
+      <li>Click <b class="ui">Execute step</b>.</li>
+    </ol></div>
+    <div class="pr"><div class="pr-h"><span>value2: today's date</span><button type="button" class="pr-copy" data-for="f1">Copy</button></div><pre id="f1">{{ $now.toFormat('yyyy-MM-dd') }}</pre></div>
+    <figure class="shot"><video class="clip" src="img/chapter6/13-filter.mp4" poster="img/chapter6/13-filter-poster.jpg" controls muted playsinline preload="metadata" aria-label="The Filter panel opens; Received is dragged from INPUT into value1; starts with is picked; the expression with $now is typed into value2 and its Result shows 2026-12-13; Execute step is clicked; the output reads Kept (3 items) and Discarded (3 items), with Priya, Farhan and Lakshmi." width="820" height="474"></video><figcaption>The typing is cut short.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>On the right, two tabs: <i>Kept</i> with today's orders and <i>Discarded</i> with the rest. We had sent two more test orders that day, so ours kept 3 (Priya, Farhan, Lakshmi) and dropped 3. Yours keeps every order that came in today, after step 8.</div>
+  </section>
+
+  <section id="s13" data-rail="13 · Send an email">
+    <div class="step"><span class="n">13</span><h3>Send an email to yourself</h3>
+      <p>Back on the canvas, click the <b class="ui">+</b> after the Filter, type <code>gmail</code>, click <b class="ui">Gmail</b>, then <b class="ui">Send a message</b>. Fill it in:</p></div>
+    <div class="prose"><ol>
+      <li><i>To</i>: your inbox's address, the one Order emails watches.</li>
+      <li><i>Subject</i>: <code>[Order desk] Today's orders</code>. The tag in square brackets matters. Order emails skips every email with <i>[Order desk]</i> in its subject (Chapter 5, step 10), so it never reads this summary.</li>
+      <li><i>Email Type</i>: <b>Text</b>.</li>
+    </ol></div>
+    <figure class="shot"><video class="clip" src="img/chapter6/14a-gmail-to-subject.mp4" poster="img/chapter6/14a-gmail-to-subject-poster.jpg" controls muted playsinline preload="metadata" aria-label="Gmail is found and Send a message opens; the demo address is typed into To; [Order desk] Today&#x27;s orders is typed into Subject." width="820" height="474"></video><figcaption>The typing is cut short.</figcaption></figure>
+    <div class="prose"><ol start="4">
+      <li><i>Message</i>: type <code>Order from </code> (with a space), then drag <b>Name</b> from <i>INPUT</i> to the end.</li>
+      <li>Under <i>Options</i>, click <b class="ui">Add option</b>, choose <b class="ui">Append n8n Attribution</b>, and switch it off.</li>
+      <li>Click <b class="ui">Execute step</b>.</li>
+    </ol></div>
+    <div class="pr"><div class="pr-h"><span>Message, for now</span><button type="button" class="pr-copy" data-for="m0">Copy</button></div><pre id="m0">Order from {{ $json.Name }}</pre></div>
+    <figure class="shot"><video class="clip" src="img/chapter6/14b-gmail-message-run.mp4" poster="img/chapter6/14b-gmail-message-run-poster.jpg" controls muted playsinline preload="metadata" aria-label="Order from is typed into Message and Name is dragged in: Result Order from Priya; Append n8n Attribution is added and switched off; Execute step is clicked and the output shows 3 items, each with UNREAD, SENT and INBOX." width="820" height="474"></video></figure>
+    <div class="check"><b class="k">You should see</b>On the right, <i>3 items</i>: one email sent for each order.</div>
+  </section>
+
+  <section id="s14" data-rail="14 · The wall">
+    <div class="step"><span class="n">14</span><h3>The wall: one email per order</h3>
+      <p>Look in Gmail. Three emails, one for each order. On a busy Saturday, that would be dozens.</p></div>
+    <figure class="cc-shot"><img src="img/chapter6/wall-inbox.jpg" alt="Gmail: three emails from me, each [Order desk] Today&#x27;s orders, with Order from Lakshmi, Order from Farhan and Order from Priya, all at 22:52." width="820" height="67" loading="lazy">
+      <figcaption>Three emails, one per order.</figcaption></figure>
+    <div class="prose">
+      <p>Why three? n8n runs each step once for every item that reaches it. So 3 rows in means 3 emails out. What we need is a step that gathers many items into one: n8n calls it <b>Aggregate</b>. Its mirror is <b>Split Out</b>, which turns one item holding a list into many.</p>
+    </div>
+    <div class="cheat"><table>
+      <tr><th>Step</th><th>Items in</th><th>Items out</th></tr>
+      <tr><td>Aggregate</td><td>many (3 orders)</td><td>1, holding a list of the 3</td></tr>
+      <tr><td>Split Out</td><td>1, holding a list</td><td>many, one per entry</td></tr>
+    </table></div>
+    <div class="check"><b class="k">You should see</b>Three emails, as in the picture. Delete them, if you like; the next steps put things right.</div>
+  </section>
+
+  <section id="s15" data-rail="15 · Aggregate">
+    <div class="step"><span class="n">15</span><h3>Gather the orders into one with Aggregate</h3>
+      <p>On the canvas, point at the line between <b>Filter</b> and <b>Send a message</b>, click the <b class="ui">+</b> on it, type <code>Aggregate</code> and click <b class="ui">Aggregate</b>. Change <i>Aggregate</i> from <i>Individual Fields</i> to <b class="ui">All Item Data (Into a Single List)</b>. Leave <i>Put Output in Field</i> on <i>data</i>. Click <b class="ui">Execute step</b>.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter6/15-aggregate.mp4" poster="img/chapter6/15-aggregate-poster.jpg" controls muted playsinline preload="metadata" aria-label="The + on the line between Filter and Send a message is clicked and Aggregate chosen; Aggregate is set to All Item Data (Into a Single List), Put Output in Field data; Execute step: the output shows 1 item, data, with Priya, Farhan and Lakshmi inside." width="820" height="474"></video></figure>
+    <div class="check"><b class="k">You should see</b>On the right, <i>1 item</i>: a field <i>data</i> holding all of today's orders, numbered from 0.</div>
+  </section>
+
+  <section id="s16" data-rail="16 · AI writes the summary">
+    <div class="step"><span class="n">16</span><h3>Let AI write the summary</h3>
+      <p>Close the panel. Click the <b class="ui">+</b> on the line between <b>Aggregate</b> and <b>Send a message</b>, type <code>Basic LLM Chain</code> and click it. It is n8n's simplest AI step: one prompt in, one answer out.</p></div>
+    <div class="prose"><ol>
+      <li>Change <i>Source for Prompt (User Message)</i> to <b class="ui">Define below</b>.</li>
+      <li>In <i>Prompt (User Message)</i>, type the first line below and press <b class="ui">Enter</b>. Type <code>Today's orders: </code>, then drag <b>data</b> from <i>INPUT</i> to the end.</li>
+    </ol></div>
+    <div class="pr"><div class="pr-h"><span>Prompt, first line</span><button type="button" class="pr-copy" data-for="p0">Copy</button></div><pre id="p0">Write a short, friendly summary of today's orders for the baker.</pre></div>
+    <figure class="shot"><video class="clip" src="img/chapter6/16a-ai-step.mp4" poster="img/chapter6/16a-ai-step-poster.jpg" controls muted playsinline preload="metadata" aria-label="Basic LLM Chain is found and opened; Source for Prompt is changed to Define below; the prompt is typed; data is dragged in from Aggregate: Today&#x27;s orders: {{ $json.data }}." width="820" height="474"></video><figcaption>The typing is cut short.</figcaption></figure>
+    <div class="prose"><p>The chain needs a model. Close the panel. Click the <b class="ui">+</b> under <i>Model</i> beneath the chain and choose <b class="ui">Google Gemini Chat Model</b>. Keep your Gemini credential, and pick your model from Chapter 1 (ours: <i>Gemini 3.1 Flash Lite</i>).</p><p>Until a model is attached, a red <b>*</b> shows by <i>Model</i> under the chain: it cannot run without one.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter6/16b-gemini-model.mp4" poster="img/chapter6/16b-gemini-model-poster.jpg" controls muted playsinline preload="metadata" aria-label="The Google Gemini Chat Model panel: the credential Google Gemini(PaLM) Api account, the Model list opened, Gemini 3.1 Flash Lite picked; then the canvas with the model under the Basic LLM Chain." width="820" height="474"></video></figure>
+    <div class="prose"><p>Open the Basic LLM Chain again and click <b class="ui">Execute step</b>. Read what AI answers.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter6/16c-object-object.mp4" poster="img/chapter6/16c-object-object-poster.jpg" controls muted playsinline preload="metadata" aria-label="Execute step is clicked; AI answers that the data for the orders didn&#x27;t come through and is showing up as object Object, and asks for the order details again; the prompt is opened and its Result reads Today&#x27;s orders: [object Object],[object Object],[object Object]." width="820" height="474"></video></figure>
+    <div class="check"><b class="k">You should see</b>The trap. AI says the orders did not come through, and asks you to paste them again. Click inside the prompt and look at <i>Result</i> under it:</div>
+    <figure class="cc-shot small"><img src="img/chapter6/object-object.jpg" alt="The prompt&#x27;s Result: Write a short, friendly summary of today&#x27;s orders for the baker. Today&#x27;s orders: [object Object],[object Object],[object Object]" width="470" height="139" loading="lazy">
+      <figcaption>What AI was really given.</figcaption></figure>
+    <div class="prose">
+      <p><i>[object Object]</i>, three times: our list never reached AI as text. AI never saw the orders, and it told us so. AI works with what we give it, so when an answer looks off, check first what it was given.</p>
+      <p>The fix is one small change that turns the list into text: in the prompt, change <code>{{ $json.data }}</code> to <code>{{ $json.data.toJsonString() }}</code>. Then add a third line, so AI sticks to the orders. The whole prompt:</p>
+    </div>
+    <div class="pr"><div class="pr-h"><span>Prompt (User Message), fixed</span><button type="button" class="pr-copy" data-for="p1">Copy</button></div><pre id="p1">Write a short, friendly summary of today's orders for the baker.
+Today's orders: {{ $json.data.toJsonString() }}
+Use only these orders. Do not add dates. Write in plain text, no formatting.</pre></div>
+    <figure class="shot"><video class="clip" src="img/chapter6/16d-fix-and-run.mp4" poster="img/chapter6/16d-fix-and-run-poster.jpg" controls muted playsinline preload="metadata" aria-label=".toJsonString() is added after data and the Result shows the real orders as text; the third line is typed; Execute step is clicked and AI&#x27;s text names Lakshmi&#x27;s 2 butter cookies, Priya&#x27;s chocolate truffle cake and Farhan&#x27;s 6 vanilla cupcakes." width="820" height="474"></video><figcaption>The typing is cut short.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>Under <i>Result</i>, the orders written out as text. After <i>Execute step</i>, on the right, a short friendly summary that names each of today's customers. Your words will differ.</div>
+  </section>
+
+  <section id="s17" data-rail="17 · The email's message">
+    <div class="step"><span class="n">17</span><h3>Put the summary in the email</h3>
+      <p>Now double-click <b>Send a message</b>. Its message now gets AI's summary first, and under it a plain list, one line per order, so the baker can tick them off.</p></div>
+    <div class="prose"><p>Click inside <i>Message</i>, press <b class="ui">Ctrl+A</b>, and paste the whole block below. Then click <b class="ui">Execute step</b>.</p></div>
+    <div class="pr"><div class="pr-h"><span>Message</span><button type="button" class="pr-copy" data-for="m1">Copy</button></div><pre id="m1">{{ $json.text }}
+
+Today's orders:
+{{ $('Aggregate').item.json.data.map(o =&gt; o.Name + ': ' + o.Items + ', ' + o.Date + ' ' + o.Time + ', ' + o['Pickup or delivery']).join('\n') }}</pre></div>
+    <div class="prose"><p>The long last line goes through Aggregate's list and writes one line per order: name, items, date, time, pickup or delivery. The column names in it must match your sheet's headers exactly.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter6/17-email-body.mp4" poster="img/chapter6/17-email-body-poster.jpg" controls muted playsinline preload="metadata" aria-label="In Send a message, the Message is cleared and text is dragged in from Basic LLM Chain; Today&#x27;s orders: and the list expression follow, and the Result lists Farhan and Lakshmi with their items; Execute step: 1 item; on the canvas, 1 item on every line to Send a message." width="820" height="474"></video><figcaption>The long expression is pasted, not typed, so its typing is cut out.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b>On the right, <i>1 item</i>. On the canvas, <i>1 item</i> on every line after Aggregate: one email. In Gmail:</div>
+    <figure class="cc-shot"><img src="img/chapter6/summary-mail.jpg" alt="Gmail, the opened email [Order desk] Today&#x27;s orders from Build Along Demo: Hello! Here is the summary of the upcoming orders. Lakshmi would like 2 butter cookies for pickup at 11:00. Priya has ordered a chocolate truffle cake for pickup at 18:00. Finally, Farhan has requested a delivery of 6 vanilla cupcakes to arrive in the morning. Then Today&#x27;s orders: Priya, Farhan and Lakshmi, one line each with items, day, time and pickup or delivery." width="820" height="167" loading="lazy">
+      <figcaption>One email: AI's summary, then the plain list.</figcaption></figure>
+    <div class="prose"><p>The items show as raw text in square brackets, such as <i>[{"item":"chocolate truffle cake","quantity":1}]</i>: that is how the sheet stores them. AI's summary above reads them for you.</p></div>
+  </section>
+
+  <section id="s18" data-rail="18 · Publish, and wait for 7">
+    <div class="step"><span class="n">18</span><h3>Publish, and wait for 7 pm</h3>
+      <p>Back on the canvas, click <b class="ui">Publish</b>, name the version <code>Every evening at 7</code>, click <b class="ui">Publish</b>, then <b class="ui">Got it</b>.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter6/18-publish-summary.mp4" poster="img/chapter6/18-publish-summary-poster.jpg" controls muted playsinline preload="metadata" aria-label="Publish is clicked; Every evening at 7 is typed as the version name; Publish; the note Workflow published says the schedule trigger will now trigger executions on the schedule you have defined; Got it." width="820" height="474"></video><figcaption>The typing is cut short.</figcaption></figure>
+    <div class="check"><b class="k">You should see</b><i>Published</i> at the top right. The note says your schedule trigger will now start the runs by itself.</div>
+    <div class="prose"><p>Leave the PC on and awake past 7 pm, with nobody at it. A minute or so after 7, the email lands. The email comes only if an order arrived today. If none has, send one as in step 9 before 7 pm.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter6/19a-seven-pm.mp4" poster="img/chapter6/19a-seven-pm-poster.jpg" controls muted playsinline preload="metadata" aria-label="Gmail&#x27;s empty inbox with the PC clock at 19:00:01; then at 19:01:40 the email [Order desk] Today&#x27;s orders appears at 19:00, and it is opened: AI&#x27;s summary of Divya, Imran and Ananya&#x27;s orders and the plain list." width="820" height="474"></video><figcaption>The wait is cut out. The clock at the bottom left is the PC's own, put on the page for this recording.</figcaption></figure>
+    <div class="prose"><p>Then open <b>Evening summary</b> in n8n and click <b class="ui">Executions</b> at the top.</p></div>
+    <figure class="shot"><video class="clip" src="img/chapter6/19b-executions.mp4" poster="img/chapter6/19b-executions-poster.jpg" controls muted playsinline preload="metadata" aria-label="Executions is clicked; the newest run Dec 14, 19:00:22, Succeeded in 4.652s, Every evening at 7, has no beaker icon, while the test runs of Dec 13 below carry one; the canvas shows every step green: 1 item, 9 items, Kept 3 items, 1 item, 1 item, 1 item." width="820" height="474"></video></figure>
+    <div class="check"><b class="k">You should see</b>The 7 pm run at the top, with no beaker icon: the schedule started it. Your test runs below carry the beaker (the small flask at the right of each test run): you started those. Every step is green, with 1 item at the end: one email.</div>
+  </section>
+
+  <section id="costs" data-rail="What it costs">
+    <div class="prose"><h2>What it costs</h2></div>
+    <div class="cheat"><table>
+      <tr><th>The cost</th><th>What it means for the bakery</th></tr>
+      <tr><td>One AI call a day</td><td>It covers all of the day's orders, however many there are.</td></tr>
+      <tr><td>Docker needs a few gigabytes</td><td>n8n's image alone is about 2 GB, and Docker Desktop runs in the background.</td></tr>
+      <tr><td>The PC must be on and awake</td><td>If it is asleep at 7 pm, that day's summary is skipped.</td></tr>
+      <tr><td>A day with no orders</td><td>The Filter keeps nothing, so the run stops there, and no email comes at all.</td></tr>
+    </table></div>
+  </section>
+
+  <section id="red" data-rail="If it went red">
+    <div class="confuse">
+      <div class="lbl">If it went red</div>
+      <p>When a step fails, its node turns red. Double-click it: the reason is on the right, under <i>OUTPUT</i>. The usual ones in this chapter:</p>
+      <p><b>Step 2 cannot find the folder, or n8n in Docker opens empty and asks for a new owner.</b> Your n8n data is not in <code>C:\Users\&lt;you&gt;\.n8n</code>: check that the hidden folder is there (File Explorer, <i>View</i>, <i>Show</i>, <i>Hidden items</i>). Then remove the empty container and storage space with <code>docker rm -f n8n</code> and <code>docker volume rm n8n_data</code>, and do steps 2 and 3 again.</p>
+      <p><b>Step 3 says the name "/n8n" is already in use.</b> A container called n8n exists from an earlier try. Remove it with <code>docker rm -f n8n</code>, then run step 3 again.</p>
+      <p><b>localhost:5678 does not open after the restart.</b> Docker Desktop is not running. Open it from the Start menu, and switch on <i>Start Docker Desktop when you sign in</i> (<a href="../../blog/install-docker-on-windows/">the Docker How To</a>, step 9).</p>
+      <p><b>A Gmail or Sheets step says the credential needs to be reconnected.</b> Google's weekly sign-in for apps in Testing has run out. Sign in again as in step 5.</p>
+      <p><b>The Filter keeps nothing.</b> No row has today's date under <i>Received</i>. Send an order (step 9), check the sheet, and run the step again. Also check that <i>starts with</i> is picked, not <i>is equal to</i>.</p>
+      <p><b>AI says the orders did not come through, or the Result shows [object Object].</b> The prompt still has <code>{{ $json.data }}</code>: add <code>.toJsonString()</code>, as in step 16.</p>
+      <p><b>The email's list says undefined.</b> A column name in the expression does not match your sheet's header. Check <code>o.Name</code>, <code>o.Items</code>, <code>o.Date</code>, <code>o.Time</code> and <code>o['Pickup or delivery']</code>: same capitals, same spaces.</p>
+      <p><b>The old n8n says <i>n8n's port 5678 is already in use</i>.</b> Docker's n8n is running and holds port 5678, which is right: close that PowerShell window and use <a href="http://localhost:5678" rel="noopener">localhost:5678</a> as it is. The reverse also happens: if the old n8n started first, Docker's n8n cannot start (Docker Desktop shows it stopped, with an error about port 5678). Close the old one with <b class="ui">Ctrl+C</b>, then click start on <i>n8n</i> in Docker Desktop's <b>Containers</b> page.</p>
+      <p><b>The summary came at the wrong hour.</b> The time zone in step 3 is not yours. Remove the container (<code>docker rm -f n8n</code>; your data stays in <code>n8n_data</code>) and run step 3 again with your own time zone.</p>
+    </div>
+  </section>
+
+  <section id="words" data-rail="Words on this page">
+    <div class="prose"><h2>Words on this page</h2></div>
+    <div class="cheat"><table>
+      <tr><th>Word</th><th>What it means here</th></tr>
+      <tr><td><b>Docker</b></td><td>A program that runs other programs in the background, each in its own container</td></tr>
+      <tr><td><b>container</b></td><td>A sealed box with n8n and everything it needs; ours is called n8n</td></tr>
+      <tr><td><b>volume</b></td><td>A storage space Docker keeps; ours, n8n_data, holds your workflows and connections</td></tr>
+      <tr><td><b>image</b></td><td>The download a container is made from: n8nio/n8n:2.49.9</td></tr>
+      <tr><td><b>port 5678</b></td><td>The door localhost:5678 opens; only one n8n can hold it</td></tr>
+      <tr><td><b>item</b></td><td>One piece of data passing through the steps: here, one row of the sheet</td></tr>
+      <tr><td><b>publish</b></td><td>Switch a workflow on: n8n then runs it by itself</td></tr>
+      <tr><td><b>Schedule Trigger</b></td><td>The step that starts a workflow at set times: here, 7 pm every day</td></tr>
+      <tr><td><b>expression</b></td><td>A placeholder in <code>{{ }}</code> that n8n fills on every run</td></tr>
+      <tr><td><b>$now</b></td><td>n8n's clock, in the time zone you gave Docker</td></tr>
+      <tr><td><b>Filter</b></td><td>A step that keeps the items that pass a test and drops the rest</td></tr>
+      <tr><td><b>Aggregate</b></td><td>A step that gathers many items into one item holding a list</td></tr>
+      <tr><td><b>Split Out</b></td><td>The mirror: one item holding a list becomes many items</td></tr>
+      <tr><td><b>[object Object]</b></td><td>What a list of records becomes when it is dropped into text as it is</td></tr>
+      <tr><td><b>toJsonString()</b></td><td>Writes a list out as text, so AI can read it</td></tr>
+    </table></div>
+  </section>
+
+  <section id="stuck" data-rail="Stuck? Start from ours">
+    <div class="prose" id="workflow">
+      <h2>Stuck? Start from ours</h2>
+      <p>If a step will not work, load our finished workflows and compare them with yours. Steps 1 to 6 (Docker) cannot be downloaded: do those first.</p>
+      <ol>
+        <li><a href="workflows/ep06-end.json" download>Download our Order emails</a>, with the Received column (a small JSON file), and <a href="workflows/ep06-evening-summary.json" download>our Evening summary</a>.</li>
+        <li>In n8n, create a new workflow. Click the <b class="ui">…</b> next to its name and choose <b class="ui">Import from File…</b>, then pick a file. Do the same for the other one.</li>
+        <li>The files carry no key, no sheet and no address of ours. Pick your own credentials in every Gmail, Google Sheets and Gemini step, and your own sheet in the Google Sheets steps. In every Gmail <i>Send a message</i> step, the <i>To</i> box reads <i>PUT YOUR OWN EMAIL ADDRESS HERE</i>: type your inbox's address.</li>
+        <li>They come in unpublished. Publish each when it is ready. If you built your own <i>Order emails</i> already, keep only one of the two published, or every order comes in twice.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="practice" data-rail="Practice">
+    <div class="next">
+      <div class="lbl">Practice</div>
+      <h3>A quiet day</h3>
+      <p style="font-size:var(--fs-cap);color:var(--slate)">On a day with no orders, no email comes, so a quiet day looks the same as a broken one. Make the Evening summary send a short email that says <i>No orders today</i> on such a day.</p>
+      <p style="font-size:var(--fs-cap);color:var(--slate);margin-top:8px"><b>Guess first:</b> on a day with no orders, how many items leave the Filter, and does the run reach <i>Send a message</i>? Try it in a copy of the workflow: set the Filter's date to a day with no orders, such as <code>1999-01-01</code>. Then click <b class="ui">Execute workflow</b>.</p>
+    </div>
+  </section>
+
+  <section id="next" data-rail="Next">
+    <div class="prose">
+      <p>Priya's cake is for Tuesday. What if Tuesday is a holiday, and the bakery is closed? Chapter 7 is on its way; the series page lists every chapter.</p>
+      <a class="nextch" href="index.html">Next: all chapters →</a>
+    </div>
+  </section>
+
+  <section class="lwa-refs" id="refs"><div class="prose"><h2>References</h2></div><ol>
+    <li><b>n8n</b> · <i>Docker installation</i> <a href="https://docs.n8n.io/hosting/installation/docker/" rel="noopener">https://docs.n8n.io/hosting/installation/docker/</a></li>
+    <li><b>n8n</b> · <i>Schedule Trigger node</i> <a href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.scheduletrigger/" rel="noopener">https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.scheduletrigger/</a></li>
+    <li><b>n8n</b> · <i>Filter node</i> <a href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.filter/" rel="noopener">https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.filter/</a></li>
+    <li><b>n8n</b> · <i>Aggregate node</i> <a href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.aggregate/" rel="noopener">https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.aggregate/</a></li>
+    <li><b>n8n</b> · <i>Split Out node</i> <a href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.splitout/" rel="noopener">https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.splitout/</a></li>
+    <li><b>n8n</b> · <i>Handling dates (Luxon, $now, toFormat)</i> <a href="https://docs.n8n.io/code/cookbook/luxon/" rel="noopener">https://docs.n8n.io/code/cookbook/luxon/</a></li>
+    <li><b>Google</b> · <i>Using OAuth 2.0: refresh token expiration</i> <span class="why">An app in Testing gets refresh tokens that expire after 7 days.</span> <a href="https://developers.google.com/identity/protocols/oauth2#expiration" rel="noopener">https://developers.google.com/identity/protocols/oauth2#expiration</a></li>
+    <li><b>My own recording and test</b> · <i>10 to 14 Dec 2026, n8n 2.49.9 in Docker Desktop, Windows 11, Gemini 3.1 Flash Lite, a demo Google account</i> <span class="why">The commands, clips, pictures and orders. The 7 pm run, and the empty day.</span></li>
+  </ol></section>
+
+<section class="keep" aria-label="Follow along"><p class="follow">New chapters and episodes come out every week. Follow along on <a href="https://www.youtube.com/@learn-ai-by-building" rel="noopener">YouTube</a> or the <a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp channel</a>. Questions? Ask under the video on YouTube; I read every comment.</p></section>
+  <div class="lwa-chapnav"><a href="chapter5.html"><span class="k">← Chapter 5</span><span class="t">Three emails, three paths</span></a><button type="button" class="lwa-complete" data-lwa-complete><span class="k">Progress</span><span class="t">Mark this chapter complete</span></button><a href="index.html"><span class="k">Series</span><span class="t">All chapters</span></a></div>
+  </main>
+</div>
+<footer class="nav2-foot"><div class="fi">
+  <a href="../../index.html"><img src="../../assets/wordmark.svg?v=2" alt="Learn AI by Building — home"></a>
+  <nav aria-label="Footer"><a href="../../index.html">Home</a><a href="../../series/index.html">Series</a><a href="../../blog/index.html">Blog</a><a href="../../connect.html">Connect</a><a href="https://www.youtube.com/@learn-ai-by-building" rel="noopener">YouTube</a><a href="https://whatsapp.com/channel/0029VbBmUYHADTOID6uURl2U" rel="noopener">WhatsApp</a><a href="../../privacy.html">Privacy</a></nav>
+  <span class="by">Learn AI by Building · by Adi (Aditya)</span>
+</div></footer>
+<script>
+// a Copy button for every command and prompt (as on the Claude Code prompt sheet)
+document.querySelectorAll('.pr-copy').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = document.getElementById(b.dataset.for).textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
+      b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+    }, function () { b.textContent = 'Select and copy'; });
+  });
+});
+</script>
+<script src="../../assets/site-config.js"></script>
+<script src="../../assets/analytics.js?v=1" defer></script>
+<script src="../../assets/progress.js?v=3"></script>
+<script src="../../assets/railspy.js?v=1"></script>
+</body>
+</html>
